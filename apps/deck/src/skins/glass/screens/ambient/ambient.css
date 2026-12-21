@@ -1,0 +1,14 @@
+
+.page[data-id="ambient"]{background:color-mix(in oklab,var(--crust) 97%,transparent)}
+.amb-in{height:100%;display:grid;place-items:center}
+.drift{text-align:center;animation:drift 120s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(-40px,-20px)}25%{transform:translate(30px,16px)}50%{transform:translate(-10px,30px)}75%{transform:translate(40px,-24px)}100%{transform:translate(-30px,10px)}}
+.aclock{font-size:220px;font-weight:100;letter-spacing:-.06em;line-height:.9;color:color-mix(in oklab,var(--subtext0) 52%,transparent);font-variant-numeric:tabular-nums}
+.adate{font-size:22px;color:color-mix(in oklab,var(--subtext0) 46%,transparent);margin-top:16px;font-weight:350}
+.arow{display:flex;gap:28px;justify-content:center;margin-top:30px;font-size:15px;color:color-mix(in oklab,var(--subtext0) 40%,transparent)}
+.arow span{display:flex;align-items:center;gap:8px}
+.wake{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font-size:14.5px;color:color-mix(in oklab,var(--accent-2) 70%,transparent);
+  padding:10px 18px 10px 14px;border-radius:99px;border:1px solid color-mix(in oklab,var(--accent-2) 22%,transparent)}
+.wake .pdot{animation-duration:3s}
+.wake small{color:color-mix(in oklab,var(--subtext0) 40%,transparent);font-size:13px}
+

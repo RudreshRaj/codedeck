@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="wallpaper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeDeck · Glass (opus)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- palettes ---------- */
+html[data-theme="wallpaper"]{
+  --crust:#171014;--mantle:#20161c;--base:#281c22;--surface0:#3d2f37;--surface1:#47343e;--surface2:#53444c;
+  --overlay0:#685760;--overlay1:#7d6c75;--subtext0:#a8949e;--subtext1:#bda7b2;--text:#e8cfdc;
+  --accent:#f39fcf;--accent-soft:#eeb3d3;--accent-2:#e1a263;--ok:#9fd8a4;--warn:#f2c879;--danger:#f47c93;
+  --on-accent:var(--crust);--knob:var(--text);--aur:.5;--glass-a:40%;
+}
+html[data-theme="mocha"]{
+  --crust:#11111b;--mantle:#181825;--base:#1e1e2e;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;
+  --overlay0:#6c7086;--overlay1:#7f849c;--subtext0:#a6adc8;--subtext1:#bac2de;--text:#cdd6f4;
+  --accent:#cba6f7;--accent-soft:#b4befe;--accent-2:#89b4fa;--ok:#a6e3a1;--warn:#f9e2af;--danger:#f38ba8;
+  --on-accent:var(--crust);--knob:var(--text);--aur:.48;--glass-a:40%;
+}
+html[data-theme="lagoon"]{
+  --crust:#061114;--mantle:#0a181c;--base:#0e2025;--surface0:#173239;--surface1:#1e3e46;--surface2:#2a4c55;
+  --overlay0:#476970;--overlay1:#5f8188;--subtext0:#8fb1b6;--subtext1:#abcace;--text:#dbf1ef;
+  --accent:#5fe3cf;--accent-soft:#9ef0e2;--accent-2:#f7b973;--ok:#7ee3a4;--warn:#f6cd6a;--danger:#fb7f95;
+  --on-accent:var(--crust);--knob:var(--text);--aur:.5;--glass-a:40%;
+}
+html[data-theme="dawn"]{
+  --crust:#ddd6e3;--mantle:#e9e3ee;--base:#f4f0f6;--surface0:#ffffff;--surface1:#fbf9fc;--surface2:#ece6f1;
+  --overlay0:#a69db1;--overlay1:#8a8196;--subtext0:#675f73;--subtext1:#4f4759;--text:#25202d;
+  --accent:#7b5cf0;--accent-soft:#a993ff;--accent-2:#f0845c;--ok:#23925f;--warn:#b7790b;--danger:#d3435c;
+  --on-accent:var(--surface0);--knob:var(--surface0);--aur:.55;--glass-a:52%;
+}
+html{
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",monospace;
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --glass:color-mix(in oklab,var(--surface0) var(--glass-a),transparent);
+  --glass-2:color-mix(in oklab,var(--surface1) 48%,transparent);
+  --glass-hi:color-mix(in oklab,var(--surface2) 52%,transparent);
+  --wash:color-mix(in oklab,var(--text) 6%,transparent);
+  --wash-2:color-mix(in oklab,var(--text) 10%,transparent);
+  --line:color-mix(in oklab,var(--text) 10%,transparent);
+  --line-2:color-mix(in oklab,var(--text) 17%,transparent);
+  --sheen:color-mix(in oklab,var(--text) 10%,transparent);
+  --a-tint:color-mix(in oklab,var(--accent) 16%,transparent);
+  --a-line:color-mix(in oklab,var(--accent) 38%,transparent);
+  --a2-tint:color-mix(in oklab,var(--accent-2) 16%,transparent);
+  --a2-line:color-mix(in oklab,var(--accent-2) 40%,transparent);
+  --well:color-mix(in oklab,var(--crust) 45%,transparent);
+  --blur:blur(34px) saturate(160%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--text);background:
+  radial-gradient(1200px 700px at 50% 0%,color-mix(in oklab,var(--mantle) 70%,var(--crust)),var(--crust));
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss03";transition:background .6s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.num,.tn{font-variant-numeric:tabular-nums}
+.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.s{width:16px;height:16px}.ico.m{width:24px;height:24px}.ico.l{width:30px;height:30px}
+.mono{font-family:var(--mono)}
+
+/* ---------- control strip (outside the device) ---------- */
+.strip{width:1304px;height:56px;display:flex;align-items:center;gap:14px;padding:0 6px;margin-top:8px}
+.strip .name{font-weight:650;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.strip .name i{display:block;width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));opacity:.9}
+.strip .name span{color:var(--subtext0);font-weight:450}
+.strip select{height:36px;border-radius:12px;padding:0 12px;background:var(--glass-2);color:var(--text);border:1px solid var(--line);font:500 14px var(--font)}
+.strip .navb{width:36px;height:36px;border-radius:12px;background:var(--glass-2);border:1px solid var(--line);display:grid;place-items:center}
+.strip .sp{flex:1}
+.themes{display:flex;gap:6px;align-items:center;padding:4px;border-radius:14px;background:var(--wash);border:1px solid var(--line)}
+.themes button{height:30px;padding:0 10px 0 6px;border-radius:10px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:550;color:var(--subtext0)}
+.themes button.on{background:var(--glass-hi);color:var(--text)}
+.sw{width:18px;height:18px;border-radius:50%;border:1px solid var(--line-2)}
+.strip .hint{font-size:12.5px;color:var(--overlay1)}
+
+/* ---------- device ---------- */
+.device{padding:12px;border-radius:44px;background:color-mix(in oklab,var(--crust) 88%,var(--text));
+  box-shadow:inset 0 0 0 1px var(--line),0 40px 80px -40px color-mix(in oklab,var(--crust) 90%,transparent);margin:6px 0 24px}
+.frame{width:1280px;height:800px;border-radius:32px;overflow:hidden;position:relative;isolation:isolate;background:var(--base);touch-action:pan-y}
+
+/* aurora */
+.aurora{position:absolute;inset:0;overflow:hidden;z-index:0;
+  background:radial-gradient(130% 100% at 15% 0%,color-mix(in oklab,var(--mantle) 50%,var(--base)) 0%,var(--base) 45%,color-mix(in oklab,var(--crust) 70%,var(--base)) 100%)}
+.blob{position:absolute;border-radius:50%;opacity:var(--aur);filter:blur(30px);will-change:transform}
+.b1{width:760px;height:620px;left:-180px;top:-220px;background:radial-gradient(closest-side,var(--accent),transparent);animation:d1 38s ease-in-out infinite alternate}
+.b2{width:820px;height:640px;right:-240px;bottom:-280px;background:radial-gradient(closest-side,var(--accent-2),transparent);animation:d2 44s ease-in-out infinite alternate}
+.b3{width:560px;height:460px;left:44%;top:16%;background:radial-gradient(closest-side,var(--accent-soft),transparent);opacity:calc(var(--aur)*.55);animation:d3 52s ease-in-out infinite alternate}
+.b4{width:420px;height:420px;left:6%;bottom:-160px;background:radial-gradient(closest-side,color-mix(in oklab,var(--accent) 60%,var(--accent-2)),transparent);opacity:calc(var(--aur)*.7);animation:d4 47s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(260px,120px) scale(1.15)}}
+@keyframes d2{to{transform:translate(-300px,-80px) scale(1.1)}}
+@keyframes d3{to{transform:translate(-280px,160px) scale(.85)}}
+@keyframes d4{to{transform:translate(220px,-140px) scale(1.2)}}
+.grain{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+
+/* status bar + page dots */
+.statusbar{position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;padding:0 30px;z-index:6;transition:opacity .6s}
+.link{display:flex;align-items:center;gap:10px;height:34px;padding:0 14px 0 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:var(--blur);font-size:13.5px;font-weight:550}
+.link .d{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in oklab,var(--ok) 20%,transparent)}
+.link span{color:var(--subtext0);font-weight:450}
+.sb-title{position:absolute;left:50%;transform:translateX(-50%);font-size:14px;font-weight:600;color:var(--subtext1);letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.sb-title .ico{width:17px;height:17px;color:var(--accent)}
+.sb-right{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:14px;font-weight:550;color:var(--subtext1)}
+.sb-right .bat{display:flex;align-items:center;gap:6px}
+.dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;padding:0 10px;height:40px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:var(--blur);transition:opacity .6s}
+.dots button{height:40px;width:22px;display:grid;place-items:center}
+.dots button::before{content:"";width:7px;height:7px;border-radius:99px;background:color-mix(in oklab,var(--text) 28%,transparent);transition:width .45s var(--ease),background .3s}
+.dots button.on{width:38px}
+.dots button.on::before{width:26px;background:var(--accent)}
+.frame.amb .statusbar,.frame.amb .dots{opacity:.18}
+
+/* pages */
+.viewport{position:absolute;inset:0;z-index:2;overflow:hidden}
+.track{display:flex;height:100%;transition:transform .6s var(--ease);will-change:transform}
+.track.drag{transition:none}
+.page{flex:0 0 1280px;height:800px;position:relative;padding:64px 28px 70px}
+.page>.in{height:100%;position:relative}
+
+/* ---------- primitives ---------- */
+.card{position:relative;border-radius:28px;padding:20px 22px;min-width:0;min-height:0;
+  background:linear-gradient(160deg,color-mix(in oklab,var(--surface1) 42%,transparent),var(--glass));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--sheen);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.card.flat{background:var(--wash);backdrop-filter:none;box-shadow:none}
+.ch{display:flex;align-items:center;gap:10px;min-height:26px;margin-bottom:14px}
+.lbl{font-size:13.5px;font-weight:600;color:var(--subtext0);display:flex;align-items:center;gap:8px;letter-spacing:.005em;white-space:nowrap}
+.lbl .ico{width:17px;height:17px;color:var(--subtext1)}
+.ch .meta{margin-left:auto;font-size:13px;color:var(--overlay1);font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.light{font-weight:220;letter-spacing:-.035em}
+.sub{color:var(--subtext0)}
+.dim{color:var(--overlay1)}
+.btn{height:44px;min-width:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);
+  font:600 14.5px var(--font);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .15s var(--ease),background .2s,box-shadow .2s;box-shadow:inset 0 1px 0 var(--sheen)}
+.btn:active{transform:scale(.95)}
+.btn.icon{padding:0;width:44px}
+.btn.sm{height:38px;min-width:38px;padding:0 14px;font-size:13.5px}
+.btn.sm.icon{width:38px;padding:0}
+.btn.acc{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 88%,var(--text)),var(--accent));color:var(--on-accent);border-color:transparent;box-shadow:0 10px 30px -12px var(--accent)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.bad{color:var(--danger)}
+.pill{height:26px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:var(--wash);color:var(--subtext1);border:1px solid var(--line);white-space:nowrap}
+.pill .ico{width:14px;height:14px}
+.pill.ok{color:var(--ok);background:color-mix(in oklab,var(--ok) 13%,transparent);border-color:color-mix(in oklab,var(--ok) 28%,transparent)}
+.pill.warn{color:var(--warn);background:color-mix(in oklab,var(--warn) 13%,transparent);border-color:color-mix(in oklab,var(--warn) 28%,transparent)}
+.pill.bad{color:var(--danger);background:color-mix(in oklab,var(--danger) 13%,transparent);border-color:color-mix(in oklab,var(--danger) 28%,transparent)}
+.pill.acc{color:var(--accent);background:var(--a-tint);border-color:var(--a-line)}
+.pill.a2{color:var(--accent-2);background:var(--a2-tint);border-color:var(--a2-line)}
+.chip{height:38px;padding:0 15px 0 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:var(--blur);font-size:14px;color:var(--subtext1);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.chip .ico{width:17px;height:17px;color:var(--accent)}
+.bar{height:6px;border-radius:99px;background:var(--wash-2);overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent-soft),var(--accent));transition:width .8s var(--ease)}
+.bar.a2>i{background:linear-gradient(90deg,color-mix(in oklab,var(--accent-2) 70%,var(--text)),var(--accent-2))}
+.bar.ok>i{background:var(--ok)}.bar.warn>i{background:var(--warn)}.bar.bad>i{background:var(--danger)}
+.ring{transform:rotate(-90deg);overflow:visible}
+.ring .t{fill:none;stroke:var(--wash-2)}
+.ring .v{fill:none;stroke:url(#gA);stroke-linecap:round;transition:stroke-dasharray 1s var(--ease)}
+.ring .v.b{stroke:url(#gB)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in oklab,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pdot{width:9px;height:9px;border-radius:50%;background:var(--accent-2);flex:none;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent-2) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.tg{width:52px;height:32px;border-radius:99px;background:var(--wash-2);position:relative;flex:none;border:1px solid var(--line);transition:background .25s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--subtext1);transition:transform .3s var(--ease),background .25s}
+.tg.on{background:var(--accent);border-color:transparent}
+.tg.on::after{transform:translateX(20px);background:var(--knob);box-shadow:0 2px 6px -2px color-mix(in oklab,var(--crust) 60%,transparent)}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--wash);border:1px solid var(--line);gap:2px}
+.seg button{height:34px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--subtext0);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .25s,color .25s}
+.seg button.on{background:var(--glass-hi);color:var(--text);box-shadow:inset 0 1px 0 var(--sheen)}
+.sl{height:44px;display:flex;align-items:center;gap:12px;flex:1;min-width:0;touch-action:none}
+.sl .tr{flex:1;height:8px;border-radius:99px;background:var(--wash-2);position:relative}
+.sl .fl{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent-soft),var(--accent))}
+.sl .kn{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--text);box-shadow:0 0 0 5px color-mix(in oklab,var(--accent) 25%,transparent)}
+.sl .v{font-size:14px;font-weight:600;width:34px;text-align:right;color:var(--subtext1)}
+.tile{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--wash);color:var(--subtext1);border:1px solid var(--line)}
+.tile .ico{width:20px;height:20px}
+.tile.acc{background:var(--a-tint);color:var(--accent);border-color:var(--a-line)}
+.tile.a2{background:var(--a2-tint);color:var(--accent-2);border-color:var(--a2-line)}
+.tile.ok{background:color-mix(in oklab,var(--ok) 14%,transparent);color:var(--ok);border-color:color-mix(in oklab,var(--ok) 30%,transparent)}
+.tile.bad{background:color-mix(in oklab,var(--danger) 14%,transparent);color:var(--danger);border-color:color-mix(in oklab,var(--danger) 30%,transparent)}
+.tile.warn{background:color-mix(in oklab,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in oklab,var(--warn) 30%,transparent)}
+.rows{display:flex;flex-direction:column}
+.bar,.hr,.stack,.ch{flex:none}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.kv{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;gap:10px}
+.kv b{font-weight:600}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.scroll{overflow:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.eq i{width:3px;border-radius:2px;background:var(--accent);animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.rise{opacity:0;transform:translateY(14px)}
+.page.active .rise{animation:rise .7s var(--ease) forwards}
+.page.active .rise.d1{animation-delay:.06s}.page.active .rise.d2{animation-delay:.12s}.page.active .rise.d3{animation-delay:.18s}.page.active .rise.d4{animation-delay:.24s}.page.active .rise.d5{animation-delay:.3s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ---------- 1 home ---------- */
+.home{display:grid;grid-template-columns:500px 1fr 1fr;grid-template-rows:200px 204px 1fr;gap:16px;height:100%}
+.hero{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 6px}
+.greet{font-size:22px;color:var(--subtext1);font-weight:400;letter-spacing:-.01em}
+.clock{font-size:160px;font-weight:200;letter-spacing:-.05em;line-height:.9;margin:14px 0 14px -8px;display:flex;align-items:flex-start;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,var(--text) 30%,color-mix(in oklab,var(--text) 55%,var(--accent)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.clock .s{font-size:30px;font-weight:300;letter-spacing:0;color:var(--accent);-webkit-text-fill-color:var(--accent);margin:16px 0 0 14px;width:40px}
+.date{font-size:25px;font-weight:350;letter-spacing:-.01em}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.wx{grid-column:2/4;grid-row:1;display:grid;grid-template-columns:236px 1fr;gap:18px;padding:20px 20px 20px 26px}
+.wx-now{display:flex;flex-direction:column;justify-content:space-between}
+.wx-t{display:flex;align-items:center;gap:14px}
+.wx-t .deg{font-size:78px;line-height:.9}
+.wx-t .ico{width:46px;height:46px;color:var(--accent-2);stroke-width:1.3}
+.wx-c{font-size:16px;font-weight:550}
+.wx-c small{display:block;font-size:13.5px;color:var(--subtext0);font-weight:450;margin-top:4px}
+.wx-h{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.hr-s{border-radius:20px;background:var(--wash);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0 12px;font-size:13px;color:var(--subtext0)}
+.hr-s .ico{width:24px;height:24px;color:var(--subtext1)}
+.hr-s b{font-size:18px;font-weight:450;color:var(--text)}
+.hr-s .pp{font-size:11.5px;color:var(--accent-2);height:12px}
+.hr-s.now{background:var(--a-tint);border-color:var(--a-line);color:var(--accent)}
+.hr-s.now .ico{color:var(--accent)}
+.np{grid-column:2/4;grid-row:2;display:grid;grid-template-columns:164px 1fr;gap:24px;padding:20px 24px 20px 20px}
+.art{border-radius:22px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 15%,color-mix(in oklab,var(--accent-soft) 85%,var(--text)),transparent 55%),
+  radial-gradient(90% 90% at 90% 90%,var(--accent-2),transparent 70%),linear-gradient(160deg,var(--accent),color-mix(in oklab,var(--accent) 40%,var(--crust)));
+  box-shadow:0 18px 40px -22px var(--accent)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art svg circle{fill:none;stroke:color-mix(in oklab,var(--crust) 35%,transparent);stroke-width:1.2}
+.np-i{display:flex;flex-direction:column;min-width:0}
+.np-t{font-size:27px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.np-a{font-size:15px;color:var(--subtext0);margin-top:2px}
+.prog{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--subtext0);margin-top:auto}
+.prog .bar{flex:1;height:5px}
+.np-c{display:flex;align-items:center;gap:6px;margin-top:10px}
+.play{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:var(--base);margin:0 4px;box-shadow:0 10px 30px -14px var(--text)}
+.play .ico{width:24px;height:24px}
+.np-c .vol{margin-left:auto;display:flex;align-items:center;gap:10px;width:250px;color:var(--subtext0)}
+.ss{grid-column:1;grid-row:3;display:flex;flex-direction:column;padding-top:18px;padding-bottom:16px}
+.ss .ch{margin-bottom:10px}
+.ss-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:8px 14px 9px;border-radius:18px;background:var(--wash)}
+.stat b{display:block;font-size:30px;font-weight:250;line-height:1.1;letter-spacing:-.03em}
+.stat span{font-size:13px;color:var(--subtext0);display:flex;align-items:center;gap:7px}
+.stat.hot{background:var(--a2-tint);box-shadow:inset 0 0 0 1px var(--a2-line)}
+.stat.hot b{color:var(--accent-2)}
+.ss-l{margin-top:8px;display:flex;flex-direction:column}
+.ss-r{display:flex;align-items:center;gap:12px;height:44px;font-size:14.5px}
+.ss-r .t{flex:1;min-width:0}
+.ss-r .t small{color:var(--subtext0);font-size:12.5px;display:block}
+.vit{grid-column:2;grid-row:3;display:flex;flex-direction:column}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;flex:1}
+.vi{display:flex;flex-direction:column;justify-content:space-between}
+.vi .k{font-size:13px;color:var(--subtext0);display:flex;align-items:center;gap:7px}
+.vi .k .ico{width:15px;height:15px}
+.vi .v{font-size:28px;font-weight:250;letter-spacing:-.03em;margin:2px 0 6px}
+.vi .v small{font-size:14px;color:var(--subtext0);font-weight:450;letter-spacing:0;margin-left:3px}
+.um{grid-column:3;grid-row:3;display:flex;flex-direction:column}
+.um-top{display:flex;align-items:center;gap:18px}
+.um-r{position:relative;width:104px;height:104px;flex:none}
+.um-r .c{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:300;letter-spacing:-.03em}
+.um-x{font-size:13.5px;color:var(--subtext0);line-height:1.45}
+.um-x b{display:block;color:var(--text);font-size:16px;font-weight:550}
+.um-w{margin-top:auto}
+
+/* banner (arrives over any page) */
+.banner{position:absolute;top:8px;left:50%;z-index:8;width:640px;transform:translate(-50%,-140%);opacity:0;transition:transform .7s var(--ease),opacity .5s;
+  display:flex;align-items:center;gap:14px;padding:12px 12px 12px 16px;border-radius:26px;background:color-mix(in oklab,var(--surface1) 86%,transparent);border:1px solid var(--a2-line);backdrop-filter:blur(40px) saturate(170%);box-shadow:inset 0 1px 0 var(--sheen),0 20px 50px -20px color-mix(in oklab,var(--crust) 80%,transparent)}
+.banner.show{transform:translate(-50%,0);opacity:1}
+.banner .t{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.banner .t small{display:block;font-weight:450;color:var(--subtext0);font-size:13px;margin-top:2px}
+
+/* ---------- 2 sessions ---------- */
+.sess-g{display:grid;grid-template-columns:372px 1fr;gap:16px;height:100%}
+.slist{display:flex;flex-direction:column;padding:16px 12px}
+.slh{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 10px}
+.slh h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.sgrp{font-size:12px;color:var(--overlay1);font-weight:650;letter-spacing:.08em;text-transform:uppercase;padding:14px 12px 6px}
+.se{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:20px;min-height:66px;border:1px solid transparent;transition:background .2s}
+.se.sel{background:var(--glass-hi);border-color:var(--line);box-shadow:inset 0 1px 0 var(--sheen)}
+.orb{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--wash);color:var(--subtext0)}
+.orb .ico{width:18px;height:18px}
+.orb.ap{background:var(--a2-tint);color:var(--accent-2);box-shadow:inset 0 0 0 1px var(--a2-line)}
+.orb.wt{background:color-mix(in oklab,var(--warn) 14%,transparent);color:var(--warn)}
+.orb.wk{background:var(--a-tint)}
+.se .t{font-size:15px;font-weight:600}
+.se .m{font-size:13px;color:var(--subtext0);margin-top:3px;display:flex;gap:7px;align-items:center}
+.where{font-family:var(--mono);font-size:11.5px;padding:2px 7px;border-radius:7px;background:var(--wash-2);color:var(--subtext1)}
+.se .r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:var(--overlay1)}
+.st{font-size:12px;font-weight:650}
+.st.ap{color:var(--accent-2)}.st.wt{color:var(--warn)}.st.wk{color:var(--accent)}.st.en{color:var(--overlay1)}
+.conv{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.cvh{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 24px;border-bottom:1px solid var(--line)}
+.cvh h2{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.cvh .m{display:flex;gap:6px;margin-top:6px}
+.cvb{flex:1;padding:22px 26px 18px;display:flex;flex-direction:column;gap:16px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px);mask-image:linear-gradient(180deg,transparent 0,#000 40px)}
+.mu{align-self:flex-end;max-width:74%;background:var(--a-tint);border:1px solid var(--a-line);padding:12px 16px;border-radius:22px 22px 6px 22px;font-size:15px;line-height:1.5}
+.mc{display:grid;grid-template-columns:30px 1fr;gap:12px;font-size:15px;line-height:1.55;max-width:96%}
+.mc .av{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--a2-tint);color:var(--accent-2)}
+.mc .av .ico{width:17px;height:17px}
+.mc p+p,.mc p+.tools,.mc .tools+p{margin-top:10px}
+.mc b{font-weight:650}
+.ic{font-family:var(--mono);font-size:.86em;padding:2px 6px;border-radius:7px;background:var(--wash-2)}
+.tools{display:flex;flex-direction:column;gap:6px}
+.tool{display:grid;grid-template-columns:20px 52px 1fr auto;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:13px;background:var(--wash);border:1px solid var(--line);font-size:13.5px}
+.tool .ico{width:16px;height:16px}
+.tool .n{font-weight:650}
+.tool .a{font-family:var(--mono);font-size:13px;color:var(--subtext1)}
+.tool .r{font-size:12.5px;color:var(--subtext0);display:flex;align-items:center;gap:8px}
+.tool .ok{color:var(--ok)}
+.tool.open{border-radius:13px 13px 0 0}
+.diff{font-family:var(--mono);font-size:12.5px;line-height:1.75;border-radius:0 0 13px 13px;background:var(--well);border:1px solid var(--line);border-top:0;padding:6px 0;margin-top:-6px;overflow:hidden}
+.diff div{padding:0 14px;white-space:pre;display:flex;gap:14px}
+.diff div span{color:var(--overlay0);width:20px;text-align:right;flex:none}
+.diff .add{background:color-mix(in oklab,var(--ok) 12%,transparent)}.diff .add em{color:color-mix(in oklab,var(--ok) 65%,var(--text));font-style:normal}
+.diff .del{background:color-mix(in oklab,var(--danger) 12%,transparent)}.diff .del em{color:color-mix(in oklab,var(--danger) 65%,var(--text));font-style:normal}
+.apc{border-radius:22px;padding:16px 18px;background:linear-gradient(160deg,color-mix(in oklab,var(--accent-2) 16%,transparent),color-mix(in oklab,var(--accent-2) 6%,transparent));border:1px solid var(--a2-line);margin-left:42px}
+.apc .h{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.cmd{font-family:var(--mono);font-size:15px;padding:12px 16px;border-radius:14px;background:var(--well);border:1px solid var(--line);margin:12px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd .p{color:var(--accent-2);margin-right:10px}
+.apc .b{display:flex;gap:8px;justify-content:flex-end}
+.cvf{padding:12px 16px 16px;border-top:1px solid var(--line)}
+.slash{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.slash button{height:34px;padding:0 13px;border-radius:99px;font-family:var(--mono);font-size:13px;background:var(--wash);border:1px solid var(--line);color:var(--subtext1)}
+.slash button b{color:var(--accent);font-weight:500}
+.slash .dim{font-size:12.5px;margin-left:auto}
+.comp{display:flex;gap:10px;align-items:center}
+.mic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--a-tint);color:var(--accent);border:1px solid var(--a-line);position:relative;flex:none}
+.mic .ico{width:22px;height:22px}
+.field{flex:1;height:52px;border-radius:26px;background:var(--well);border:1px solid var(--line);padding:0 20px;font-size:15.5px;color:var(--overlay1);display:flex;align-items:center}
+.field .cur{width:2px;height:20px;background:var(--accent);margin-right:8px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sq{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--glass-2);flex:none}
+.sq.acc{background:var(--accent);color:var(--on-accent);border-color:transparent}
+
+/* ---------- 3 approval ---------- */
+.faux{position:absolute;inset:0;overflow:hidden;filter:blur(7px) saturate(1.1);opacity:.9;pointer-events:none}
+.faux .fa{position:absolute;left:70px;top:120px;width:320px;height:320px;border-radius:40px;background:linear-gradient(160deg,var(--accent),var(--accent-2))}
+.faux .ft{position:absolute;left:440px;top:150px;font-size:64px;font-weight:600;letter-spacing:-.03em}
+.faux .fs{position:absolute;left:440px;top:240px;font-size:26px;color:var(--subtext0)}
+.faux .fq{position:absolute;right:50px;top:110px;width:430px;height:560px;border-radius:30px;background:var(--glass-hi)}
+.faux .fb{position:absolute;left:440px;top:340px;width:360px;height:8px;border-radius:9px;background:var(--wash-2)}
+.scrim{position:absolute;inset:0;background:color-mix(in oklab,var(--crust) 34%,transparent);pointer-events:none}
+.ap-wrap{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.peek{width:1060px;height:58px;border-radius:30px 30px 0 0;background:color-mix(in oklab,var(--surface0) 38%,transparent);border:1px solid var(--line);border-bottom:0;backdrop-filter:var(--blur);
+  display:flex;align-items:center;gap:12px;padding:0 26px 10px;font-size:14px;color:var(--subtext1);margin-bottom:-12px;opacity:0;transform:translateY(30px)}
+.peek b{color:var(--text);font-weight:600}
+.sheet{width:1140px;border-radius:34px;padding:24px 26px 26px;background:linear-gradient(170deg,color-mix(in oklab,var(--surface1) 62%,transparent),color-mix(in oklab,var(--surface0) 52%,transparent));
+  border:1px solid var(--line-2);backdrop-filter:blur(40px) saturate(170%);box-shadow:inset 0 1px 0 var(--sheen),0 -20px 80px -40px color-mix(in oklab,var(--accent-2) 60%,transparent);opacity:0;transform:translateY(80px)}
+.page.active .sheet{animation:sheetIn .8s var(--ease) .15s forwards}
+.page.active .peek{animation:sheetIn .8s var(--ease) .45s forwards}
+@keyframes sheetIn{to{opacity:1;transform:none}}
+.sh-h{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.sh-h .tile{width:52px;height:52px;border-radius:17px}
+.sh-h .tile .ico{width:26px;height:26px}
+.sh-h h2{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.sh-h p{font-size:14.5px;color:var(--subtext0);margin-top:2px}
+.sh-h .r{margin-left:auto;display:flex;gap:8px}
+.sh-g{display:grid;grid-template-columns:1.12fr 1fr;gap:16px}
+.rq{border-radius:26px;padding:20px 22px;background:var(--wash);border:1px solid var(--line);display:flex;flex-direction:column}
+.rq .top{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--subtext0)}
+.rq .top b{color:var(--text);font-weight:600}
+.rq .top .tm{margin-left:auto}
+.rq h3{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:14px 0 0;line-height:1.35}
+.bigcmd{font-family:var(--mono);font-size:18px;padding:18px 20px;border-radius:18px;background:var(--well);border:1px solid var(--line);margin:14px 0 14px;line-height:1.5}
+.bigcmd .p{color:var(--accent-2);margin-right:12px}
+.facts{display:grid;grid-template-columns:96px 1fr;row-gap:9px;font-size:14px}
+.facts dt{color:var(--subtext0)}
+.facts dd{font-weight:500}
+.acts{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:10px;margin-top:auto;padding-top:18px}
+.acts .btn{height:58px;border-radius:20px;font-size:15.5px;flex-direction:column;gap:1px}
+.acts .btn small{font-size:11.5px;font-weight:500;opacity:.75}
+.opt{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:var(--wash);margin-top:8px;min-height:62px}
+.opt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--overlay0);flex:none;display:grid;place-items:center}
+.opt.on{border-color:var(--a-line);background:var(--a-tint)}
+.opt.on .rd{border-color:var(--accent);background:var(--accent)}
+.opt.on .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-accent)}
+.opt b{font-size:15px;font-weight:600;display:block}
+.opt small{font-size:13px;color:var(--subtext0)}
+.opt .rec{margin-left:auto}
+
+/* ---------- 4 usage ---------- */
+.usage{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:228px 194px 1fr;gap:16px;height:100%}
+.u5{grid-column:span 4;display:flex;flex-direction:column}
+.u5 .b{display:flex;gap:22px;align-items:center;flex:1}
+.ur{position:relative;width:148px;height:148px;flex:none}
+.ur .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ur .c b{font-size:40px;font-weight:220;letter-spacing:-.04em;line-height:1}
+.ur .c span{font-size:12.5px;color:var(--subtext0);margin-top:4px}
+.u5 .kvs{display:flex;flex-direction:column;gap:12px;flex:1}
+.u5 .kvs div{font-size:13px;color:var(--subtext0)}
+.u5 .kvs b{display:block;font-size:19px;color:var(--text);font-weight:500;letter-spacing:-.01em}
+.uw{grid-column:span 3;display:flex;flex-direction:column}
+.bignum{font-size:52px;font-weight:220;letter-spacing:-.045em;line-height:1}
+.bignum small{font-size:18px;color:var(--subtext0);letter-spacing:0;font-weight:400;margin-left:4px}
+.uf{grid-column:span 5;display:flex;flex-direction:column}
+.uf h3{font-size:23px;font-weight:450;letter-spacing:-.02em;line-height:1.25}
+.uf h3 em{font-style:normal;color:var(--accent-2);font-weight:600}
+.chart{width:100%;display:block;overflow:visible}
+.chart text{font:500 11.5px var(--font);fill:var(--overlay1)}
+.ut{grid-column:span 3;display:flex;flex-direction:column}
+.ut .row{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line)}
+.ut .row:first-of-type{border-top:0;padding-top:0}
+.ut .row span{font-size:13px;color:var(--subtext0)}
+.ut .row b{font-size:32px;font-weight:250;letter-spacing:-.03em}
+.ut .tk{flex:none;height:38px;align-items:center;border-top:1px solid var(--line);font-size:14px}
+.ut .row b small{font-size:13px;color:var(--ok);font-weight:550;letter-spacing:0;margin-left:6px}
+.u7{grid-column:span 5;display:flex;flex-direction:column}
+.uh{grid-column:span 4;display:flex;flex-direction:column}
+.um2{grid-column:span 3;display:flex;flex-direction:column}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:3px;margin:4px 0 14px}
+.stack i{display:block;height:100%;border-radius:3px}
+.lg{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 0}
+.lg .d{width:10px;height:10px;border-radius:3px;flex:none}
+.lg .p{margin-left:auto;font-weight:600}
+.lg .q{width:56px;text-align:right;color:var(--subtext0);font-size:13px}
+.up{grid-column:span 5;display:flex;flex-direction:column}
+.prj{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:14px;font-size:14px;height:28px;flex:none}
+.prj .bar{height:8px}
+.prj .q{text-align:right;color:var(--subtext1);font-weight:550}
+.ua{grid-column:span 4;display:flex;flex-direction:column}
+.acc-r{display:grid;grid-template-columns:36px 1fr 92px;gap:12px;align-items:center;padding:5px 10px;border-radius:18px;margin:0 -10px}
+.acc-r.on{background:var(--wash);box-shadow:inset 0 0 0 1px var(--line)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:15px}
+.acc-r .n{font-size:14.5px;font-weight:600}
+.acc-r .n small{display:block;font-size:12.5px;color:var(--subtext0);font-weight:450}
+.acc-r .bb{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--subtext0);text-align:right}
+
+/* ---------- 5 launch ---------- */
+.launch{display:grid;grid-template-columns:1fr 336px;gap:18px;height:100%}
+.kt{display:flex;align-items:center;gap:12px;height:48px;margin-bottom:14px}
+.kt .pg{margin-left:auto;font-size:13px;color:var(--overlay1);display:flex;align-items:center;gap:6px}
+.kt .pg i{width:7px;height:7px;border-radius:9px;background:var(--wash-2)}.kt .pg i.on{background:var(--accent);width:20px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:14px;height:calc(100% - 62px)}
+.key{border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;position:relative;user-select:none;
+  background:linear-gradient(165deg,color-mix(in oklab,var(--surface1) 46%,transparent),var(--glass));border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--sheen),inset 0 -2px 0 color-mix(in oklab,var(--crust) 18%,transparent);
+  backdrop-filter:var(--blur);transition:transform .14s var(--ease),background .2s,box-shadow .2s}
+.key .g{--c:var(--accent);width:62px;height:62px;border-radius:19px;display:grid;place-items:center;color:color-mix(in oklab,var(--crust) 88%,var(--c));
+  background:linear-gradient(150deg,color-mix(in oklab,var(--c) 70%,var(--text)),var(--c) 55%,color-mix(in oklab,var(--c) 78%,var(--crust)));box-shadow:inset 0 1px 0 color-mix(in oklab,var(--text) 40%,transparent),0 10px 24px -14px var(--c)}
+.key .g .ico{width:30px;height:30px;stroke-width:1.8}
+.key .l{font-size:14px;font-weight:600;max-width:90%;text-align:center}
+.key .l small{display:block;font-size:12px;color:var(--subtext0);font-weight:450;margin-top:1px}
+.key .od{position:absolute;top:14px;right:15px;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in oklab,var(--ok) 18%,transparent)}
+.key.fcs{border-color:var(--a-line);box-shadow:inset 0 1px 0 var(--sheen),0 0 0 1px var(--a-line),0 0 40px -16px var(--accent)}
+.key .bd{position:absolute;top:10px;left:12px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--danger);color:var(--crust);font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.key:active,.key.pressed{transform:scale(.93) translateY(1px);background:var(--a-tint);box-shadow:inset 0 0 0 1px var(--a-line),inset 0 6px 20px -8px color-mix(in oklab,var(--crust) 50%,transparent),0 0 36px -10px var(--accent)}
+.key.fold .g{background:var(--wash-2);box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;padding:10px;place-items:stretch}
+.key.fold .g i{border-radius:7px;display:block}
+.caps{display:flex;gap:5px;height:62px;align-items:center}
+.caps span{font:600 13px var(--mono);min-width:32px;height:34px;padding:0 8px;display:grid;place-items:center;border-radius:9px;background:var(--wash-2);border:1px solid var(--line-2);box-shadow:0 3px 0 color-mix(in oklab,var(--crust) 35%,transparent)}
+.lside{display:flex;flex-direction:column;gap:16px}
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ct{height:84px;border-radius:20px;background:var(--wash);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--subtext1);transition:transform .14s,background .2s}
+.ct:active{transform:scale(.94)}
+.ct .ico{width:22px;height:22px}
+.ct.on{background:var(--a-tint);border-color:var(--a-line);color:var(--accent)}
+.ct.bad{background:color-mix(in oklab,var(--danger) 15%,transparent);border-color:color-mix(in oklab,var(--danger) 35%,transparent);color:var(--danger)}
+.win{display:flex;align-items:center;gap:12px;height:52px}
+.win .t{flex:1;min-width:0;font-size:14px;font-weight:600}
+.win .t small{display:block;font-size:12.5px;color:var(--subtext0);font-weight:450}
+
+/* ---------- 6 system ---------- */
+.sys{display:grid;grid-template-columns:1fr 1fr 1fr 404px;grid-template-rows:232px 190px 1fr;gap:16px;height:100%}
+.cpu{grid-column:1/4;grid-row:1;display:flex;flex-direction:column}
+.hv{font-size:34px;font-weight:230;letter-spacing:-.035em;line-height:1}
+.hv small{font-size:14px;color:var(--subtext0);font-weight:450;letter-spacing:0;margin-left:4px}
+.cores{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;height:22px;margin-top:12px;flex:none}
+.cores i{display:block;border-radius:5px;background:var(--wash);position:relative;overflow:hidden}
+.cores i b{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,var(--accent),var(--accent-soft));border-radius:5px;transition:height .8s var(--ease)}
+.net{grid-column:1/3;grid-row:2;display:flex;flex-direction:column}
+.ping{grid-column:3;grid-row:2;display:flex;flex-direction:column}
+.gpu{grid-column:1;grid-row:3;display:flex;flex-direction:column}
+.mem{grid-column:2;grid-row:3;display:flex;flex-direction:column}
+.dsk{grid-column:3;grid-row:3;display:flex;flex-direction:column}
+.procs{grid-column:4;grid-row:1/4;display:flex;flex-direction:column;padding:18px 16px}
+.pr{display:grid;grid-template-columns:38px 1fr 62px 58px 66px;gap:10px;align-items:center;height:56px;padding:0 6px;border-radius:16px;font-size:14px}
+.pr+.pr{border-top:1px solid var(--line)}
+.pr .tile{width:38px;height:38px;border-radius:12px;font:700 13px var(--font)}
+.pr .n{font-weight:600}
+.pr .n small{display:block;color:var(--subtext0);font-size:12.5px;font-weight:450}
+.pr .c{text-align:right;font-weight:550}
+.pr .c i{display:block;height:3px;border-radius:3px;background:var(--accent);margin:4px 0 0 auto}
+.pr .mm{text-align:right;color:var(--subtext0);font-size:13px}
+.pr .btn{height:38px;padding:0 12px;font-size:13px;color:var(--danger)}
+.pr.confirm{background:color-mix(in oklab,var(--danger) 10%,transparent)}
+.pr.confirm .btn{background:var(--danger);color:var(--crust);border-color:transparent}
+.ph{display:grid;grid-template-columns:38px 1fr 62px 58px 66px;gap:10px;font-size:12px;color:var(--overlay1);font-weight:600;padding:0 6px 6px;letter-spacing:.04em;text-transform:uppercase}
+.ph span:nth-child(3),.ph span:nth-child(4){text-align:right}
+.lgd{display:flex;gap:16px;font-size:13px;color:var(--subtext0);align-items:center}
+.lgd i{display:inline-block;width:10px;height:3px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+/* ---------- 7 dev ---------- */
+.dev{display:grid;grid-template-columns:1fr 488px;grid-template-rows:1fr 1fr;gap:16px;height:100%}
+.srv{display:grid;grid-template-columns:12px 1fr 76px auto;gap:14px;align-items:center;height:58px;padding:0 6px 0 12px;border-radius:18px}
+.srv.sel{background:var(--wash);box-shadow:inset 0 0 0 1px var(--line)}
+.srv .sd{width:10px;height:10px;border-radius:50%}
+.srv .sd.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in oklab,var(--ok) 18%,transparent)}
+.srv .sd.off{background:var(--overlay0)}
+.srv .sd.bad{background:var(--danger);box-shadow:0 0 0 4px color-mix(in oklab,var(--danger) 18%,transparent)}
+.srv .n{font-size:15px;font-weight:600}
+.srv .n small{display:block;font-family:var(--mono);font-size:12px;color:var(--subtext0);font-weight:400;margin-top:2px}
+.port{font-family:var(--mono);font-size:13px;color:var(--accent);background:var(--a-tint);padding:4px 9px;border-radius:9px;text-align:center}
+.port.off{color:var(--overlay1);background:var(--wash)}
+.srv .b{display:flex;gap:6px}
+.log{display:flex;flex-direction:column}
+.logb{flex:1;font-family:var(--mono);font-size:12.5px;line-height:21px;border-radius:18px;background:var(--well);border:1px solid var(--line);padding:10px 16px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.logb div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logb .tm{color:var(--overlay0);margin-right:10px}
+.logb .i{color:var(--accent)}.logb .w{color:var(--warn)}.logb .e{color:var(--danger)}.logb .g{color:var(--ok)}
+.logb .new{animation:fadeL .6s var(--ease)}
+@keyframes fadeL{from{opacity:0;transform:translateY(8px)}}
+.git{display:grid;grid-template-columns:1fr auto auto 44px;gap:12px;align-items:center;height:47px;font-size:14px}
+.git+.git{border-top:1px solid var(--line)}
+.git .n{font-weight:600;min-width:0}
+.git .n small{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;color:var(--subtext0);font-weight:400}
+.git .n small .ico{width:13px;height:13px}
+.chg{font-family:var(--mono);font-size:12.5px;display:flex;gap:8px}
+.chg .p{color:var(--ok)}.chg .m{color:var(--warn)}.chg .x{color:var(--danger)}
+.ab{font-size:12.5px;color:var(--subtext0);display:flex;gap:8px;font-variant-numeric:tabular-nums;min-width:66px;justify-content:flex-end}
+.ab b{color:var(--accent);font-weight:600}
+.prr{padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.prr+.prr{border-top:1px solid var(--line)}
+.prr .t{font-size:14.5px;font-weight:600}
+.prr .m{font-size:12.5px;color:var(--subtext0);display:flex;gap:8px;align-items:center}
+.cks{display:flex;gap:5px;align-items:center;grid-row:span 2}
+.ck{width:26px;height:26px;border-radius:9px;display:grid;place-items:center}
+.ck .ico{width:15px;height:15px;stroke-width:2.2}
+.ck.ok{background:color-mix(in oklab,var(--ok) 16%,transparent);color:var(--ok)}
+.ck.bad{background:color-mix(in oklab,var(--danger) 16%,transparent);color:var(--danger)}
+.ck.run{background:var(--a-tint)}
+.ck.run .spin{width:12px;height:12px}
+
+/* ---------- 8 focus ---------- */
+.focus{display:grid;grid-template-columns:332px 1fr 332px;gap:16px;height:100%}
+.fcol{display:flex;flex-direction:column;gap:16px;min-height:0}
+.fmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.dial{width:440px;height:440px;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 30%,color-mix(in oklab,var(--surface1) 50%,transparent),var(--glass));border:1px solid var(--line);backdrop-filter:var(--blur);box-shadow:inset 0 1px 0 var(--sheen),0 0 120px -40px var(--accent)}
+.dial>svg{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px)}
+.dial .ticks line{stroke:var(--line-2);stroke-width:1.5}
+.dial .in{text-align:center}
+.dial .mode{font-size:15px;color:var(--accent);font-weight:600;display:flex;align-items:center;gap:8px;justify-content:center}
+.dial .tm{font-size:104px;font-weight:180;letter-spacing:-.05em;line-height:1;margin:10px 0 8px}
+.dial .sb{font-size:14.5px;color:var(--subtext0)}
+.blocks{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.blocks i{width:28px;height:6px;border-radius:9px;background:var(--wash-2)}
+.blocks i.d{background:var(--accent)}.blocks i.c{background:linear-gradient(90deg,var(--accent) 45%,var(--wash-2) 45%)}
+.fctl{display:flex;gap:12px;align-items:center}
+.fctl .play{width:68px;height:68px}
+.nx{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:11px 0;font-size:14.5px}
+.nx+.nx{border-top:1px solid var(--line)}
+.nx .tm{font-weight:600;color:var(--subtext1)}
+.nx small{display:block;font-size:12.5px;color:var(--subtext0);margin-top:2px}
+.note{flex:1;display:flex;flex-direction:column;background:linear-gradient(160deg,color-mix(in oklab,var(--accent-2) 18%,transparent),color-mix(in oklab,var(--accent-2) 6%,transparent));border-color:var(--a2-line)}
+.note p{font-size:19px;line-height:1.45;font-weight:420;letter-spacing:-.01em}
+.note ul{list-style:none;margin-top:12px;font-size:14.5px;color:var(--subtext1);display:flex;flex-direction:column;gap:8px}
+.note li{display:flex;gap:10px;align-items:center}
+.note li i{width:18px;height:18px;border-radius:6px;border:1.6px solid var(--overlay1);flex:none}
+.note li.d i{background:var(--accent-2);border-color:var(--accent-2)}
+.note li.d{color:var(--overlay1);text-decoration:line-through}
+
+/* ---------- 9 planner ---------- */
+.plan{display:grid;grid-template-columns:380px 1fr 324px;gap:16px;height:100%}
+.nm{background:linear-gradient(150deg,color-mix(in oklab,var(--accent) 24%,transparent),color-mix(in oklab,var(--accent-2) 10%,transparent));border-color:var(--a-line)}
+.nm .cd{font-size:62px;font-weight:200;letter-spacing:-.045em;line-height:1;margin:6px 0 4px}
+.nm .cd small{font-size:20px;letter-spacing:0;color:var(--subtext1);font-weight:400;margin-left:6px}
+.nm h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.ppl{display:flex;margin-top:14px;align-items:center}
+.ppl i{width:34px;height:34px;border-radius:50%;border:2px solid var(--surface0);margin-left:-8px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:var(--crust)}
+.ppl i:first-child{margin-left:0}
+.ag{position:relative;display:flex;flex-direction:column;gap:8px}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:stretch;min-height:52px}
+.ev .tm{font-size:13px;color:var(--subtext0);padding-top:8px;font-weight:550}
+.ev .b{border-radius:14px;padding:8px 14px;background:var(--wash);border-left:3px solid var(--overlay0);font-size:14px;font-weight:600}
+.ev .b small{display:block;font-weight:450;font-size:12.5px;color:var(--subtext0);margin-top:1px}
+.ev.past{opacity:.5}
+.ev.a .b{border-left-color:var(--accent);background:var(--a-tint)}
+.ev.a2 .b{border-left-color:var(--accent-2)}
+.nowline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--accent-2);font-weight:650;margin:-2px 0}
+.nowline::after{content:"";flex:1;height:1.5px;background:var(--accent-2);border-radius:2px}
+.nowline i{width:8px;height:8px;border-radius:50%;background:var(--accent-2)}
+.month{display:flex;flex-direction:column}
+.mh{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.mh h3{font-size:24px;font-weight:300;letter-spacing:-.02em}
+.mh h3 b{font-weight:600}
+.mh .btns{margin-left:auto;display:flex;gap:6px}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:24px;grid-auto-rows:1fr;gap:4px;flex:1}
+.mg .dw{font-size:12px;color:var(--overlay1);text-align:center;font-weight:650;letter-spacing:.06em;height:22px}
+.mg .d{border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:450}
+.mg .d.o{color:var(--overlay0)}
+.mg .d.t{background:var(--accent);color:var(--on-accent);font-weight:700;box-shadow:0 10px 30px -12px var(--accent)}
+.mg .d.w{color:var(--subtext0)}
+.mg .d .e{display:flex;gap:3px;height:5px}
+.mg .d .e i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.mg .d .e i.b{background:var(--accent-2)}
+.mg .d.t .e i{background:var(--on-accent)}
+.tp{display:flex;flex-direction:column;gap:10px}
+.tp .kv{font-size:13px;color:var(--subtext0)}
+.ckl{display:flex;flex-direction:column}
+.cki{display:flex;gap:12px;align-items:center;min-height:50px;font-size:14.5px;border-top:1px solid var(--line)}
+.cki:first-child{border-top:0}
+.cki .bx{width:24px;height:24px;border-radius:8px;border:1.6px solid var(--overlay1);display:grid;place-items:center;flex:none;transition:background .2s}
+.cki .bx .ico{width:15px;height:15px;stroke-width:2.4;color:var(--on-accent);opacity:0}
+.cki.d .bx{background:var(--accent);border-color:var(--accent)}
+.cki.d .bx .ico{opacity:1}
+.cki.d span{color:var(--overlay1);text-decoration:line-through}
+.cki small{margin-left:auto;font-size:12px;color:var(--overlay1)}
+
+/* ---------- 10 music ---------- */
+.mus{display:grid;grid-template-columns:1fr 500px;grid-template-rows:290px 1fr;gap:16px;height:100%}
+.mbig{grid-row:1/3;display:flex;flex-direction:column;padding:28px 30px}
+.mtop{display:flex;gap:30px}
+.mart{width:320px;height:320px;flex:none;border-radius:30px}
+.mart::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in oklab,var(--text) 18%,transparent),transparent 40%)}
+.mi{display:flex;flex-direction:column;min-width:0;padding-top:4px}
+.mi h2{font-size:44px;font-weight:600;letter-spacing:-.035em;line-height:1.05;margin-top:14px}
+.mi .ar{font-size:20px;color:var(--subtext1);margin-top:6px}
+.mi .al{font-size:15px;color:var(--subtext0);margin-top:2px}
+.mi .tags{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.lyr{margin-top:auto;font-size:17px;line-height:1.5;color:var(--overlay1)}
+.lyr b{color:var(--text);font-weight:500;display:block}
+.mprog{margin-top:auto}
+.mprog .bar{height:7px}
+.mprog .t{display:flex;justify-content:space-between;font-size:13px;color:var(--subtext0);margin-top:8px}
+.mctl{display:flex;align-items:center;gap:14px;margin-top:14px}
+.mctl .play{width:76px;height:76px}
+.mctl .play .ico{width:30px;height:30px}
+.mctl .btn.icon{width:52px;height:52px}
+.mctl .vol{margin-left:auto;display:flex;align-items:center;gap:12px;width:300px;color:var(--subtext0)}
+.qi{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;height:51px}
+.qi .qa{width:46px;height:46px;border-radius:13px}
+.qi .t{font-size:14.5px;font-weight:600}
+.qi .t small{display:block;font-size:12.5px;color:var(--subtext0);font-weight:450}
+.qi .d{font-size:13px;color:var(--overlay1)}
+.mix{display:flex;flex-direction:column}
+.mxr{display:grid;grid-template-columns:40px 102px 1fr 44px;gap:12px;align-items:center;height:52px}
+.mxr .n{font-size:14px;font-weight:600}
+.mxr .n small{display:block;font-size:12px;color:var(--subtext0);font-weight:450}
+.mxr .btn.icon{width:40px;height:40px}
+.mxr .btn.muted{color:var(--danger)}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.out{height:62px;border-radius:18px;background:var(--wash);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13.5px;font-weight:600}
+.out small{display:block;font-size:11.5px;color:var(--subtext0);font-weight:450}
+.out.on{background:var(--a-tint);border-color:var(--a-line)}
+.out.on .ico{color:var(--accent)}
+
+/* ---------- 11 feeds ---------- */
+.feeds{display:grid;grid-template-columns:1fr 520px;grid-template-rows:auto 1fr;gap:16px;height:100%}
+.nots{grid-row:1/3;display:flex;flex-direction:column}
+.nt{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:12px 12px;border-radius:20px;background:var(--wash);border:1px solid var(--line);transition:transform .4s var(--ease),opacity .4s}
+.nt+.nt{margin-top:8px}
+.nt .tile{width:44px;height:44px;border-radius:14px}
+.nt .h{font-size:12.5px;color:var(--subtext0);display:flex;gap:8px}
+.nt .h b{color:var(--subtext1);font-weight:600}
+.nt .t{font-size:15px;font-weight:600;margin-top:2px}
+.nt .x{font-size:13.5px;color:var(--subtext0);margin-top:1px}
+.nt .b{display:flex;gap:6px}
+.nt.gone{transform:translateX(110%);opacity:0}
+.whs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wh{border-radius:22px;padding:16px 18px;background:var(--wash);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:138px}
+.wh .k{font-size:12.5px;color:var(--subtext0);display:flex;align-items:center;gap:7px;font-weight:600}
+.wh .k .ico{width:15px;height:15px}
+.wh .v{font-size:22px;font-weight:550;letter-spacing:-.02em;margin-top:auto}
+.wh .s{font-size:13px;color:var(--subtext0)}
+.wh.ok{background:color-mix(in oklab,var(--ok) 9%,transparent);border-color:color-mix(in oklab,var(--ok) 26%,transparent)}.wh.ok .v{color:var(--ok)}
+.wh.bad{background:color-mix(in oklab,var(--danger) 11%,transparent);border-color:color-mix(in oklab,var(--danger) 30%,transparent)}.wh.bad .v{color:var(--danger)}
+.wh.down{animation:alarm 2.4s ease-in-out infinite}
+@keyframes alarm{50%{box-shadow:0 0 0 1px color-mix(in oklab,var(--danger) 40%,transparent),0 0 40px -10px var(--danger)}}
+.rule{display:flex;align-items:center;gap:12px;min-height:50px;font-size:14px}
+.rule+.rule{border-top:1px solid var(--line)}
+.rule .t{flex:1;min-width:0}
+.rule .t small{display:block;font-size:12.5px;color:var(--subtext0)}
+
+/* ---------- 12 ambient ---------- */
+.page.ambp{background:color-mix(in oklab,var(--crust) 97%,transparent)}
+.amb-in{height:100%;display:grid;place-items:center}
+.drift{text-align:center;animation:drift 120s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(-40px,-20px)}25%{transform:translate(30px,16px)}50%{transform:translate(-10px,30px)}75%{transform:translate(40px,-24px)}100%{transform:translate(-30px,10px)}}
+.aclock{font-size:220px;font-weight:100;letter-spacing:-.06em;line-height:.9;color:color-mix(in oklab,var(--subtext0) 52%,transparent);font-variant-numeric:tabular-nums}
+.adate{font-size:22px;color:color-mix(in oklab,var(--subtext0) 46%,transparent);margin-top:16px;font-weight:350}
+.arow{display:flex;gap:28px;justify-content:center;margin-top:30px;font-size:15px;color:color-mix(in oklab,var(--subtext0) 40%,transparent)}
+.arow span{display:flex;align-items:center;gap:8px}
+.wake{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font-size:14.5px;color:color-mix(in oklab,var(--accent-2) 70%,transparent);
+  padding:10px 18px 10px 14px;border-radius:99px;border:1px solid color-mix(in oklab,var(--accent-2) 22%,transparent)}
+.wake .pdot{animation-duration:3s}
+.wake small{color:color-mix(in oklab,var(--subtext0) 40%,transparent);font-size:13px}
+
+/* ---------- 13 overview ---------- */
+.ov{display:grid;grid-template-columns:1fr 404px;gap:16px;height:100%}
+.ovl{display:flex;flex-direction:column}
+.pgs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pt{height:112px;border-radius:22px;padding:12px 14px;background:var(--wash);border:1px solid var(--line);display:flex;flex-direction:column;position:relative;overflow:hidden;text-align:left;transition:transform .15s}
+.pt:active{transform:scale(.96)}
+.pt .no{font-size:12px;color:var(--overlay1);font-weight:600}
+.pt .ico{width:22px;height:22px;color:var(--subtext1);margin-top:auto}
+.pt .n{font-size:14px;font-weight:600;margin-top:6px}
+.pt .gr{position:absolute;top:12px;right:12px;width:14px;height:14px;color:var(--overlay0)}
+.pt .pv{position:absolute;right:-14px;bottom:-14px;width:76px;height:64px;border-radius:14px;background:linear-gradient(150deg,color-mix(in oklab,var(--accent) 22%,transparent),transparent);border:1px solid var(--line);transform:rotate(-8deg)}
+.pt.cur{background:var(--a-tint);border-color:var(--a-line)}
+.pt.cur .ico{color:var(--accent)}
+.pt.lift{transform:rotate(-2deg) scale(1.04);box-shadow:0 20px 40px -20px color-mix(in oklab,var(--crust) 80%,transparent);border-color:var(--line-2);background:var(--glass-hi);z-index:2}
+.pt.add{border-style:dashed;background:transparent;border-color:var(--line-2)}
+.pt.add .ico{color:var(--accent-2)}
+.pt.add .n small{display:block;font-size:11.5px;color:var(--subtext0);font-weight:450;margin-top:1px}
+.ovh{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.ovh h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.set{display:flex;flex-direction:column}
+.sr{display:flex;align-items:center;gap:14px;min-height:56px}
+.sr+.sr{border-top:1px solid var(--line)}
+.sr .t{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.sr .t small{display:block;font-size:12.5px;color:var(--subtext0);font-weight:450;margin-top:1px}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 0 12px}
+.pal button{border-radius:16px;padding:8px;border:1px solid var(--line);background:var(--wash);display:flex;flex-direction:column;gap:7px;align-items:flex-start;font-size:12px;font-weight:600;color:var(--subtext1)}
+.pal button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pal .sws{display:flex;width:100%;height:26px;border-radius:9px;overflow:hidden}
+.pal .sws i{flex:1}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .blob,.drift{animation:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-soft)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient>
+    <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient>
+    <linearGradient id="fA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient>
+    <linearGradient id="fB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent-2);stop-opacity:.36"/><stop offset="1" style="stop-color:var(--accent-2);stop-opacity:0"/></linearGradient>
+  </defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.7-8 6.7c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.4C4.8 14.9 4 13.2 4 11.3 4 7.5 7.6 4.5 12 4.5z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 17a8 8 0 1 1 15 0"/><path d="m12 13 3.5-3.5"/><circle cx="12" cy="13" r="1.2"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.2 5.5l-2.4 13"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6.5l10-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5h4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.3 8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M15 10V6.5a3 3 0 0 0-5.6-1.5M9 9v2.5a3 3 0 0 0 4.6 2.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 10.8 4.9M18.4 13a6.6 6.6 0 0 0 .1-1.5M12 18v2.5M4 4l16 16"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.8v12.4a1 1 0 0 0 1.5.9l10-6.2a1 1 0 0 0 0-1.8l-10-6.2A1 1 0 0 0 8 5.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.8" height="14" rx="1.3" fill="currentColor" stroke="none"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6.5v11a.8.8 0 0 0 1.2.7l8.3-5.5a.8.8 0 0 0 0-1.4L7.2 5.8a.8.8 0 0 0-1.2.7z" fill="currentColor" stroke="none"/><path d="M18 6v12" stroke-width="2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6.5v11a.8.8 0 0 1-1.2.7l-8.3-5.5a.8.8 0 0 1 0-1.4l8.3-5.5a.8.8 0 0 1 1.2.7z" fill="currentColor" stroke="none"/><path d="M6 6v12" stroke-width="2"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-volx" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7.5" width="16" height="9" rx="2.5"/><path d="M21.5 10.5v3"/><rect x="5" y="9.5" width="9.5" height="5" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3.5 6 13.5h5l-1 7 7-10h-5z"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.5V5.5a2 2 0 0 1 4 0v9a3.5 3.5 0 1 1-4 0z"/><path d="M12 10v6.5"/></symbol>
+  <symbol id="i-mem" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="10" rx="2"/><path d="M7 10.5v3M10.5 10.5v3M14 10.5v3M17.5 10.5v3M6 17v2M18 17v2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.5 18.5a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.5 6.7z"/></symbol>
+  <symbol id="i-cmoon" viewBox="0 0 24 24"><path d="M14.2 4.2a4.3 4.3 0 0 0 5.6 5.6 4.3 4.3 0 0 1-2 2.4"/><path d="M6.5 19.5a3.6 3.6 0 0 1-.5-7.2 5 5 0 0 1 9.6 1.2 3.1 3.1 0 0 1-.4 6z"/></symbol>
+  <symbol id="i-csun" viewBox="0 0 24 24"><path d="M10.2 5.6a4 4 0 0 1 6.6 3.2M13.5 2.5v1.2M19.5 8.5h1.2M17.7 4.3l.9-.9"/><path d="M6.5 20a3.6 3.6 0 0 1-.5-7.2 5 5 0 0 1 9.6 1.2 3.1 3.1 0 0 1-.4 6z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7.5 15.5a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.5 6.7z"/><path d="m9 18.5-1 2M13 18.5l-1 2M17 18.5l-1 2"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10c0 4-10 2-10 6"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M6.5 8v8M17.5 16V9.5A2.5 2.5 0 0 0 15 7h-3.5M13.5 4.5 11 7l2.5 2.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevl" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevd" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-shot" viewBox="0 0 24 24"><path d="M4 8.5v-2A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-dnd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M5 19.2 6.1 16A7.5 7.5 0 1 1 9 18.6z"/><circle cx="9" cy="12" r=".9" fill="currentColor"/><circle cx="12.3" cy="12" r=".9" fill="currentColor"/><circle cx="15.6" cy="12" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 7.5h10a4 4 0 0 1 4 4v1.8a3.3 3.3 0 0 1-6 1.9l-.6-.9H9.6l-.6.9a3.3 3.3 0 0 1-6-1.9v-1.8a4 4 0 0 1 4-4z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="15.5" cy="10.6" r=".9" fill="currentColor"/><circle cx="17.3" cy="12.5" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/></symbol>
+  <symbol id="i-cone" viewBox="0 0 24 24"><path d="M10 4.5h4l4.2 14h-12.4z"/><path d="M4 18.5h16M8.6 9.5h6.8M7.4 14h9.2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v11a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.8"/><path d="M2.5 18.5h19"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.6a7.5 7.5 0 0 1 11 0M9.5 15.6a3.2 3.2 0 0 1 5 0"/><circle cx="12" cy="18.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8"/><path d="M7 6.5a7.5 7.5 0 1 0 10 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.8 5.2 1.8 7.2 9 9-7.2 1.8-8.2 3.8-9 9-.8-5.2-1.8-7.2-9-9 7.2-1.8 8.2-3.8 9-9z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M15 5.5 18.5 9 9 18.5H5.5V15z"/><path d="m13 7.5 3.5 3.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3.5h7l5 5v10a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M13 3.5V9h5.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6.5" rx="2"/><rect x="4" y="13" width="16" height="6.5" rx="2"/><path d="M7.5 7.75h.01M7.5 16.25h.01" stroke-width="2.4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></symbol>
+  <symbol id="i-headph" viewBox="0 0 24 24"><path d="M4.5 17v-4a7.5 7.5 0 0 1 15 0v4"/><rect x="3.5" y="13.5" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="13.5" width="4" height="6.5" rx="1.6"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="3"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7.5" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2.5"/><path d="M9 5V4.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V5M9 11h6M9 14.5h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><path d="M15.5 6a3 3 0 0 1 0 6M17.5 14.6c1.6.6 2.7 2 3 4.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.9a2 2 0 0 1 3.4 0l7 12.1a2 2 0 0 1-1.7 3H5a2 2 0 0 1-1.7-3z"/><path d="M12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5c4 0 5 10 9 10H20M17.5 14.5 20 17l-2.5 2.5M4 17h3.5c1.3 0 2.2-1 3-2.3M13.5 9.3c.8-1.3 1.7-2.3 3-2.3H20M17.5 4.5 20 7l-2.5 2.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 4.5 19.5 7 17 9.5M4.5 11.5V10a3 3 0 0 1 3-3h12M7 19.5 4.5 17 7 14.5M19.5 12.5V14a3 3 0 0 1-3 3h-12"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 16.5 9 11l4 4 7.5-7.5M15 7.5h5.5V13"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M11 7.3 6.5 16.2M13 7.3l4.5 8.9M7.5 18h9"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0C6 9.8 12 3.5 12 3.5z"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3.5 9h11a2.5 2.5 0 1 0-2.5-2.5M3.5 13h15a2.5 2.5 0 1 1-2.5 2.5M3.5 17h7"/></symbol>
+  <symbol id="i-snap" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M12 5v14"/><path d="M5.5 7h4.5v10H5.5z" fill="currentColor" stroke="none" opacity=".35"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10 3.5v5.5L5 18a1.7 1.7 0 0 0 1.5 2.5h11A1.7 1.7 0 0 0 19 18l-5-9V3.5"/><path d="M7.5 14.5h9"/></symbol>
+  <symbol id="i-pull" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M5 9.5h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M9 3.5c-.6 1 .6 2 0 3M12.5 3.5c-.6 1 .6 2 0 3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2 2 0 0 1 7 3.5h11.5v14H7a2 2 0 0 0-2 2z"/><path d="M5 19.5a2 2 0 0 0 2 2h11.5v-4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h15M4 15h15"/></symbol>
+  <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M7 17a5 5 0 0 1 10 0M3 17h2M19 17h2M12 7v3M5.6 10.6l1.4 1.4M18.4 10.6 17 12M4 20.5h16"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 19v-3M9.5 19v-6M14 19v-9M18.5 19V6"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M7 14.5h.01M10 14.5h.01" stroke-width="2.4"/><path d="M3.5 11h17"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="3" y="6.5" width="15" height="11" rx="2"/><circle cx="10.5" cy="12" r="3"/><path d="M18 9h3M18 12h3M18 15h3M6 17.5v2.5"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M9.5 9.5h.01M13 9.5h.01M16.5 9.5h.01M6.5 14.5h11" stroke-width="2"/></symbol>
+</svg>
+
+<div class="strip">
+  <div class="name"><i></i>CodeDeck <span>· Glass, opus</span></div>
+  <button class="navb" id="prevB" aria-label="Previous screen"><svg class="ico s"><use href="#i-chevl"/></svg></button>
+  <select id="jump" aria-label="Jump to screen"></select>
+  <button class="navb" id="nextB" aria-label="Next screen"><svg class="ico s"><use href="#i-chev"/></svg></button>
+  <span class="hint">Swipe, arrow keys or page dots</span>
+  <span class="sp"></span>
+  <div class="themes" id="themes">
+    <button data-t="wallpaper"><span class="sw" style="background:conic-gradient(#f39fcf 0 50%,#281c22 0 75%,#e1a263 0)"></span>Wallpaper</button>
+    <button data-t="mocha"><span class="sw" style="background:conic-gradient(#cba6f7 0 50%,#1e1e2e 0 75%,#89b4fa 0)"></span>Mocha</button>
+    <button data-t="lagoon"><span class="sw" style="background:conic-gradient(#5fe3cf 0 50%,#0e2025 0 75%,#f7b973 0)"></span>Lagoon</button>
+    <button data-t="dawn"><span class="sw" style="background:conic-gradient(#7b5cf0 0 50%,#f4f0f6 0 75%,#f0845c 0)"></span>Dawn</button>
+  </div>
+</div>
+
+<div class="device">
+<div class="frame" id="frame">
+  <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="grain"></div></div>
+
+  <div class="statusbar">
+    <div class="link"><span class="d"></span>atlas <span>linked · 4 ms</span></div>
+    <div class="sb-title" id="sbTitle"><svg class="ico"><use href="#i-home"/></svg><span>Home</span></div>
+    <div class="sb-right">
+      <span class="pill a2" id="sbNeed" style="height:30px;font-size:13px"><span class="pdot" style="width:7px;height:7px"></span>2 need you</span>
+      <svg class="ico s"><use href="#i-wifi"/></svg>
+      <span class="bat num"><svg class="ico m" style="width:22px"><use href="#i-battery"/></svg>82%</span>
+      <span class="num js-hm">21:47</span>
+    </div>
+  </div>
+
+  <div class="banner" id="banner">
+    <div class="tile a2"><svg class="ico"><use href="#i-shield"/></svg></div>
+    <div class="t">lumen-web wants to run <span class="mono" style="font-weight:500">git push</span><small>Switching to Approval in <b class="num" id="bnCount">5</b> s</small></div>
+    <button class="btn sm" id="bnStay">Stay</button>
+    <button class="btn sm acc" id="bnGo">Go now</button>
+  </div>
+
+  <div class="viewport"><div class="track" id="track">
+<!-- 1 HOME -->
+<section class="page" data-id="home" data-title="Home" data-icon="i-home"><div class="in home">
+  <div class="hero rise">
+    <div class="greet"><span class="js-greet">Good evening</span>, Rudresh</div>
+    <div class="clock"><span class="js-hm">21:47</span><span class="s js-s">32</span></div>
+    <div class="date js-date">Monday, 21 December</div>
+    <div class="hero-meta">
+      <span class="chip"><svg class="ico"><use href="#i-cal"/></svg>Design sync in 32 min</span>
+      <span class="chip"><svg class="ico"><use href="#i-target"/></svg>Deep work at 22:30</span>
+    </div>
+  </div>
+
+  <div class="card wx rise d1">
+    <div class="wx-now">
+      <div class="lbl"><svg class="ico"><use href="#i-globe"/></svg>Pune · now</div>
+      <div class="wx-t"><svg class="ico"><use href="#i-cmoon"/></svg><span class="deg light num">19°</span></div>
+      <div class="wx-c">Clear, light breeze<small><span class="num">H 29°  ·  L 14°</span>  ·  Humidity 41%</small></div>
+    </div>
+    <div class="wx-h">
+      <div class="hr-s now"><span>Now</span><svg class="ico"><use href="#i-cmoon"/></svg><b class="num">19°</b><span class="pp"></span></div>
+      <div class="hr-s"><span class="num">23:00</span><svg class="ico"><use href="#i-moon"/></svg><b class="num">17°</b><span class="pp"></span></div>
+      <div class="hr-s"><span class="num">01:00</span><svg class="ico"><use href="#i-moon"/></svg><b class="num">16°</b><span class="pp"></span></div>
+      <div class="hr-s"><span class="num">03:00</span><svg class="ico"><use href="#i-cmoon"/></svg><b class="num">15°</b><span class="pp num">10%</span></div>
+      <div class="hr-s"><span class="num">06:00</span><svg class="ico"><use href="#i-csun"/></svg><b class="num">14°</b><span class="pp"></span></div>
+      <div class="hr-s"><span class="num">09:00</span><svg class="ico"><use href="#i-sun"/></svg><b class="num">21°</b><span class="pp"></span></div>
+    </div>
+  </div>
+
+  <div class="card np rise d2">
+    <div class="art"><svg viewBox="0 0 164 164"><circle cx="120" cy="40" r="22"/><circle cx="120" cy="40" r="44"/><circle cx="120" cy="40" r="66"/><circle cx="120" cy="40" r="88"/><circle cx="120" cy="40" r="110"/><circle cx="120" cy="40" r="132"/></svg></div>
+    <div class="np-i">
+      <div class="lbl"><span class="eq"><i></i><i></i><i></i></span>Now playing on laptop</div>
+      <div class="np-t ell">Slow Tide</div>
+      <div class="np-a ell">Mara Velin · Harbor Lights</div>
+      <div class="prog num"><span class="js-mt">1:42</span><div class="bar"><i class="js-mp" style="width:38%"></i></div><span>4:31</span></div>
+      <div class="np-c">
+        <button class="btn icon ghost"><svg class="ico"><use href="#i-prev"/></svg></button>
+        <button class="play js-pp"><svg class="ico"><use href="#i-pause"/></svg></button>
+        <button class="btn icon ghost"><svg class="ico"><use href="#i-next"/></svg></button>
+        <div class="vol"><svg class="ico"><use href="#i-vol"/></svg><div class="sl" data-v="64"><div class="tr"><div class="fl"></div><div class="kn"></div></div><span class="v num">64</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card ss rise d3">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-term"/></svg>Claude sessions</span><span class="meta">Open<svg class="ico s"><use href="#i-chev"/></svg></span></div>
+    <div class="ss-st">
+      <div class="stat"><b class="num">4</b><span>Running</span></div>
+      <div class="stat"><b class="num">2</b><span><i class="spin" style="width:12px;height:12px"></i>Working</span></div>
+      <div class="stat hot"><b class="num">2</b><span><i class="pdot"></i>Needs you</span></div>
+    </div>
+    <div class="ss-l">
+      <div class="ss-r"><div class="orb ap" style="width:34px;height:34px"><svg class="ico"><use href="#i-shield"/></svg></div><div class="t ell">Refresh tokens on 401<small>lumen-web · wants to run git push</small></div><button class="btn sm acc" data-go="approval">Review</button></div>
+      <div class="ss-r"><div class="orb wt" style="width:34px;height:34px"><svg class="ico"><use href="#i-chat"/></svg></div><div class="t ell">Fix flaky upload test<small>orbit-api · asked you a question</small></div><button class="btn sm" data-go="approval">Answer</button></div>
+    </div>
+  </div>
+
+  <div class="card vit rise d4">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-laptop"/></svg>Laptop</span><span class="meta">up 3 d 4 h</span></div>
+    <div class="vg">
+      <div class="vi"><span class="k"><svg class="ico"><use href="#i-bolt"/></svg>Battery</span><span class="v num">78<small>% · charging</small></span><div class="bar ok"><i style="width:78%"></i></div></div>
+      <div class="vi"><span class="k"><svg class="ico"><use href="#i-cpu"/></svg>CPU</span><span class="v num js-cpu">23<small>%</small></span><div class="bar"><i class="js-cpub" style="width:23%"></i></div></div>
+      <div class="vi"><span class="k"><svg class="ico"><use href="#i-mem"/></svg>Memory</span><span class="v num">11.2<small>/ 32 GB</small></span><div class="bar"><i style="width:35%"></i></div></div>
+      <div class="vi"><span class="k"><svg class="ico"><use href="#i-temp"/></svg>Temp</span><span class="v num">58<small>°C</small></span><div class="bar a2"><i style="width:58%"></i></div></div>
+    </div>
+  </div>
+
+  <div class="card um rise d5">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-gauge"/></svg>Claude usage</span><span class="meta">Primary</span></div>
+    <div class="um-top">
+      <div class="um-r"><svg class="ring" viewBox="0 0 120 120" width="104" height="104"><circle class="t" cx="60" cy="60" r="52" stroke-width="9"/><circle class="v" cx="60" cy="60" r="52" stroke-width="9" pathLength="100" stroke-dasharray="62 100"/></svg><div class="c num">62%</div></div>
+      <div class="um-x">5-hour window<b class="num js-reset">Resets in 1 h 45 min</b>at 23:32</div>
+    </div>
+    <div class="um-w">
+      <div class="kv" style="font-size:13px;margin-bottom:7px"><span class="sub">Weekly</span><b class="num">41%</b></div>
+      <div class="bar a2"><i style="width:41%"></i></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2 SESSIONS -->
+<section class="page" data-id="sessions" data-title="Sessions" data-icon="i-term"><div class="in sess-g">
+  <div class="card slist rise">
+    <div class="slh"><h3>Sessions</h3><div class="seg"><button class="on">Live 4</button><button>Recent</button></div></div>
+    <div class="scroll" style="flex:1;margin:0 -2px">
+      <div class="se sel"><div class="orb ap"><svg class="ico"><use href="#i-shield"/></svg></div><div class="ell"><div class="t ell">Refresh tokens on 401</div><div class="m">lumen-web <span class="where">tmux 2:1</span></div></div><div class="r"><span class="st ap">Approve</span><span class="num">now</span></div></div>
+      <div class="se"><div class="orb wk"><i class="spin"></i></div><div class="ell"><div class="t ell">Migrate ledger to v2 schema</div><div class="m">pocket-ledger <span class="where">kitty</span></div></div><div class="r"><span class="st wk">Working</span><span class="num">6 min</span></div></div>
+      <div class="se"><div class="orb wt"><svg class="ico"><use href="#i-chat"/></svg></div><div class="ell"><div class="t ell">Fix flaky upload test</div><div class="m">orbit-api <span class="where">VS Code</span></div></div><div class="r"><span class="st wt">Question</span><span class="num">3 min</span></div></div>
+      <div class="se"><div class="orb wk"><i class="spin"></i></div><div class="ell"><div class="t ell">Onboarding carousel</div><div class="m">atlas-mobile <span class="where">tmux 1:3</span></div></div><div class="r"><span class="st wk">Working</span><span class="num">14 min</span></div></div>
+      <div class="sgrp">Earlier today</div>
+      <div class="se"><div class="orb"><svg class="ico"><use href="#i-check"/></svg></div><div class="ell"><div class="t ell">Bump deps and audit</div><div class="m">orbit-api <span class="where">kitty</span></div></div><div class="r"><span class="st en">Ended</span><span class="num">16:20</span></div></div>
+      <div class="se"><div class="orb"><svg class="ico"><use href="#i-check"/></svg></div><div class="ell"><div class="t ell">Release notes 2.4</div><div class="m">lumen-web <span class="where">VS Code</span></div></div><div class="r"><span class="st en">Ended</span><span class="num">11:05</span></div></div>
+    </div>
+  </div>
+
+  <div class="card conv rise d1">
+    <div class="cvh">
+      <div style="flex:1;min-width:0"><h2 class="ell">Refresh tokens on 401</h2>
+        <div class="m"><span class="pill">lumen-web</span><span class="pill mono" style="font-weight:500">tmux · main 2:1</span><span class="pill">Opus</span><span class="pill num">context 38%</span></div></div>
+      <button class="btn sm"><svg class="ico s"><use href="#i-ext"/></svg>Open on laptop</button>
+      <button class="btn sm icon"><svg class="ico s"><use href="#i-stop"/></svg></button>
+    </div>
+    <div class="cvb scroll" id="cvb">
+      <div class="mu">The app logs people out whenever the access token expires. Refresh it on a 401 and retry the request once.</div>
+      <div class="mc"><div class="av"><svg class="ico"><use href="#i-spark"/></svg></div><div>
+        <p>I'll add a response interceptor that refreshes once and replays the request. Parallel 401s should share one refresh, so we don't hit the token endpoint five times.</p>
+        <div class="tools" style="margin-top:10px">
+          <div class="tool"><svg class="ico ok"><use href="#i-check"/></svg><span class="n">Read</span><span class="a ell">src/api/client.js</span><span class="r">142 lines</span></div>
+          <div class="tool"><svg class="ico ok"><use href="#i-check"/></svg><span class="n">Grep</span><span class="a ell">"refreshToken" src/</span><span class="r">6 matches</span></div>
+          <div class="tool open"><svg class="ico ok"><use href="#i-check"/></svg><span class="n">Edit</span><span class="a ell">src/api/client.js</span><span class="r"><span style="color:var(--ok)">+18</span><span style="color:var(--danger)">−3</span><svg class="ico s"><use href="#i-chevd"/></svg></span></div>
+          <div class="diff"><div class="del"><span>41</span><em>-  if (res.status === 401) return logout();</em></div><div class="add"><span>41</span><em>+  if (res.status === 401 &amp;&amp; !config._retried) {</em></div><div class="add"><span>42</span><em>+    refreshing ??= refreshSession().finally(() =&gt; (refreshing = null));</em></div><div class="add"><span>43</span><em>+    await refreshing;</em></div><div class="add"><span>44</span><em>+    return request({ ...config, _retried: true });</em></div><div class="add"><span>45</span><em>+  }</em></div></div>
+          <div class="tool"><svg class="ico ok"><use href="#i-check"/></svg><span class="n">Bash</span><span class="a ell">npm test -- client</span><span class="r">24 passed · 3.1 s</span></div>
+          <div class="tool"><i class="spin"></i><span class="n">Task</span><span class="a ell">Check other fetch callers for 401 handling</span><span class="r">running</span></div>
+        </div>
+        <p>Done. Requests that hit a <b>401</b> now wait on one shared <span class="ic">refreshing</span> promise and retry once; if the refresh fails the user is signed out as before. Pushing the branch so CI can run.</p>
+      </div></div>
+      <div class="apc">
+        <div class="h"><span class="pill a2"><svg class="ico"><use href="#i-shield"/></svg>Needs approval</span>Bash<span class="dim" style="margin-left:auto;font-weight:500;font-size:13px">just now</span></div>
+        <div class="cmd"><span class="p">$</span>git push -u origin fix/refresh-on-401</div>
+        <div class="b"><button class="btn sm bad">Deny</button><button class="btn sm">Always allow</button><button class="btn sm acc"><svg class="ico s"><use href="#i-check"/></svg>Allow</button></div>
+      </div>
+    </div>
+    <div class="cvf">
+      <div class="slash"><button><b>/</b>commit</button><button><b>/</b>review</button><button><b>/</b>compact</button><button><b>/</b>clear</button><button><b>/</b>model</button><span class="dim">Type / for all commands</span></div>
+      <div class="comp">
+        <button class="mic" aria-label="Dictate"><svg class="ico"><use href="#i-mic"/></svg></button>
+        <div class="field"><span class="cur"></span>Reply to Claude…</div>
+        <button class="sq" aria-label="Stop"><svg class="ico"><use href="#i-stop"/></svg></button>
+        <button class="sq acc" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 APPROVAL -->
+<section class="page" data-id="approval" data-title="Claude needs you" data-icon="i-shield">
+  <div class="faux"><div class="fa"></div><div class="ft">Slow Tide</div><div class="fs">Mara Velin · Harbor Lights</div><div class="fb"></div><div class="fq"></div></div>
+  <div class="scrim"></div>
+  <div class="in ap-wrap">
+    <div class="peek"><span class="pdot" style="animation:none;background:var(--overlay1)"></span>Then: <b>pocket-ledger</b> will ask to run migrations<span style="margin-left:auto" class="dim">expected in ~4 min</span></div>
+    <div class="sheet">
+      <div class="sh-h">
+        <div class="tile a2"><svg class="ico"><use href="#i-shield"/></svg></div>
+        <div><h2>Claude needs you</h2><p>2 requests while you were away, shown over Music</p></div>
+        <div class="r"><button class="btn"><svg class="ico s"><use href="#i-term"/></svg>Open session</button><button class="btn" data-go="music">Later</button></div>
+      </div>
+      <div class="sh-g">
+        <div class="rq" id="rqPerm">
+          <div class="top"><span class="pill a2">Bash</span><b>lumen-web</b>· Refresh tokens on 401<span class="tm num">now</span></div>
+          <h3>Claude wants to run a command</h3>
+          <div class="bigcmd"><span class="p">$</span>git push -u origin fix/refresh-on-401</div>
+          <dl class="facts">
+            <dt>Folder</dt><dd class="mono" style="font-size:13.5px">~/code/lumen-web</dd>
+            <dt>Branch</dt><dd>fix/refresh-on-401 · <span class="num">3</span> commits ahead</dd>
+            <dt>Effect</dt><dd>Creates the branch on origin. Nothing is merged.</dd>
+            <dt>Commits</dt><dd class="mono" style="font-size:12.5px;line-height:1.7;color:var(--subtext1)"><span style="color:var(--accent-2)">a41c9e2</span> refresh once on 401<br><span style="color:var(--accent-2)">7be0d13</span> share one refresh promise<br><span style="color:var(--accent-2)">c02f5aa</span> tests for retry path</dd>
+          </dl>
+          <div class="acts">
+            <button class="btn bad">Deny<small>tell Claude why</small></button>
+            <button class="btn">Always allow<small>git push in lumen-web</small></button>
+            <button class="btn acc" id="allowBtn"><span style="display:flex;align-items:center;gap:8px"><svg class="ico s"><use href="#i-check"/></svg>Allow</span><small>this time</small></button>
+          </div>
+        </div>
+        <div class="rq">
+          <div class="top"><span class="pill acc">Question</span><b>orbit-api</b>· Fix flaky upload test<span class="tm num">3 min</span></div>
+          <h3>Uploads collide when tests share one temp folder. How should I isolate them?</h3>
+          <div style="margin-top:6px">
+            <div class="opt on"><span class="rd"></span><div><b>Give each test its own temp folder</b><small>mkdtemp per test, removed after</small></div><span class="pill ok rec">Suggested</span></div>
+            <div class="opt"><span class="rd"></span><div><b>Run upload tests one at a time</b><small>Slower, no code change</small></div></div>
+            <div class="opt"><span class="rd"></span><div><b>Mock the file system</b><small>Fast, tests less of the real path</small></div></div>
+          </div>
+          <div class="comp" style="margin-top:12px">
+            <button class="mic" style="width:48px;height:48px"><svg class="ico"><use href="#i-mic"/></svg></button>
+            <div class="field" style="height:48px;font-size:14.5px">Or say something else…</div>
+            <button class="btn acc" style="height:48px">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- 4 USAGE -->
+<section class="page" data-id="usage" data-title="Usage" data-icon="i-gauge"><div class="in usage">
+  <div class="card u5 rise">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-clock"/></svg>Current 5-hour window</span><span class="meta"><span class="pill acc">Primary · Max</span></span></div>
+    <div class="b">
+      <div class="ur"><svg class="ring" viewBox="0 0 160 160" width="148" height="148"><circle class="t" cx="80" cy="80" r="68" stroke-width="12"/><circle class="v b" cx="80" cy="80" r="68" stroke-width="12" pathLength="100" stroke-dasharray="62 100"/></svg>
+        <div class="c"><b class="num">62%</b><span>used</span></div></div>
+      <div class="kvs">
+        <div>Resets in<b class="num js-reset2">1 h 45 min</b></div>
+        <div>Resets at<b class="num">23:32</b></div>
+        <div>Window started<b class="num">18:32</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="card uw rise d1">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-cal"/></svg>Weekly limit</span></div>
+    <div class="bignum num">41<small>%</small></div>
+    <div class="bar a2" style="margin:14px 0 10px;height:8px"><i style="width:41%"></i></div>
+    <div class="kv" style="font-size:13px"><span class="sub">Resets Mon 05:30</span><b class="num">6 d 7 h</b></div>
+    <div class="kv" style="font-size:13px;margin-top:auto"><span class="sub">Opus only</span><b class="num">28%</b></div>
+    <div class="bar" style="margin-top:8px"><i style="width:28%"></i></div>
+  </div>
+  <div class="card uf rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-trend"/></svg>Forecast</span><span class="meta">based on the last 3 hours</span></div>
+    <h3>At this pace you run out in <em class="num">1 d 5 h</em>, two days before the weekly reset.</h3>
+    <svg class="chart" id="fcChart" viewBox="0 0 450 96" preserveAspectRatio="none" style="height:88px;margin-top:auto;flex:none"></svg>
+  </div>
+
+  <div class="card ut rise d1">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-hash"/></svg>Tokens</span></div>
+    <div class="row"><span>Today</span><b class="num">4.82 M<small>+12%</small></b></div>
+    <div class="kv tk"><span class="sub">This week</span><b class="num">21.6 M</b></div>
+    <div class="kv tk"><span class="sub">Cache hits</span><b class="num">71%</b></div>
+  </div>
+  <div class="card u7 rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-signal"/></svg>Last 7 days</span><span class="meta">tokens, millions</span></div>
+    <svg class="chart" id="wkChart" viewBox="0 0 480 140" style="flex:1"></svg>
+  </div>
+  <div class="card uh rise d3">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-clock"/></svg>Today by hour</span><span class="meta">peak 15:00</span></div>
+    <svg class="chart" id="hrChart" viewBox="0 0 380 140" style="flex:1"></svg>
+  </div>
+
+  <div class="card um2 rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-spark"/></svg>By model</span><span class="meta">this week</span></div>
+    <div class="stack"><i style="width:66%;background:var(--accent)"></i><i style="width:25%;background:var(--accent-2)"></i><i style="width:9%;background:var(--subtext0)"></i></div>
+    <div class="lg"><span class="d" style="background:var(--accent)"></span>Opus<span class="p num">66%</span><span class="q num">14.3 M</span></div>
+    <div class="lg"><span class="d" style="background:var(--accent-2)"></span>Sonnet<span class="p num">25%</span><span class="q num">5.4 M</span></div>
+    <div class="lg"><span class="d" style="background:var(--subtext0)"></span>Haiku<span class="p num">9%</span><span class="q num">1.9 M</span></div>
+  </div>
+  <div class="card up rise d3">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-folder"/></svg>By project</span><span class="meta">this week</span></div>
+    <div class="prj"><span class="ell">lumen-web</span><div class="bar"><i style="width:100%"></i></div><span class="q num">7.9 M</span></div>
+    <div class="prj"><span class="ell">orbit-api</span><div class="bar"><i style="width:68%"></i></div><span class="q num">5.4 M</span></div>
+    <div class="prj"><span class="ell">pocket-ledger</span><div class="bar"><i style="width:49%"></i></div><span class="q num">3.9 M</span></div>
+    <div class="prj"><span class="ell">atlas-mobile</span><div class="bar"><i style="width:38%"></i></div><span class="q num">3.0 M</span></div>
+    <div class="prj"><span class="ell">dotfiles</span><div class="bar"><i style="width:17%"></i></div><span class="q num">1.4 M</span></div>
+  </div>
+  <div class="card ua rise d4">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-users"/></svg>Accounts</span><span class="meta">5 h · week</span></div>
+    <div class="acc-r on"><span class="av" style="background:var(--accent);color:var(--on-accent)">P</span><div class="n">Primary<small>Max · in use</small></div><div class="bb"><div class="bar"><i style="width:62%"></i></div><div class="bar a2"><i style="width:41%"></i></div></div></div>
+    <div class="acc-r"><span class="av" style="background:var(--a2-tint);color:var(--accent-2)">S</span><div class="n">Studio<small>Max · resets 19:10</small></div><div class="bb"><div class="bar"><i style="width:18%"></i></div><div class="bar a2"><i style="width:22%"></i></div></div></div>
+    <div class="acc-r"><span class="av" style="background:var(--wash-2);color:var(--subtext1)">W</span><div class="n">Weekend<small>Pro · idle</small></div><div class="bb"><div class="bar"><i style="width:4%"></i></div><div class="bar a2"><i style="width:9%"></i></div></div></div>
+  </div>
+</div></section>
+
+<!-- 5 LAUNCH -->
+<section class="page" data-id="launch" data-title="Launch" data-icon="i-keys"><div class="in launch">
+  <div style="min-width:0">
+    <div class="kt">
+      <div class="seg"><button class="on"><svg class="ico s"><use href="#i-keys"/></svg>Main</button><button><svg class="ico s"><use href="#i-code"/></svg>Dev</button><button><svg class="ico s"><use href="#i-rec"/></svg>Stream</button><button><svg class="ico s"><use href="#i-kbd"/></svg>Macros</button></div>
+      <div class="pg"><i class="on"></i><i></i><i></i><i></i><span style="margin-left:6px">Hold a key to edit</span></div>
+    </div>
+    <div class="keys" id="keys">
+      <button class="key rise"><span class="od"></span><span class="g" style="--c:var(--accent-2)"><svg class="ico"><use href="#i-globe"/></svg></span><span class="l">Chrome</span></button>
+      <button class="key fcs rise d1"><span class="od"></span><span class="g" style="--c:var(--accent-soft)"><svg class="ico"><use href="#i-code"/></svg></span><span class="l">VS Code<small>focused</small></span></button>
+      <button class="key rise d1"><span class="od"></span><span class="g" style="--c:var(--subtext1)"><svg class="ico"><use href="#i-term"/></svg></span><span class="l">Terminal</span></button>
+      <button class="key rise d2"><span class="g" style="--c:var(--warn)"><svg class="ico"><use href="#i-folder"/></svg></span><span class="l">Files</span></button>
+      <button class="key rise d2"><span class="od"></span><span class="bd num">3</span><span class="g" style="--c:var(--ok)"><svg class="ico"><use href="#i-bubble"/></svg></span><span class="l">WhatsApp</span></button>
+      <button class="key rise d3"><span class="od"></span><span class="g" style="--c:var(--accent)"><svg class="ico"><use href="#i-game"/></svg></span><span class="l">Discord</span></button>
+
+      <button class="key rise d1"><span class="g" style="--c:var(--danger)"><svg class="ico"><use href="#i-rec"/></svg></span><span class="l">OBS</span></button>
+      <button class="key rise d2"><span class="g" style="--c:var(--accent-2)"><svg class="ico"><use href="#i-cone"/></svg></span><span class="l">VLC</span></button>
+      <button class="key pressed rise d2"><span class="od"></span><span class="g" style="--c:var(--ok)"><svg class="ico"><use href="#i-music"/></svg></span><span class="l">Music</span></button>
+      <button class="key rise d3"><span class="g" style="--c:var(--accent-soft)"><svg class="ico"><use href="#i-mail"/></svg></span><span class="l">Mail</span></button>
+      <button class="key rise d3"><span class="g" style="--c:var(--warn)"><svg class="ico"><use href="#i-note"/></svg></span><span class="l">Notes</span></button>
+      <button class="key fold rise d4"><span class="g"><i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ok)"></i><i style="background:var(--accent-soft)"></i></span><span class="l">Projects<small>8 keys</small></span></button>
+
+      <button class="key rise d2"><span class="g" style="--c:var(--accent)"><svg class="ico"><use href="#i-link"/></svg></span><span class="l mono" style="font-size:13px">:3000<small style="font-family:var(--font)">lumen-web</small></span></button>
+      <button class="key rise d3"><span class="g" style="--c:var(--accent-2)"><svg class="ico"><use href="#i-pr"/></svg></span><span class="l">Pull requests</span></button>
+      <button class="key rise d3"><span class="g" style="--c:var(--accent-soft)"><svg class="ico"><use href="#i-cal"/></svg></span><span class="l">Calendar</span></button>
+      <button class="key rise d4"><span class="g" style="--c:var(--ok)"><svg class="ico"><use href="#i-book"/></svg></span><span class="l">Team docs</span></button>
+      <button class="key rise d4"><span class="g" style="--c:var(--subtext1)"><svg class="ico"><use href="#i-server"/></svg></span><span class="l">Staging</span></button>
+      <button class="key fold rise d5"><span class="g"><i style="background:var(--danger)"></i><i style="background:var(--warn)"></i><i style="background:var(--subtext0)"></i><i style="background:var(--accent)"></i></span><span class="l">Stream<small>6 keys</small></span></button>
+
+      <button class="key rise d3"><span class="caps"><span>Ctrl</span><span>⇧</span><span>T</span></span><span class="l">Reopen tab</span></button>
+      <button class="key rise d4"><span class="caps"><span>Super</span><span>←</span></span><span class="l">Snap left</span></button>
+      <button class="key rise d4"><span class="g" style="--c:var(--accent)"><svg class="ico"><use href="#i-flask"/></svg></span><span class="l">Run tests<small>lumen-web</small></span></button>
+      <button class="key rise d5"><span class="g" style="--c:var(--accent-2)"><svg class="ico"><use href="#i-pull"/></svg></span><span class="l">Pull all repos</span></button>
+      <button class="key rise d5"><span class="g" style="--c:var(--accent-soft)"><svg class="ico"><use href="#i-coffee"/></svg></span><span class="l">Stand-up mode<small>4 actions</small></span></button>
+      <button class="key rise d5"><span class="caps"><span>⇧</span><span>PrtSc</span></span><span class="l">Clip area</span></button>
+    </div>
+  </div>
+  <div class="lside">
+    <div class="card rise d2">
+      <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-laptop"/></svg>Laptop controls</span></div>
+      <div class="ctl">
+        <button class="ct"><svg class="ico"><use href="#i-shot"/></svg>Screenshot</button>
+        <button class="ct"><svg class="ico"><use href="#i-lock"/></svg>Lock</button>
+        <button class="ct"><svg class="ico"><use href="#i-volx"/></svg>Mute</button>
+        <button class="ct bad"><svg class="ico"><use href="#i-micoff"/></svg>Mic off</button>
+        <button class="ct on"><svg class="ico"><use href="#i-dnd"/></svg>Do not disturb</button>
+        <button class="ct"><svg class="ico"><use href="#i-sun"/></svg>Night light</button>
+      </div>
+      <div class="hr"></div>
+      <div class="kv" style="font-size:13px"><span class="sub">Volume</span><span class="sub">Speakers</span></div>
+      <div style="display:flex;align-items:center;gap:10px;color:var(--subtext0)"><svg class="ico"><use href="#i-vol"/></svg><div class="sl" data-v="64"><div class="tr"><div class="fl"></div><div class="kn"></div></div><span class="v num">64</span></div></div>
+    </div>
+    <div class="card rise d3" style="flex:1">
+      <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-monitor"/></svg>Windows on laptop</span><span class="meta">tap to focus</span></div>
+      <div class="win"><span class="tile acc"><svg class="ico"><use href="#i-code"/></svg></span><div class="t ell">client.js — lumen-web<small>VS Code · focused</small></div></div>
+      <div class="win"><span class="tile"><svg class="ico"><use href="#i-term"/></svg></span><div class="t ell">tmux · main<small>Terminal · 4 panes</small></div></div>
+      <div class="win"><span class="tile a2"><svg class="ico"><use href="#i-globe"/></svg></span><div class="t ell">localhost:3000<small>Chrome · 12 tabs</small></div></div>
+    </div>
+  </div>
+</div></section>
+<!-- 6 SYSTEM -->
+<section class="page" data-id="system" data-title="System" data-icon="i-cpu"><div class="in sys">
+  <div class="card cpu rise">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-cpu"/></svg>CPU</span>
+      <span class="hv num js-cpu2" style="margin-left:14px">23<small>%</small></span>
+      <span class="meta"><span class="pill num">16 threads</span><span class="pill num">3.9 GHz</span><span class="pill a2 num">58 °C</span></span></div>
+    <svg class="chart" id="cpuChart" viewBox="0 0 760 100" preserveAspectRatio="none" style="flex:1"></svg>
+    <div class="cores" id="cores"></div>
+  </div>
+  <div class="card net rise d1">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-wifi"/></svg>Network</span>
+      <span class="meta lgd"><span><i style="background:var(--accent)"></i>Down <b class="num js-dn" style="color:var(--text)">48.2</b> Mb/s</span><span><i style="background:var(--accent-2)"></i>Up <b class="num js-up" style="color:var(--text)">3.1</b> Mb/s</span></span></div>
+    <svg class="chart" id="netChart" viewBox="0 0 490 100" preserveAspectRatio="none" style="flex:1"></svg>
+  </div>
+  <div class="card ping rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-signal"/></svg>Ping</span><span class="meta">1.1.1.1</span></div>
+    <div class="hv num js-ping">18<small>ms</small></div>
+    <svg class="chart" id="pingChart" viewBox="0 0 220 60" preserveAspectRatio="none" style="flex:1;margin-top:10px"></svg>
+  </div>
+  <div class="card gpu rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-gpu"/></svg>GPU</span><span class="meta">54 °C</span></div>
+    <div class="hv num js-gpu">31<small>%</small></div>
+    <svg class="chart" id="gpuChart" viewBox="0 0 220 44" preserveAspectRatio="none" style="height:44px;margin:10px 0"></svg>
+    <div class="kv" style="font-size:13px;margin-bottom:7px"><span class="sub">VRAM</span><b class="num">3.2 / 8 GB</b></div>
+    <div class="bar"><i style="width:40%"></i></div>
+  </div>
+  <div class="card mem rise d3">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-mem"/></svg>Memory</span><span class="meta">58%</span></div>
+    <div class="hv num">18.4<small>/ 32 GB</small></div>
+    <div class="stack" style="height:14px;margin:16px 0 12px"><i style="width:44%;background:var(--accent)"></i><i style="width:14%;background:var(--accent-2)"></i><i style="width:42%;background:var(--wash-2)"></i></div>
+    <div class="lg" style="padding:3px 0;font-size:13px"><span class="d" style="background:var(--accent)"></span>Apps<span class="p num">14.0 GB</span></div>
+    <div class="lg" style="padding:3px 0;font-size:13px"><span class="d" style="background:var(--accent-2)"></span>Cache<span class="p num">4.4 GB</span></div>
+    <div class="lg" style="padding:3px 0;font-size:13px"><span class="d" style="background:var(--wash-2)"></span>Swap<span class="p num">0.6 / 8 GB</span></div>
+  </div>
+  <div class="card dsk rise d4">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-disk"/></svg>Disks</span><span class="meta num">R 12 · W 4 MB/s</span></div>
+    <div class="kv" style="font-size:13.5px"><span><b>/</b> <span class="sub">NVMe</span></span><span class="num sub">412 / 1000 GB</span></div>
+    <div class="bar" style="margin:8px 0 18px;height:8px"><i style="width:41%"></i></div>
+    <div class="kv" style="font-size:13.5px"><span><b>/data</b> <span class="sub">SSD</span></span><span class="num sub">1.62 / 2 TB</span></div>
+    <div class="bar warn" style="margin:8px 0 10px;height:8px"><i style="width:81%"></i></div>
+    <div class="dim" style="font-size:12.5px">/data at 81%, node_modules 64 GB</div>
+  </div>
+  <div class="card procs rise d1">
+    <div class="ch" style="padding:0 6px"><span class="lbl"><svg class="ico"><use href="#i-trend"/></svg>Heaviest processes</span><span class="meta"><span class="seg"><button class="on" style="height:30px">CPU</button><button style="height:30px">Memory</button></span></span></div>
+    <div class="ph"><span></span><span>Name</span><span>CPU</span><span>Mem</span><span></span></div>
+    <div id="procs" class="rows"></div>
+    <div class="kv" style="margin-top:auto;padding:12px 6px 0;border-top:1px solid var(--line);font-size:13px"><span class="sub">Load average</span><b class="num">1.42 · 1.10 · 0.98</b></div>
+  </div>
+</div></section>
+
+<!-- 7 DEV -->
+<section class="page" data-id="dev" data-title="Dev" data-icon="i-code"><div class="in dev">
+  <div class="card rise">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-server"/></svg>Dev servers</span><span class="meta"><span class="pill ok">3 running</span><button class="btn sm"><svg class="ico s"><use href="#i-plus"/></svg>Add</button></span></div>
+    <div class="srv sel"><span class="sd on"></span><div class="n">lumen-web<small>npm run dev · 2 h 12 min</small></div><span class="port">:3000</span><div class="b"><button class="btn sm icon"><svg class="ico s"><use href="#i-ext"/></svg></button><button class="btn sm icon"><svg class="ico s"><use href="#i-refresh"/></svg></button><button class="btn sm icon bad"><svg class="ico s"><use href="#i-stop"/></svg></button></div></div>
+    <div class="srv"><span class="sd on"></span><div class="n">orbit-api<small>npm run start:watch · 2 h 10 min</small></div><span class="port">:4000</span><div class="b"><button class="btn sm icon"><svg class="ico s"><use href="#i-ext"/></svg></button><button class="btn sm icon"><svg class="ico s"><use href="#i-refresh"/></svg></button><button class="btn sm icon bad"><svg class="ico s"><use href="#i-stop"/></svg></button></div></div>
+    <div class="srv"><span class="sd bad"></span><div class="n">atlas-mobile<small style="color:var(--danger)">expo start · crashed 4 min ago</small></div><span class="port off">:8081</span><div class="b"><button class="btn sm"><svg class="ico s"><use href="#i-refresh"/></svg>Restart</button></div></div>
+    <div class="srv"><span class="sd on"></span><div class="n">pocket-ledger<small>vite · 38 min</small></div><span class="port">:5173</span><div class="b"><button class="btn sm icon"><svg class="ico s"><use href="#i-ext"/></svg></button><button class="btn sm icon"><svg class="ico s"><use href="#i-refresh"/></svg></button><button class="btn sm icon bad"><svg class="ico s"><use href="#i-stop"/></svg></button></div></div>
+  </div>
+  <div class="card log rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-term"/></svg>lumen-web · log</span><span class="meta"><span class="eq"><i></i><i></i><i></i></span>live</span></div>
+    <div class="logb" id="logb"></div>
+  </div>
+  <div class="card rise d1">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-branch"/></svg>Git</span><span class="meta">fetched 2 min ago<button class="btn sm icon"><svg class="ico s"><use href="#i-refresh"/></svg></button></span></div>
+    <div class="git"><div class="n ell">lumen-web<small><svg class="ico"><use href="#i-branch"/></svg>fix/refresh-on-401</small></div><span class="chg"><span class="p">+2</span><span class="m">~1</span></span><span class="ab"><b>↑3</b><span>↓0</span></span><button class="btn sm icon"><svg class="ico s"><use href="#i-up"/></svg></button></div>
+    <div class="git"><div class="n ell">orbit-api<small><svg class="ico"><use href="#i-branch"/></svg>main</small></div><span class="chg"><span class="m">~4</span><span class="x">−1</span></span><span class="ab"><span>↑0</span><b style="color:var(--warn)">↓2</b></span><button class="btn sm icon"><svg class="ico s"><use href="#i-pull"/></svg></button></div>
+    <div class="git"><div class="n ell">pocket-ledger<small><svg class="ico"><use href="#i-branch"/></svg>feat/ledger-v2</small></div><span class="chg"><span class="p">+11</span><span class="m">~6</span></span><span class="ab"><b>↑1</b><span>↓0</span></span><button class="btn sm icon"><svg class="ico s"><use href="#i-up"/></svg></button></div>
+    <div class="git"><div class="n ell">atlas-mobile<small><svg class="ico"><use href="#i-branch"/></svg>onboarding</small></div><span class="chg"><span class="dim">clean</span></span><span class="ab"><span>↑0</span><span>↓0</span></span><button class="btn sm icon" disabled style="opacity:.4"><svg class="ico s"><use href="#i-check"/></svg></button></div>
+    <div class="git"><div class="n ell">dotfiles<small><svg class="ico"><use href="#i-branch"/></svg>main</small></div><span class="chg"><span class="m">~2</span></span><span class="ab"><span>↑0</span><span>↓0</span></span><button class="btn sm icon"><svg class="ico s"><use href="#i-check"/></svg></button></div>
+  </div>
+  <div class="card rise d3">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-pr"/></svg>Pull requests</span><span class="meta">4 open</span></div>
+    <div class="prr"><div class="t ell">Refresh session on 401</div><div class="cks"><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span><span class="ck run"><i class="spin"></i></span></div><div class="m"><span class="num">#218</span>lumen-web<span class="pill" style="height:22px">draft</span></div></div>
+    <div class="prr"><div class="t ell">Stream large uploads to storage</div><div class="cks"><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span><span class="ck bad"><svg class="ico"><use href="#i-x"/></svg></span><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span></div><div class="m"><span class="num">#91</span>orbit-api<span style="color:var(--danger)">e2e failed</span></div></div>
+    <div class="prr"><div class="t ell">Ledger v2 read path</div><div class="cks"><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span></div><div class="m"><span class="num">#47</span>pocket-ledger<span style="color:var(--ok)">approved by Ines</span></div></div>
+    <div class="prr"><div class="t ell">Expo SDK upgrade</div><div class="cks"><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span><span class="ck ok"><svg class="ico"><use href="#i-check"/></svg></span></div><div class="m"><span class="num">#132</span>atlas-mobile<span style="color:var(--warn)">changes requested</span></div></div>
+  </div>
+</div></section>
+
+<!-- 8 FOCUS -->
+<section class="page" data-id="focus" data-title="Focus" data-icon="i-target"><div class="in focus">
+  <div class="fcol">
+    <div class="card rise" style="flex:1">
+      <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-cal"/></svg>Up next</span></div>
+      <div class="nx"><span class="tm num">22:13</span><div>Short break<small>5 min · stretch, water</small></div></div>
+      <div class="nx"><span class="tm num">22:18</span><div>Ledger v2 migration<small>Deep work · block 3</small></div></div>
+      <div class="nx"><span class="tm num">23:00</span><div>Review PR #91<small>orbit-api · e2e failing</small></div></div>
+      <div class="nx"><span class="tm num">23:30</span><div>Wind down<small>Night mode starts</small></div></div>
+      <div class="nx"><span class="tm num">10:00</span><div>Stand-up<small>Tomorrow · 15 min</small></div></div>
+    </div>
+    <div class="card rise d2">
+      <div class="ch" style="margin-bottom:10px"><span class="lbl"><svg class="ico"><use href="#i-dnd"/></svg>Do not disturb</span><span class="meta"><span class="tg on"></span></span></div>
+      <div style="font-size:14.5px;line-height:1.5">On until <b class="num">23:00</b> on laptop and phone.</div>
+      <div class="sub" style="font-size:13px;margin-top:4px"><span class="num">4</span> notifications held · approvals still come through</div>
+    </div>
+  </div>
+  <div class="fmid rise d1">
+    <div class="dial">
+      <svg viewBox="0 0 400 400"><g class="ticks" id="ticks"></g>
+        <circle cx="200" cy="200" r="176" fill="none" stroke="var(--wash-2)" stroke-width="10"/>
+        <circle id="focusArc" cx="200" cy="200" r="176" fill="none" stroke="url(#gB)" stroke-width="10" stroke-linecap="round" pathLength="1000" stroke-dasharray="625 1000" transform="rotate(-90 200 200)"/>
+      </svg>
+      <div class="in">
+        <div class="mode"><svg class="ico s"><use href="#i-target"/></svg>Deep work</div>
+        <div class="tm num" id="focusT">18:42</div>
+        <div class="sb">Refresh fix · ends <span class="num">22:13</span></div>
+        <div class="blocks"><i class="d"></i><i class="c"></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="fctl">
+      <button class="btn">+5 min</button>
+      <button class="play" id="focusPP"><svg class="ico"><use href="#i-pause"/></svg></button>
+      <button class="btn">Skip<svg class="ico s"><use href="#i-next"/></svg></button>
+    </div>
+  </div>
+  <div class="fcol">
+    <div class="card rise d2">
+      <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-term"/></svg>Sessions</span><span class="meta">quiet unless needed</span></div>
+      <div class="ss-r"><div class="orb wk" style="width:34px;height:34px"><i class="spin"></i></div><div class="t ell">Migrate ledger<small>pocket-ledger · 6 min</small></div></div>
+      <div class="ss-r"><div class="orb ap" style="width:34px;height:34px"><svg class="ico"><use href="#i-shield"/></svg></div><div class="t ell">Refresh tokens<small>lumen-web · needs you</small></div><button class="btn sm" data-go="approval">Review</button></div>
+      <div class="hr" style="margin:10px 0"></div>
+      <div class="kv" style="font-size:13px"><span class="sub">5-hour window</span><b class="num">62%</b></div>
+      <div class="bar" style="margin-top:8px"><i style="width:62%"></i></div>
+    </div>
+    <div class="card note rise d3">
+      <div class="ch"><span class="lbl" style="color:var(--accent-2)"><svg class="ico" style="color:var(--accent-2)"><use href="#i-pencil"/></svg>Note</span></div>
+      <p>Ship the refresh fix before stand-up. Ask Ines about the ledger rollback plan.</p>
+      <ul><li class="d"><i></i>Interceptor + tests</li><li><i></i>Push and open PR</li><li><i></i>Write rollback steps</li></ul>
+      <div style="display:flex;gap:8px;margin-top:auto"><button class="btn sm" style="flex:1"><svg class="ico s"><use href="#i-mic"/></svg>Dictate</button><button class="btn sm" style="flex:1"><svg class="ico s"><use href="#i-plus"/></svg>Add item</button></div>
+    </div>
+  </div>
+</div></section>
+<!-- 9 PLANNER -->
+<section class="page" data-id="planner" data-title="Planner" data-icon="i-cal"><div class="in plan">
+  <div class="fcol">
+    <div class="card nm rise">
+      <div class="lbl" style="color:var(--accent)"><svg class="ico" style="color:var(--accent)"><use href="#i-clock"/></svg>Next meeting</div>
+      <div class="cd num" id="mtgCd">32<small>min</small></div>
+      <h3>Design sync · lumen-web</h3>
+      <div class="sub" style="font-size:13.5px;margin-top:3px"><span class="num">22:20 – 22:50</span> · video call</div>
+      <div style="display:flex;align-items:center;margin-top:14px">
+        <div class="ppl"><i style="background:var(--accent)">IA</i><i style="background:var(--accent-2)">TK</i><i style="background:var(--ok)">MO</i><i style="background:var(--subtext1)">+2</i></div>
+        <button class="btn sm acc" style="margin-left:auto"><svg class="ico s"><use href="#i-ext"/></svg>Join on laptop</button>
+      </div>
+    </div>
+    <div class="card rise d2" style="flex:1">
+      <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-cal"/></svg>Today</span><span class="meta num">6 events</span></div>
+      <div class="ag">
+        <div class="ev past"><span class="tm num">10:00</span><div class="b">Stand-up<small>15 min</small></div></div>
+        <div class="ev past a2"><span class="tm num">14:30</span><div class="b">Ledger v2 review<small>with Ines, Tomas</small></div></div>
+        <div class="nowline"><i></i><span class="num js-hm">21:47</span></div>
+        <div class="ev a"><span class="tm num">22:20</span><div class="b">Design sync<small>lumen-web · 30 min</small></div></div>
+        <div class="ev"><span class="tm num">23:00</span><div class="b">Review PR #91<small>orbit-api</small></div></div>
+        <div class="ev"><span class="tm num">23:30</span><div class="b">Wind down<small>night mode</small></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fcol">
+    <div class="card month rise d1" style="flex:1">
+      <div class="mh"><h3 id="mTitle"><b>December</b> 2026</h3><div class="btns"><button class="btn sm icon"><svg class="ico s"><use href="#i-chevl"/></svg></button><button class="btn sm">Today</button><button class="btn sm icon"><svg class="ico s"><use href="#i-chev"/></svg></button></div></div>
+      <div class="mg" id="mgrid"></div>
+    </div>
+    <div class="card tp rise d3">
+      <div class="kv"><span>Day</span><b class="num js-dayp">91%</b></div><div class="bar"><i class="js-dayb" style="width:91%"></i></div>
+      <div class="kv"><span>Week</span><b class="num">13%</b></div><div class="bar a2"><i style="width:13%"></i></div>
+      <div class="kv"><span>Year</span><b class="num">97%</b></div><div class="bar ok"><i style="width:97%"></i></div>
+    </div>
+  </div>
+  <div class="card ckl rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-check"/></svg>Checklist</span><span class="meta num">3 / 8</span></div>
+    <div class="cki d"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Reply to Ines about rollback</span></div>
+    <div class="cki d"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Token refresh fix</span></div>
+    <div class="cki d"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Renew staging cert</span></div>
+    <div class="cki"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Fix e2e on #91</span><small>today</small></div>
+    <div class="cki"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Expo SDK upgrade</span><small>Wed</small></div>
+    <div class="cki"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Clean /data disk</span><small>Thu</small></div>
+    <div class="cki"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Book dentist</span></div>
+    <div class="cki"><span class="bx"><svg class="ico"><use href="#i-check"/></svg></span><span>Year-end backup</span><small>31 Dec</small></div>
+    <button class="btn" style="margin-top:auto;width:100%"><svg class="ico s"><use href="#i-plus"/></svg>Add item</button>
+  </div>
+</div></section>
+
+<!-- 10 MUSIC -->
+<section class="page" data-id="music" data-title="Music" data-icon="i-music"><div class="in mus">
+  <div class="card mbig rise">
+    <div class="mtop">
+      <div class="art mart"><svg viewBox="0 0 320 320"><circle cx="236" cy="78" r="40"/><circle cx="236" cy="78" r="80"/><circle cx="236" cy="78" r="120"/><circle cx="236" cy="78" r="160"/><circle cx="236" cy="78" r="200"/><circle cx="236" cy="78" r="240"/><circle cx="236" cy="78" r="280"/></svg></div>
+      <div class="mi">
+        <div class="lbl"><span class="eq"><i></i><i></i><i></i></span>Playing on laptop · Music</div>
+        <h2>Slow Tide</h2>
+        <div class="ar">Mara Velin</div>
+        <div class="al">Harbor Lights · 2026</div>
+        <div class="tags"><span class="pill">Lossless</span><span class="pill num">44.1 kHz</span><span class="pill acc"><svg class="ico"><use href="#i-headph"/></svg>Nova Buds</span></div>
+        <div class="lyr">so we wait where the water turns<b>slow tide, carry me home</b>lights on the harbor wall</div>
+      </div>
+    </div>
+    <div class="mprog"><svg id="wave" class="chart" viewBox="0 0 700 64" preserveAspectRatio="none" style="height:64px"></svg><div class="t num"><span class="js-mt">1:42</span><span>4:31</span></div></div>
+    <div class="mctl">
+      <button class="btn icon ghost"><svg class="ico"><use href="#i-shuffle"/></svg></button>
+      <button class="btn icon ghost"><svg class="ico m"><use href="#i-prev"/></svg></button>
+      <button class="play js-pp"><svg class="ico"><use href="#i-pause"/></svg></button>
+      <button class="btn icon ghost"><svg class="ico m"><use href="#i-next"/></svg></button>
+      <button class="btn icon ghost" style="color:var(--accent)"><svg class="ico"><use href="#i-repeat"/></svg></button>
+      <div class="vol"><svg class="ico"><use href="#i-vol"/></svg><div class="sl" data-v="64"><div class="tr"><div class="fl"></div><div class="kn"></div></div><span class="v num">64</span></div></div>
+    </div>
+  </div>
+  <div class="card rise d1">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-layers"/></svg>Up next</span><span class="meta">Harbor Lights</span></div>
+    <div class="qi"><span class="art qa" style="filter:hue-rotate(25deg)"></span><div class="t ell">Lantern Room<small>Mara Velin</small></div><span class="d num">3:58</span></div>
+    <div class="qi"><span class="art qa" style="background:linear-gradient(140deg,var(--accent-2),var(--surface2))"></span><div class="t ell">Paper Boats<small>Oda Lund</small></div><span class="d num">4:12</span></div>
+    <div class="qi"><span class="art qa" style="background:linear-gradient(140deg,var(--accent-soft),var(--crust))"></span><div class="t ell">Northbound<small>The Quiet Hours</small></div><span class="d num">5:03</span></div>
+    <div class="qi"><span class="art qa" style="background:linear-gradient(140deg,var(--ok),var(--surface1))"></span><div class="t ell">Glasshouse<small>Iris Feld</small></div><span class="d num">3:41</span></div>
+  </div>
+  <div class="card mix rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-sliders"/></svg>Mixer</span><span class="meta"><button class="btn sm bad"><svg class="ico s"><use href="#i-micoff"/></svg>Mic muted</button></span></div>
+    <div class="outs">
+      <button class="out"><svg class="ico"><use href="#i-speaker"/></svg><div>Speakers<small>built-in</small></div></button>
+      <button class="out on"><svg class="ico"><use href="#i-headph"/></svg><div>Nova Buds<small>Bluetooth</small></div></button>
+      <button class="out"><svg class="ico"><use href="#i-monitor"/></svg><div>Monitor<small>HDMI</small></div></button>
+    </div>
+    <div class="mxr"><span class="tile ok" style="width:40px;height:40px"><svg class="ico"><use href="#i-music"/></svg></span><div class="n">Music<small>playing</small></div><div class="sl" data-v="80"><div class="tr"><div class="fl"></div><div class="kn"></div></div></div><button class="btn icon"><svg class="ico s"><use href="#i-vol"/></svg></button></div>
+    <div class="mxr"><span class="tile a2" style="width:40px;height:40px"><svg class="ico"><use href="#i-globe"/></svg></span><div class="n">Chrome<small>2 tabs with sound</small></div><div class="sl" data-v="55"><div class="tr"><div class="fl"></div><div class="kn"></div></div></div><button class="btn icon"><svg class="ico s"><use href="#i-vol"/></svg></button></div>
+    <div class="mxr"><span class="tile acc" style="width:40px;height:40px"><svg class="ico"><use href="#i-game"/></svg></span><div class="n">Discord<small>muted</small></div><div class="sl" data-v="0" style="opacity:.45"><div class="tr"><div class="fl"></div><div class="kn"></div></div></div><button class="btn icon muted"><svg class="ico s"><use href="#i-volx"/></svg></button></div>
+  </div>
+</div></section>
+
+<!-- 11 FEEDS -->
+<section class="page" data-id="feeds" data-title="Notifications" data-icon="i-bell"><div class="in feeds">
+  <div class="card nots rise">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-laptop"/></svg>From laptop</span><span class="meta"><span class="num">6 new</span><button class="btn sm" id="clearAll">Clear all</button></span></div>
+    <div class="scroll" style="flex:1" id="notList">
+      <div class="nt"><span class="tile ok"><svg class="ico"><use href="#i-bubble"/></svg></span><div class="ell"><div class="h"><b>WhatsApp</b><span class="num">2 min</span></div><div class="t ell">Tomas Kerr</div><div class="x ell">Can you check the staging login before the demo?</div></div><div class="b"><button class="btn sm"><svg class="ico s"><use href="#i-ext"/></svg>Open</button><button class="btn sm icon js-dis"><svg class="ico s"><use href="#i-x"/></svg></button></div></div>
+      <div class="nt"><span class="tile bad"><svg class="ico"><use href="#i-alert"/></svg></span><div class="ell"><div class="h"><b>CI</b><span class="num">9 min</span></div><div class="t ell">orbit-api #91 · e2e failed</div><div class="x ell">uploads.spec.ts › streams 200 MB file · timeout after 30 s</div></div><div class="b"><button class="btn sm"><svg class="ico s"><use href="#i-ext"/></svg>Open</button><button class="btn sm icon js-dis"><svg class="ico s"><use href="#i-x"/></svg></button></div></div>
+      <div class="nt"><span class="tile acc"><svg class="ico"><use href="#i-game"/></svg></span><div class="ell"><div class="h"><b>Discord</b><span class="num">14 min</span></div><div class="t ell">#mobile · Mira Osei</div><div class="x ell">pushed a new build of the onboarding flow</div></div><div class="b"><button class="btn sm"><svg class="ico s"><use href="#i-ext"/></svg>Open</button><button class="btn sm icon js-dis"><svg class="ico s"><use href="#i-x"/></svg></button></div></div>
+      <div class="nt"><span class="tile a2"><svg class="ico"><use href="#i-cal"/></svg></span><div class="ell"><div class="h"><b>Calendar</b><span class="num">20 min</span></div><div class="t ell">Design sync at 22:20</div><div class="x ell">Ines Alvarez, Tomas Kerr, Mira Osei and 2 more</div></div><div class="b"><button class="btn sm"><svg class="ico s"><use href="#i-ext"/></svg>Open</button><button class="btn sm icon js-dis"><svg class="ico s"><use href="#i-x"/></svg></button></div></div>
+      <div class="nt"><span class="tile"><svg class="ico"><use href="#i-mail"/></svg></span><div class="ell"><div class="h"><b>Mail</b><span class="num">1 h</span></div><div class="t ell">Invoice INV-2291 paid</div><div class="x ell">Northwind Studio · ₹84,000 received</div></div><div class="b"><button class="btn sm"><svg class="ico s"><use href="#i-ext"/></svg>Open</button><button class="btn sm icon js-dis"><svg class="ico s"><use href="#i-x"/></svg></button></div></div>
+      <div class="nt"><span class="tile"><svg class="ico"><use href="#i-disk"/></svg></span><div class="ell"><div class="h"><b>System</b><span class="num">2 h</span></div><div class="t ell">/data is 81% full</div><div class="x ell">Largest: ~/code/*/node_modules (64 GB)</div></div><div class="b"><button class="btn sm"><svg class="ico s"><use href="#i-ext"/></svg>Open</button><button class="btn sm icon js-dis"><svg class="ico s"><use href="#i-x"/></svg></button></div></div>
+    </div>
+  </div>
+  <div class="card rise d1">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-net"/></svg>Webhooks</span><span class="meta">4 sources</span></div>
+    <div class="whs">
+      <div class="wh ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg>Deploy · lumen-web</span><span class="v">Live in production</span><span class="s num">v2.4.1 · 3 min ago · 41 s</span></div>
+      <div class="wh bad"><span class="k"><svg class="ico"><use href="#i-x"/></svg>CI · orbit-api</span><span class="v">Failed on main</span><span class="s">e2e · uploads.spec.ts</span></div>
+      <div class="wh bad down"><span class="k"><svg class="ico"><use href="#i-alert"/></svg>Uptime · ledger API</span><span class="v num">Down 2 min</span><span class="s">HTTP 502 · checked 30 s ago</span></div>
+      <div class="wh"><span class="k"><svg class="ico"><use href="#i-trend"/></svg>Signups today</span><span class="v num" style="font-size:30px;font-weight:300">128 <small style="font-size:14px;color:var(--ok);font-weight:600">+18%</small></span><span class="s">atlas-mobile</span></div>
+    </div>
+  </div>
+  <div class="card rise d2">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-bolt"/></svg>When something happens</span></div>
+    <div class="rule"><div class="t">Claude needs me<small>Switch to Approval after 3 s, wake the screen</small></div><span class="tg on"></span></div>
+    <div class="rule"><div class="t">A server goes down<small>Show a red banner on every page</small></div><span class="tg on"></span></div>
+    <div class="rule"><div class="t">Meeting in 5 minutes<small>Switch to Planner</small></div><span class="tg"></span></div>
+    <div class="rule"><div class="t">Deploy finished<small>Soft chime, show for 10 s</small></div><span class="tg on"></span></div>
+  </div>
+</div></section>
+
+<!-- 12 AMBIENT -->
+<section class="page ambp" data-id="ambient" data-title="Ambient" data-icon="i-moon"><div class="in amb-in">
+  <div class="drift">
+    <div class="aclock js-hm">21:47</div>
+    <div class="adate js-date">Monday, 21 December</div>
+    <div class="arow">
+      <span><svg class="ico s"><use href="#i-moon"/></svg>Waxing crescent</span>
+      <span class="num"><svg class="ico s"><use href="#i-cmoon"/></svg>19° · low 14°</span>
+      <span class="num"><svg class="ico s"><use href="#i-bolt"/></svg>Tablet 82%</span>
+      <span class="num"><svg class="ico s"><use href="#i-clock"/></svg>Alarm 07:15</span>
+    </div>
+  </div>
+  <div class="wake"><span class="pdot"></span>2 waiting for you<small>· tap to wake</small></div>
+</div></section>
+
+<!-- 13 OVERVIEW + SETTINGS -->
+<section class="page" data-id="overview" data-title="Pages & settings" data-icon="i-layers"><div class="in ov">
+  <div class="card ovl rise">
+    <div class="ovh"><h3>Pages</h3><span class="sub" style="font-size:13.5px">Tap to open · hold and drag to reorder</span><button class="btn sm" style="margin-left:auto"><svg class="ico s"><use href="#i-pencil"/></svg>Edit</button></div>
+    <div class="pgs" id="pgs"></div>
+    <div class="ovh" style="margin:20px 0 14px"><h3>Add a page</h3><span class="sub" style="font-size:13.5px">More ideas for the deck</span></div>
+    <div class="pgs">
+      <button class="pt add"><span class="no">New</span><svg class="ico"><use href="#i-clip"/></svg><span class="n">Clipboard<small>shared copy</small></span></button>
+      <button class="pt add"><span class="no">New</span><svg class="ico"><use href="#i-folder"/></svg><span class="n">Workspaces<small>open a project</small></span></button>
+      <button class="pt add"><span class="no">New</span><svg class="ico"><use href="#i-net"/></svg><span class="n">Network<small>tailnet, devices</small></span></button>
+      <button class="pt add"><span class="no">New</span><svg class="ico"><use href="#i-globe"/></svg><span class="n">World clocks<small>team time zones</small></span></button>
+      <button class="pt add"><span class="no">New</span><svg class="ico"><use href="#i-trend"/></svg><span class="n">Markets &amp; HN<small>rates, top stories</small></span></button>
+    </div>
+  </div>
+  <div class="card set rise d1">
+    <div class="ch"><span class="lbl"><svg class="ico"><use href="#i-sliders"/></svg>Settings</span></div>
+    <div class="sr" style="border:0"><div class="t">Follow laptop theme<small>Colours come from the laptop wallpaper</small></div><span class="tg on" id="followTg"></span></div>
+    <div class="pal" id="pal">
+      <button data-t="wallpaper"><span class="sws"><i style="background:#281c22"></i><i style="background:#f39fcf"></i><i style="background:#e1a263"></i></span>Wallpaper</button>
+      <button data-t="mocha"><span class="sws"><i style="background:#1e1e2e"></i><i style="background:#cba6f7"></i><i style="background:#89b4fa"></i></span>Mocha</button>
+      <button data-t="lagoon"><span class="sws"><i style="background:#0e2025"></i><i style="background:#5fe3cf"></i><i style="background:#f7b973"></i></span>Lagoon</button>
+      <button data-t="dawn"><span class="sws"><i style="background:#f4f0f6"></i><i style="background:#7b5cf0"></i><i style="background:#f0845c"></i></span>Dawn</button>
+    </div>
+    <div class="sr"><div class="t">Night mode<small class="num">Ambient clock 23:30 – 07:00</small></div><span class="tg on"></span></div>
+    <div class="sr"><div class="t">Switch pages on events<small>Approval, meetings, alerts</small></div><span class="tg on"></span></div>
+    <div class="sr"><div class="t">Sounds<small>Soft chime for approvals only</small></div><span class="tg"></span></div>
+    <div class="sr"><div class="t">Keep awake while charging<small>Ambient takes over when idle</small></div><span class="tg on"></span></div>
+    <div class="sr"><div class="t">Brightness<small>Dims with the room after sunset</small></div><div class="sl" data-v="70" style="flex:none;width:130px"><div class="tr"><div class="fl"></div><div class="kn"></div></div></div></div>
+    <div class="sr"><span class="tile ok"><svg class="ico"><use href="#i-laptop"/></svg></span><div class="t">atlas<small class="num">Paired · tailnet · 4 ms</small></div><button class="btn sm">Unpair</button></div>
+  </div>
+</div></section>
+
+  </div></div>
+  <nav class="dots" id="dots"></nav>
+</div>
+</div>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pages = $$('.page');
+const track = $('#track'), frame = $('#frame'), dots = $('#dots'), jump = $('#jump');
+let cur = 0;
+
+pages.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', p.dataset.title);
+  b.onclick = () => go(i);
+  dots.appendChild(b);
+  const o = document.createElement('option');
+  o.value = p.dataset.id; o.textContent = `${i + 1}. ${p.dataset.title}  (#${p.dataset.id})`;
+  jump.appendChild(o);
+});
+
+function go(i, instant) {
+  cur = Math.max(0, Math.min(pages.length - 1, i));
+  if (instant) { track.classList.add('drag'); requestAnimationFrame(() => requestAnimationFrame(() => track.classList.remove('drag'))); }
+  track.style.transform = `translateX(${-cur * 1280}px)`;
+  pages.forEach((p, k) => p.classList.toggle('active', k === cur));
+  $$('button', dots).forEach((b, k) => b.classList.toggle('on', k === cur));
+  const p = pages[cur];
+  $('#sbTitle').innerHTML = `<svg class="ico"><use href="#${p.dataset.icon}"/></svg><span>${p.dataset.title}</span>`;
+  frame.classList.toggle('amb', p.dataset.id === 'ambient');
+  jump.value = p.dataset.id;
+  history.replaceState(null, '', '#' + p.dataset.id);
+  if (p.dataset.id === 'sessions') { const c = $('#cvb'); c.scrollTop = c.scrollHeight; }
+}
+const byId = id => pages.findIndex(p => p.dataset.id === id);
+jump.onchange = () => go(byId(jump.value));
+$('#prevB').onclick = () => go(cur - 1);
+$('#nextB').onclick = () => go(cur + 1);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+addEventListener('hashchange', () => { const i = byId(location.hash.slice(1)); if (i >= 0 && i !== cur) go(i); });
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(byId(g.dataset.go)); });
+
+// swipe
+let sx = null, sy = 0, dx = 0, lock = null;
+frame.addEventListener('pointerdown', e => {
+  if (e.target.closest('.sl,select')) return;
+  sx = e.clientX; sy = e.clientY; dx = 0; lock = null;
+});
+addEventListener('pointermove', e => {
+  if (sx === null) return;
+  dx = e.clientX - sx;
+  if (lock === null && (Math.abs(dx) > 10 || Math.abs(e.clientY - sy) > 10)) lock = Math.abs(dx) > Math.abs(e.clientY - sy) ? 'x' : 'y';
+  if (lock === 'x') { track.classList.add('drag'); track.style.transform = `translateX(${-cur * 1280 + dx * .9}px)`; }
+});
+addEventListener('pointerup', () => {
+  if (sx === null) return;
+  track.classList.remove('drag');
+  if (lock === 'x' && Math.abs(dx) > 90) go(cur + (dx < 0 ? 1 : -1)); else go(cur);
+  sx = null;
+});
+
+// theme
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  $$('#themes button, #pal button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  try { localStorage.setItem('cd-glass-theme', t); } catch (e) {}
+};
+$$('#themes button, #pal button').forEach(b => b.onclick = () => setTheme(b.dataset.t));
+const qt = new URLSearchParams(location.search).get('theme');
+let saved = null; try { saved = localStorage.getItem('cd-glass-theme'); } catch (e) {}
+setTheme(qt || saved || 'wallpaper');
+
+// toggles, sliders, checklist, segmented
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tg'); if (t) t.classList.toggle('on');
+  const c = e.target.closest('.cki'); if (c) c.classList.toggle('d');
+  const s = e.target.closest('.seg button'); if (s) { $$('button', s.parentNode).forEach(b => b.classList.toggle('on', b === s)); }
+  const ct = e.target.closest('.ct'); if (ct && !ct.classList.contains('bad')) ct.classList.toggle('on');
+  const o = e.target.closest('.opt'); if (o) $$('.opt', o.parentNode).forEach(x => x.classList.toggle('on', x === o));
+  const out = e.target.closest('.out'); if (out) $$('.out', out.parentNode).forEach(x => x.classList.toggle('on', x === out));
+  const d = e.target.closest('.js-dis'); if (d) { const n = d.closest('.nt'); n.classList.add('gone'); setTimeout(() => n.remove(), 420); }
+  const pp = e.target.closest('.js-pp'); if (pp) { playing = !playing; $$('.js-pp use').forEach(u => u.setAttribute('href', playing ? '#i-pause' : '#i-play')); }
+});
+$('#clearAll').onclick = () => $$('#notList .nt').forEach((n, i) => setTimeout(() => n.classList.add('gone'), i * 70));
+$$('.sl').forEach(sl => {
+  const tr = $('.tr', sl), set = v => { v = Math.max(0, Math.min(100, Math.round(v))); sl.dataset.v = v; $('.fl', sl).style.width = v + '%'; $('.kn', sl).style.left = v + '%'; const o = $('.v', sl); if (o) o.textContent = v; };
+  set(+sl.dataset.v);
+  const mv = e => { const r = tr.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  sl.addEventListener('pointerdown', e => { e.stopPropagation(); sl.setPointerCapture(e.pointerId); mv(e); sl.onpointermove = mv; });
+  sl.addEventListener('pointerup', () => sl.onpointermove = null);
+});
+$$('.key').forEach(k => {
+  k.addEventListener('pointerdown', () => { $$('.key.pressed').forEach(x => x.classList.remove('pressed')); });
+});
+
+// clock
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad = n => String(n).padStart(2, '0');
+const resetAt = Date.now() + (105 * 60 + 12) * 1000;
+const T0 = new Date(2026, 11, 21, 21, 47, 32).getTime(), boot = Date.now();
+const now = () => new Date(T0 + Date.now() - boot);
+function tick() {
+  const d = now(), h = d.getHours();
+  $$('.js-hm').forEach(e => e.textContent = `${pad(h)}:${pad(d.getMinutes())}`);
+  $$('.js-s').forEach(e => e.textContent = pad(d.getSeconds()));
+  $$('.js-date').forEach(e => e.textContent = `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`);
+  $$('.js-greet').forEach(e => e.textContent = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+  const left = Math.max(0, resetAt - Date.now()), m = Math.floor(left / 60000);
+  const rs = `${Math.floor(m / 60)} h ${m % 60} min`;
+  $$('.js-reset').forEach(e => e.textContent = 'Resets in ' + rs);
+  $$('.js-reset2').forEach(e => e.textContent = rs);
+  const dayP = Math.round((h * 60 + d.getMinutes()) / 14.4);
+  $$('.js-dayp').forEach(e => e.textContent = dayP + '%'); $$('.js-dayb').forEach(e => e.style.width = dayP + '%');
+}
+tick(); setInterval(tick, 1000);
+
+// music progress
+let playing = true, pos = 102; const dur = 271;
+setInterval(() => {
+  if (!playing) return;
+  pos = pos >= dur ? 0 : pos + 1;
+  $$('.js-mt').forEach(e => e.textContent = `${Math.floor(pos / 60)}:${pad(pos % 60)}`);
+  $$('.js-mp').forEach(e => e.style.width = (pos / dur * 100).toFixed(2) + '%');
+  $('#waveClip').setAttribute('width', (pos / dur * 700).toFixed(1));
+}, 1000);
+
+// music waveform
+(() => {
+  const n = 100, bw = 700 / n; let s2 = 3; const rr = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+  const bars = Array.from({ length: n }, (_, i) => { const env = .35 + .65 * Math.sin(Math.PI * i / n) ** .6; const h = Math.max(4, (.25 + rr() * .75) * env * 60); return `<rect x="${(i * bw + 1).toFixed(1)}" y="${(32 - h / 2).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`; }).join('');
+  $('#wave').innerHTML = `<defs><clipPath id="wc"><rect id="waveClip" x="0" y="0" width="${(102 / 271 * 700).toFixed(1)}" height="64"/></clipPath></defs><g fill="var(--wash-2)">${bars}</g><g fill="var(--accent)" clip-path="url(#wc)">${bars}</g>`;
+})();
+
+// helpers for charts
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const NS = 'http://www.w3.org/2000/svg';
+const line = (vals, w, h, max, pad = 4) => vals.map((v, i) => `${i ? 'L' : 'M'}${(i / (vals.length - 1) * w).toFixed(1)},${(h - pad - v / max * (h - pad * 2)).toFixed(1)}`).join('');
+const smooth = (vals, w, h, max, pad = 4) => {
+  const pts = vals.map((v, i) => [i / (vals.length - 1) * w, h - pad - v / max * (h - pad * 2)]);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2; d += `C${mx},${y0} ${mx},${y1} ${x1},${y1}`; }
+  return d;
+};
+
+// usage: forecast
+(() => {
+  const s = $('#fcChart'), W = 450, H = 96;
+  const used = [2, 6, 9, 15, 19, 26, 31, 38, 41];
+  const xs = i => i / 14 * W, ys = v => H - 6 - v / 100 * (H - 22);
+  let d = used.map((v, i) => `${i ? 'L' : 'M'}${xs(i)},${ys(v)}`).join('');
+  const proj = `M${xs(8)},${ys(41)} L${xs(12.6)},${ys(100)}`;
+  s.innerHTML = `<line x1="0" x2="${W}" y1="${ys(100)}" y2="${ys(100)}" stroke="var(--danger)" stroke-dasharray="3 5" stroke-width="1.2" opacity=".7"/>
+  <text x="${W}" y="${ys(100) - 6}" text-anchor="end">weekly limit</text>
+  <path d="${d} L${xs(8)},${H} L0,${H}Z" fill="url(#fB)"/>
+  <path d="${d}" fill="none" stroke="var(--accent-2)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="${proj}" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <circle cx="${xs(8)}" cy="${ys(41)}" r="4.5" fill="var(--accent-2)"/><circle cx="${xs(8)}" cy="${ys(41)}" r="10" fill="var(--accent-2)" opacity=".18"/>
+  <circle cx="${xs(12.6)}" cy="${ys(100)}" r="4" fill="none" stroke="var(--danger)" stroke-width="1.6"/>
+  <text x="${xs(8)}" y="${H + 0}" dy="-2" text-anchor="middle" style="fill:var(--subtext1)">now</text>
+  <text x="${xs(12.6)}" y="${ys(100) + 18}" text-anchor="middle" style="fill:var(--danger)">Wed 03:00</text>`;
+})();
+// usage: 7 days
+(() => {
+  const s = $('#wkChart'), W = 480, H = 140, v = [2.4, 3.1, 1.2, 4.0, 3.6, 2.5, 4.8], L = ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Today'];
+  const bw = 40, gap = (W - bw * 7) / 6, max = 5;
+  s.innerHTML = v.map((x, i) => {
+    const h = x / max * (H - 40), X = i * (bw + gap), Y = H - 20 - h, last = i === 6;
+    return `<rect x="${X}" y="${H - 20 - (H - 40)}" width="${bw}" height="${H - 40}" rx="12" fill="var(--wash)"/>
+    <rect x="${X}" y="${Y}" width="${bw}" height="${h}" rx="12" fill="${last ? 'url(#gB)' : 'color-mix(in oklab,var(--accent) 45%,transparent)'}"/>
+    <text x="${X + bw / 2}" y="${Y - 6}" text-anchor="middle" style="fill:${last ? 'var(--text)' : 'var(--subtext0)'};font-weight:600">${x.toFixed(1)}</text>
+    <text x="${X + bw / 2}" y="${H - 3}" text-anchor="middle" style="${last ? 'fill:var(--accent);font-weight:650' : ''}">${L[i]}</text>`;
+  }).join('');
+})();
+// usage: by hour
+(() => {
+  const s = $('#hrChart'), W = 380, H = 140, now = 21;
+  const v = [0, 0, 0, 0, 0, 0, 0, 0, .1, .25, .4, .32, .12, .3, .45, .62, .5, .38, .2, .1, .3, .42, 0, 0];
+  const bw = 11, gap = (W - bw * 24) / 23;
+  s.innerHTML = v.map((x, i) => {
+    const h = Math.max(4, x / .62 * (H - 34)), X = i * (bw + gap);
+    const f = i === now ? 'var(--accent-2)' : i > now ? 'var(--wash-2)' : 'url(#gA)';
+    return `<rect x="${X}" y="${H - 20 - h}" width="${bw}" height="${h}" rx="4" fill="${f}" ${i > now ? '' : ''}/>` +
+      (i % 6 === 0 ? `<text x="${X + bw / 2}" y="${H - 3}" text-anchor="middle">${pad(i)}</text>` : '');
+  }).join('') + `<text x="${now * (bw + gap) + bw / 2}" y="${H - 3}" text-anchor="middle" style="fill:var(--accent-2);font-weight:650">now</text>`;
+})();
+
+// system live charts
+const series = (n, base, amp) => Array.from({ length: n }, () => base + (rnd() - .5) * amp);
+const walk = (n, v, amp, lo, hi) => Array.from({ length: n }, () => (v = Math.max(lo, Math.min(hi, v + (rnd() - .5) * amp * 2))));
+const cpu = walk(60, 30, 7, 6, 90), dn = walk(60, 45, 6, 5, 95), up = walk(60, 3.5, .8, .6, 12), png = series(30, 19, 10), gpu = series(40, 30, 20);
+const coresEl = $('#cores'); coresEl.innerHTML = Array.from({ length: 16 }, () => '<i><b></b></i>').join('');
+const procs = [
+  ['node', 'lumen-web dev', 18.4, '1.2 GB', 'acc'], ['claude', 'ledger session', 12.1, '640 MB', 'a2'],
+  ['chrome', '12 tabs', 9.8, '3.4 GB', 'a2'], ['code', '3 windows', 7.2, '2.1 GB', 'acc'],
+  ['node', 'orbit-api watch', 5.5, '410 MB', 'acc'], ['expo', 'metro bundler', 4.1, '880 MB', 'warn'],
+  ['Discord', 'renderer', 2.6, '720 MB', ''], ['kitty', '6 windows', 1.4, '190 MB', ''], ['pipewire', 'audio', 0.9, '48 MB', 'ok']];
+$('#procs').innerHTML = procs.map(([n, s, c, m, t], i) => `<div class="pr"><span class="tile ${t}">${n[0].toUpperCase()}</span><div class="n ell">${n}<small class="ell">${s}</small></div><div class="c num">${c.toFixed(1)}%<i style="width:${Math.min(56, c * 3)}px"></i></div><div class="mm num">${m}</div><button class="btn">End</button></div>`).join('');
+$('#procs').addEventListener('click', e => {
+  const b = e.target.closest('.btn'); if (!b) return; const r = b.closest('.pr');
+  if (r.classList.contains('confirm')) { r.style.transition = 'opacity .4s'; r.style.opacity = 0; setTimeout(() => r.remove(), 400); }
+  else { $$('#procs .pr.confirm').forEach(x => { x.classList.remove('confirm'); $('.btn', x).textContent = 'End'; }); r.classList.add('confirm'); b.textContent = 'Sure?'; }
+});
+function drawSys() {
+  const c = $('#cpuChart'), W = 760, H = 100;
+  const p = smooth(cpu, W, H, 100);
+  c.innerHTML = [25, 50, 75].map(y => `<line x1="0" x2="${W}" y1="${H - y}" y2="${H - y}" stroke="var(--line)" stroke-dasharray="2 6"/>`).join('') +
+    `<path d="${p} L${W},${H} L0,${H}Z" fill="url(#fA)"/><path d="${p}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  const n = $('#netChart'), NW = 490, NH = 100;
+  const pd = smooth(dn, NW, NH, 100), pu = smooth(up, NW, NH, 100);
+  n.innerHTML = `<path d="${pd} L${NW},${NH} L0,${NH}Z" fill="url(#fA)"/><path d="${pd}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path d="${pu} L${NW},${NH} L0,${NH}Z" fill="url(#fB)"/><path d="${pu}" fill="none" stroke="var(--accent-2)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  const g = $('#pingChart'), PW = 220, PH = 60, bw = PW / png.length;
+  g.innerHTML = png.map((v, i) => `<rect x="${i * bw + 1}" y="${PH - v / 40 * PH}" width="${bw - 2.5}" height="${v / 40 * PH}" rx="2" fill="${i === png.length - 1 ? 'var(--accent-2)' : 'color-mix(in oklab,var(--accent) 50%,transparent)'}"/>`).join('');
+  const gg = $('#gpuChart'), pg = smooth(gpu, 220, 44, 100, 2);
+  gg.innerHTML = `<path d="${pg} L220,44 L0,44Z" fill="url(#fB)"/><path d="${pg}" fill="none" stroke="var(--accent-2)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $$('#cores b').forEach(b => b.style.height = (8 + rnd() * 70) + '%');
+  const last = Math.round(cpu[cpu.length - 1]);
+  $$('.js-cpu, .js-cpu2').forEach(e => e.innerHTML = `${last}<small>%</small>`);
+  $$('.js-cpub').forEach(e => e.style.width = last + '%');
+  $('.js-dn').textContent = dn[dn.length - 1].toFixed(1); $('.js-up').textContent = up[up.length - 1].toFixed(1);
+  $('.js-ping').innerHTML = `${Math.round(png[png.length - 1])}<small>ms</small>`;
+  $('.js-gpu').innerHTML = `${Math.round(gpu[gpu.length - 1])}<small>%</small>`;
+}
+drawSys();
+setInterval(() => {
+  const nx = (a, lo, hi, amp) => { a.shift(); a.push(Math.max(lo, Math.min(hi, a[a.length - 1] + (rnd() - .5) * amp))); };
+  nx(cpu, 6, 90, 12); nx(dn, 5, 95, 10); nx(up, .6, 12, 1.4); nx(png, 8, 38, 8); nx(gpu, 5, 90, 12);
+  drawSys();
+}, 1200);
+
+// dev log
+const logb = $('#logb');
+const logs = [
+  ['i', 'GET /api/session 200 · 14 ms'], ['g', '✓ Compiled /dashboard in 412 ms'], ['i', 'GET /dashboard 200 · 88 ms'],
+  ['w', 'refreshSession: token expired, refreshing'], ['i', 'POST /api/auth/refresh 200 · 61 ms'], ['i', 'GET /api/projects 200 · 22 ms'],
+  ['g', '✓ Compiled /settings in 203 ms'], ['i', 'GET /api/me 200 · 9 ms'], ['e', 'GET /api/billing 502 · upstream timeout'],
+  ['i', 'HMR update src/api/client.js'], ['i', 'GET /api/session 200 · 12 ms'], ['w', 'slow query projects.list 410 ms']];
+let li = 0; const lt = now(); lt.setSeconds(lt.getSeconds() - 40);
+const addLog = anim => {
+  const [k, m] = logs[li++ % logs.length]; lt.setSeconds(lt.getSeconds() + 3);
+  const d = document.createElement('div'); if (anim) d.className = 'new';
+  d.innerHTML = `<span class="tm">${pad(lt.getHours())}:${pad(lt.getMinutes())}:${pad(lt.getSeconds())}</span><span class="${k}">${k === 'e' ? 'error' : k === 'w' ? 'warn ' : k === 'g' ? 'ready' : 'info '}</span>  ${m}`;
+  logb.appendChild(d); while (logb.children.length > 11) logb.firstChild.remove();
+};
+for (let i = 0; i < 11; i++) addLog(false);
+setInterval(() => addLog(true), 2600);
+
+// focus timer + ticks
+$('#ticks').innerHTML = Array.from({ length: 60 }, (_, i) => { const a = i / 60 * Math.PI * 2, r1 = 192, r2 = i % 5 ? 186 : 182; return `<line x1="${200 + Math.sin(a) * r1}" y1="${200 - Math.cos(a) * r1}" x2="${200 + Math.sin(a) * r2}" y2="${200 - Math.cos(a) * r2}"/>`; }).join('');
+let fLeft = 18 * 60 + 42, fRun = true; const fTot = 50 * 60;
+setInterval(() => {
+  if (!fRun || fLeft <= 0) return; fLeft--;
+  $('#focusT').textContent = `${pad(Math.floor(fLeft / 60))}:${pad(fLeft % 60)}`;
+  $('#focusArc').setAttribute('stroke-dasharray', `${((1 - fLeft / fTot) * 1000).toFixed(1)} 1000`);
+}, 1000);
+$('#focusArc').setAttribute('stroke-dasharray', `${((1 - fLeft / fTot) * 1000).toFixed(1)} 1000`);
+$('#focusPP').onclick = () => { fRun = !fRun; $('#focusPP use').setAttribute('href', fRun ? '#i-pause' : '#i-play'); };
+
+// planner month
+(() => {
+  const d = now(), y = d.getFullYear(), m = d.getMonth(), today = d.getDate();
+  $('#mTitle').innerHTML = `<b>${MONTHS[m]}</b> ${y}`;
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), prev = new Date(y, m, 0).getDate();
+  const ev = { 3: 'a', 7: 'ab', 9: 'a', 14: 'b', 15: 'a', 17: 'ab', 21: 'aab', 22: 'a', 23: 'b', 28: 'a', 30: 'ab' };
+  let h = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(x => `<div class="dw">${x}</div>`).join('');
+  const cells = Math.ceil((first + days) / 7) * 7;
+  for (let i = 0; i < cells; i++) {
+    const n = i - first + 1;
+    if (n < 1) h += `<div class="d o num">${prev + n}</div>`;
+    else if (n > days) h += `<div class="d o num">${n - days}</div>`;
+    else {
+      const e = ev[n] ? [...ev[n]].map(c => `<i class="${c === 'b' ? 'b' : ''}"></i>`).join('') : '';
+      h += `<div class="d num ${n === today ? 't' : ''} ${i % 7 > 4 ? 'w' : ''}">${n}<span class="e">${e}</span></div>`;
+    }
+  }
+  $('#mgrid').innerHTML = h;
+})();
+
+// overview tiles
+$('#pgs').innerHTML = pages.map((p, i) => `<button class="pt ${i === 0 ? 'cur' : ''} ${i === 6 ? 'lift' : ''}" data-go="${p.dataset.id}"><span class="no num">${pad(i + 1)}</span><svg class="ico gr"><use href="#i-grip"/></svg><span class="pv"></span><svg class="ico"><use href="#${p.dataset.icon}"/></svg><span class="n">${p.dataset.title.replace('Claude needs you', 'Approval').replace('Pages & settings', 'Overview')}</span></button>`).join('')
+  + `<button class="pt add" style="grid-column:span 2;justify-content:center;align-items:center;flex-direction:row;gap:10px"><svg class="ico" style="margin:0"><use href="#i-plus"/></svg><span class="n" style="margin:0">Page from template</span></button>`;
+
+// approval: allow
+$('#allowBtn').onclick = () => {
+  const rq = $('#rqPerm'); rq.style.transition = 'opacity .35s, transform .35s'; rq.style.opacity = .35; rq.style.transform = 'scale(.98)';
+  $('#allowBtn').innerHTML = '<span style="display:flex;align-items:center;gap:8px"><svg class="ico s"><use href="#i-check"/></svg>Allowed</span><small>Claude is pushing</small>';
+};
+
+// arriving banner on Home: shows after 9 s, counts down, then switches
+let bnT = null;
+setTimeout(() => {
+  if (pages[cur].dataset.id !== 'home') return;
+  const bn = $('#banner'); bn.classList.add('show'); let n = 5;
+  bnT = setInterval(() => {
+    n--; $('#bnCount').textContent = n;
+    if (n <= 0) { clearInterval(bnT); bn.classList.remove('show'); go(byId('approval')); }
+  }, 1000);
+}, 9000);
+$('#bnStay').onclick = () => { clearInterval(bnT); $('#banner').classList.remove('show'); };
+$('#bnGo').onclick = () => { clearInterval(bnT); $('#banner').classList.remove('show'); go(byId('approval')); };
+
+const start = byId(location.hash.slice(1));
+go(start >= 0 ? start : 0, true);
+})();
+</script>
+</body>
+</html>

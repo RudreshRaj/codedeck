@@ -1,0 +1,38 @@
+/* Glass: tokens derived from the palette roles, and the reset. The palette itself (--crust ... --danger) is set
+   on :root by app/palette.js. */
+:root{
+  --font:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",monospace;
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --glass:color-mix(in oklab,var(--surface0) var(--glass-a),transparent);
+  --glass-2:color-mix(in oklab,var(--surface1) 48%,transparent);
+  --glass-hi:color-mix(in oklab,var(--surface2) 52%,transparent);
+  --wash:color-mix(in oklab,var(--text) 6%,transparent);
+  --wash-2:color-mix(in oklab,var(--text) 10%,transparent);
+  --line:color-mix(in oklab,var(--text) 10%,transparent);
+  --line-2:color-mix(in oklab,var(--text) 17%,transparent);
+  --sheen:color-mix(in oklab,var(--text) 10%,transparent);
+  --a-tint:color-mix(in oklab,var(--accent) 16%,transparent);
+  --a-line:color-mix(in oklab,var(--accent) 38%,transparent);
+  --a2-tint:color-mix(in oklab,var(--accent-2) 16%,transparent);
+  --a2-line:color-mix(in oklab,var(--accent-2) 40%,transparent);
+  --well:color-mix(in oklab,var(--crust) 45%,transparent);
+  --blur:blur(34px) saturate(160%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--text);background:
+  radial-gradient(1200px 700px at 50% 0%,color-mix(in oklab,var(--mantle) 70%,var(--crust)),var(--crust));
+  min-height:100vh;overflow:hidden;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss03";transition:background .6s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.num,.tn{font-variant-numeric:tabular-nums}
+.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.s{width:16px;height:16px}.ico.m{width:24px;height:24px}.ico.l{width:30px;height:30px}
+.mono{font-family:var(--mono)}
+
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .blob,.drift{animation:none!important}
+}

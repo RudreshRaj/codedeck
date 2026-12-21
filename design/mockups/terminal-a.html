@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="wallpaper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeDeck · terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* ───────────── palettes ───────────── */
+:root,[data-theme="wallpaper"]{
+  --crust:#171014;--mantle:#20161c;--base:#281c22;--surface0:#3d2f37;--surface1:#47343e;--surface2:#53444c;
+  --overlay0:#685760;--overlay1:#7d6c75;--subtext0:#a8949e;--subtext1:#bda7b2;--text:#e8cfdc;
+  --accent:#f39fcf;--accent-soft:#eeb3d3;--accent-2:#e1a263;--ok:#a9d69a;--warn:#eec27a;--danger:#f2837f;
+  --on-accent:var(--crust);
+}
+[data-theme="mocha"]{
+  --crust:#11111b;--mantle:#181825;--base:#1e1e2e;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;
+  --overlay0:#6c7086;--overlay1:#7f849c;--subtext0:#a6adc8;--subtext1:#bac2de;--text:#cdd6f4;
+  --accent:#cba6f7;--accent-soft:#b4befe;--accent-2:#89b4fa;--ok:#a6e3a1;--warn:#f9e2af;--danger:#f38ba8;
+  --on-accent:var(--crust);
+}
+[data-theme="phosphor"]{
+  --crust:#060a08;--mantle:#0b110e;--base:#0f1713;--surface0:#18241e;--surface1:#213029;--surface2:#2d3e35;
+  --overlay0:#46594e;--overlay1:#5f7468;--subtext0:#8ca596;--subtext1:#a8c0b1;--text:#d6eadc;
+  --accent:#f4b942;--accent-soft:#f7cf82;--accent-2:#62d6a6;--ok:#79dc8c;--warn:#ecdc6a;--danger:#ff7a66;
+  --on-accent:var(--crust);
+}
+[data-theme="paper"]{
+  --crust:#e2dacb;--mantle:#ebe4d7;--base:#f5f0e6;--surface0:#e7dfd0;--surface1:#d9cfbd;--surface2:#c7bca8;
+  --overlay0:#a29683;--overlay1:#887c69;--subtext0:#6b6152;--subtext1:#544b3e;--text:#2b251d;
+  --accent:#b8406a;--accent-soft:#d77a9b;--accent-2:#2c7a73;--ok:#3d8a47;--warn:#a8701a;--danger:#c0392b;
+  --on-accent:#fbf7f0;
+}
+
+/* ───────────── base ───────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  --mono:"JetBrains Mono","JetBrains Mono NL","DejaVu Sans Mono","Noto Sans Mono",monospace;
+  font-family:var(--mono);background:color-mix(in srgb,var(--crust) 82%,#000);color:var(--text);
+  font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
+  font-feature-settings:"calt" 1,"zero" 1;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter;vertical-align:middle}
+.ic .f{fill:currentColor;stroke:none}
+.mut{color:var(--subtext0)}.dim{color:var(--overlay1)}.faint{color:var(--overlay0)}
+.acc{color:var(--accent)}.acc2{color:var(--accent-2)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}
+.b{font-weight:700}.xb{font-weight:800}
+.r{text-align:right}.nw{white-space:nowrap}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* ───────────── control strip (outside the frame) ───────────── */
+.ctl{width:1280px;display:flex;align-items:center;gap:14px;padding:10px 2px 10px;white-space:nowrap;font-size:13px;color:color-mix(in srgb,var(--text) 80%,transparent)}
+.ctl .name{font-weight:800;letter-spacing:.02em}
+.ctl .name i{font-style:normal;color:var(--accent)}
+.ctl select{font:inherit;font-size:13px;background:var(--mantle);color:var(--text);border:1px solid var(--surface1);border-radius:4px;padding:6px 8px}
+.ctl .sp{flex:1}
+.ctl .themes{display:flex;gap:6px}
+.ctl .themes button{display:flex;align-items:center;gap:8px;border:1px solid var(--surface1);border-radius:4px;padding:5px 10px;font-size:12.5px;color:var(--subtext1);background:var(--mantle)}
+.ctl .themes button[aria-pressed="true"]{border-color:var(--accent);color:var(--text)}
+.ctl .themes .swt{display:inline-flex}
+.ctl .themes .swt b{width:8px;height:16px;display:block}
+.ctl kbd{font:inherit;font-size:11.5px;padding:1px 6px;border:1px solid var(--surface2);border-bottom-width:2px;border-radius:3px;color:var(--subtext0)}
+
+/* ───────────── the device frame ───────────── */
+.frame{width:1280px;height:800px;position:relative;overflow:hidden;background:var(--base);border-radius:6px;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--surface2) 60%,transparent),0 30px 80px -20px #000;
+  display:grid;grid-template-rows:44px 1fr 30px;transition:background .4s}
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--crust) 10%,transparent) 3px 4px);opacity:.55}
+[data-theme="paper"] .frame::after{opacity:.25}
+
+/* top: tmux-style window list */
+.tabs{display:flex;align-items:stretch;background:var(--mantle);border-bottom:1px solid var(--surface0);font-size:13.5px;position:relative;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;padding:0 16px 0 14px;background:var(--accent);color:var(--on-accent);font-weight:800;letter-spacing:.01em;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-right:24px}
+.logo .ic{width:18px;height:18px;stroke-width:2.2}
+.win{display:flex;align-items:center;gap:6px;padding:0 9px;color:var(--subtext0);position:relative;white-space:nowrap}
+.win .n{color:var(--overlay1)}
+.win.on{color:var(--text);background:var(--base)}
+.win.on .n{color:var(--accent)}
+.win.on::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:2px;background:var(--accent)}
+.win .flag{color:var(--warn);font-weight:800}
+.tabs .rt{margin-left:auto;display:flex;align-items:center;gap:14px;padding:0 14px;color:var(--subtext0);font-size:13px}
+.tabs .rt .ic{width:17px;height:17px}
+
+/* viewport + pages */
+.vp{position:relative;overflow:hidden}
+.track{display:flex;height:100%;transition:transform .42s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.page{flex:0 0 1280px;height:100%;padding:24px 20px 18px;position:relative;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px 16px;height:100%}
+
+/* bottom: lualine-style status line */
+.status{display:flex;align-items:stretch;background:var(--mantle);border-top:1px solid var(--surface0);font-size:12.5px;position:relative;z-index:5}
+.seg{display:flex;align-items:center;gap:7px;padding:0 12px;white-space:nowrap}
+.seg.mode{background:var(--accent);color:var(--on-accent);font-weight:800;letter-spacing:.06em;padding-right:20px;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.seg.s2{background:var(--surface0);color:var(--subtext1);margin-left:-9px;padding-left:20px;padding-right:20px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.seg .ic{width:15px;height:15px}
+.status .fill{flex:1}
+.seg.alert{background:color-mix(in srgb,var(--warn) 22%,var(--mantle));color:var(--warn);font-weight:700;cursor:pointer;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%);padding-left:20px}
+.seg.alert .dot{width:7px;height:7px;background:var(--warn);border-radius:50%;animation:blink 1.2s steps(2,start) infinite}
+.seg.clockseg{background:var(--accent-2);color:var(--on-accent);font-weight:800;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%);padding-left:20px}
+.seg.m{color:var(--subtext0)}
+.seg.m b{color:var(--text);font-weight:600}
+
+/* ───────────── panes (box-drawing frames) ───────────── */
+.pane{position:relative;border:1.5px solid var(--surface1);border-radius:7px;padding:20px 18px 14px;min-width:0;min-height:0}
+.pane.hot{border-color:var(--accent)}
+.pane.hot2{border-color:color-mix(in srgb,var(--accent-2) 75%,var(--surface1))}
+.pane.warnb{border-color:var(--warn)}
+.pt{position:absolute;top:-11px;left:12px;display:flex;gap:8px;align-items:center;background:var(--base);padding:0 7px;font-size:13px;line-height:20px;color:var(--subtext1);white-space:nowrap;font-weight:600}
+.pt .k{color:var(--accent);font-weight:700}
+.pane.hot .pt{color:var(--accent)}
+.pr{position:absolute;top:-11px;right:12px;background:var(--base);padding:0 7px;font-size:12.5px;line-height:20px;color:var(--subtext0);white-space:nowrap;display:flex;gap:8px;align-items:center}
+.pb{position:absolute;bottom:-10px;right:12px;background:var(--base);padding:0 7px;font-size:12px;line-height:18px;color:var(--overlay1);white-space:nowrap}
+.pbl{left:12px;right:auto}
+.lbl{font-size:12.5px;color:var(--subtext0);letter-spacing:.02em}
+.hr{border:0;border-top:1px dashed var(--surface1);margin:10px 0}
+
+/* text meters, sparklines */
+.meter{letter-spacing:1.5px;white-space:nowrap;font-size:14px;line-height:1;display:block;overflow:hidden}
+.meter i{font-style:normal}
+.meter .e{color:var(--surface1)}
+.spark{letter-spacing:0;white-space:pre;line-height:1}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;font-size:11.5px;font-weight:700;border:1px solid var(--surface2);border-bottom-width:3px;border-radius:4px;color:var(--subtext1);background:var(--surface0);line-height:1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 14px;border:1.5px solid var(--surface2);border-radius:6px;background:var(--surface0);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;transition:transform .08s,background .15s}
+.btn:active,.btn.press{transform:translateY(2px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:color-mix(in srgb,var(--danger) 70%,var(--surface2));color:var(--danger);background:transparent}
+.btn.sm{height:36px;min-width:36px;padding:0 10px;font-size:13px}
+.btn.icon{padding:0;width:44px}
+.btn .kbd{height:20px;min-width:20px;font-size:11px;border-bottom-width:2px}
+.btn.pri .kbd{background:color-mix(in srgb,var(--on-accent) 18%,transparent);border-color:color-mix(in srgb,var(--on-accent) 35%,transparent);color:var(--on-accent)}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:4px;font-size:12px;font-weight:600;background:var(--surface0);color:var(--subtext1);white-space:nowrap}
+.tag .ic{width:13px;height:13px}
+.tag.acc{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 17%,transparent);color:var(--warn)}
+.tag.bad{background:color-mix(in srgb,var(--danger) 17%,transparent);color:var(--danger)}
+
+/* tty-clock digits */
+.tty{display:flex;align-items:flex-end;gap:var(--g2,16px)}
+.tty .d{display:grid;grid-template-columns:repeat(3,var(--c,20px));grid-auto-rows:var(--c,20px);gap:var(--g,3px)}
+.tty .d.col{grid-template-columns:var(--c,20px)}
+.tty .d i{background:color-mix(in srgb,var(--surface0) 45%,transparent);border-radius:2px}
+.tty .d i.on{background:var(--tc,var(--accent));box-shadow:0 0 18px -6px color-mix(in srgb,var(--tc,var(--accent)) 60%,transparent)}
+.tty .d.col i:not(.on){background:transparent}
+.tty .d.col i.on{animation:colon 2s steps(1) infinite}
+
+/* spinners & motion */
+.spin::before{content:"⠋";animation:spin 0.8s steps(1) infinite;display:inline-block;color:var(--accent)}
+@keyframes blink{50%{opacity:0}}
+@keyframes colon{50%{opacity:.25}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes cursor{50%{opacity:0}}
+@keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes popin{from{transform:translateY(24px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+@keyframes drift{0%{transform:translate(-26px,-14px)}25%{transform:translate(22px,-20px)}50%{transform:translate(30px,16px)}75%{transform:translate(-18px,22px)}100%{transform:translate(-26px,-14px)}}
+.cur{display:inline-block;width:.6em;height:1.15em;background:var(--accent);vertical-align:text-bottom;animation:cursor 1.05s steps(1) infinite}
+
+/* banner (tmux display-message) */
+.banner{position:absolute;left:12px;right:12px;bottom:40px;z-index:30;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:var(--crust);border:1.5px solid var(--warn);border-radius:7px;font-size:14px;box-shadow:0 18px 40px -12px #000;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.25,1.1),visibility 0s .45s}
+.banner.show{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.9,.25,1.1)}
+.banner .ic{color:var(--warn)}
+.banner .msg{flex:1;min-width:0}
+.banner code{color:var(--accent)}
+
+/* ambient mode hides the chrome */
+.frame.amb{grid-template-rows:0 1fr 0}
+.frame.amb .tabs,.frame.amb .status{opacity:0;pointer-events:none}
+.frame .tabs,.frame .status{transition:opacity .4s}
+.frame{transition:grid-template-rows .4s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-deck" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M7 10l3 2-3 2M12 15h5"/></symbol>
+<symbol id="i-browser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M12 8.6h8.4M9.1 13.8L4.9 6.6M14.9 13.6l-4.3 7.3"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 5.5h6.5l2 2.5H21v11H3z"/><path d="M3 11h18"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 1-4.3 15.8L3.5 20.5l1.2-4.1A8.5 8.5 0 0 1 12 3.5z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><path d="M6 6.5h12l3 11-4 1.5-2.5-3h-5L7 19l-4-1.5z"/><circle class="f" cx="9" cy="11.5" r="1.3"/><circle class="f" cx="15" cy="11.5" r="1.3"/></symbol>
+<symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle class="f" cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-cone" viewBox="0 0 24 24"><path d="M9.5 3.5h5l4.5 15h-14z"/><path d="M7.6 10h8.8M6.4 14.2h11.2M3 20.5h18"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 3.5l-2 17M16.5 3.5l-2 17M4 8.5h16.5M3.5 15.5H20"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3.5h10l4 4v13H5z"/><path d="M14.5 3.5V8H19M8.5 12h7M8.5 15.5h7"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M3.5 11.5L20.5 4l-6 16.5-3-7z"/><path d="M11.5 13.5l9-9.5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.5 8V4.5H7M17 4.5h3.5V8M20.5 16v3.5H17M7 19.5H3.5V16"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M3.5 9.5h4l5-4.5v14l-5-4.5h-4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9.5h4l5-4.5v14l-5-4.5h-4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-micoff" viewBox="0 0 24 24"><path d="M15 9.5V6.5a3 3 0 0 0-6 0v5a3 3 0 0 0 4.6 2.5M5.5 11.5a6.5 6.5 0 0 0 10.4 5.2M18.5 11.5c0 .7-.1 1.4-.3 2M12 18v3M4 4l16 16"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M7 4.5l13 7.5-13 7.5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path class="f" d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path class="f" d="M5 5l9.5 7L5 19z"/><path d="M18 5v14"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path class="f" d="M19 5L9.5 12 19 19z"/><path d="M6 5v14"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect class="f" x="6" y="6" width="12" height="12"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5l-9 9M17 13.5v6H4.5V7h6"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="7.5" r="2"/><path d="M6.5 7.5v9M17.5 9.5c0 4-5 3.5-9.5 7.5"/></symbol>
+<symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/><path d="M6.5 7.5v9M17.5 16.5V9.5a3 3 0 0 0-3-3H11M13 4l-2.5 2.5L13 9"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.4 12 3.3 3.3 0 0 0 7 18.5z"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.4 9 3.3 3.3 0 0 0 7 15.5z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><g class="f"><rect x="8" y="5" width="2.6" height="2.6"/><rect x="13.4" y="5" width="2.6" height="2.6"/><rect x="8" y="10.7" width="2.6" height="2.6"/><rect x="13.4" y="10.7" width="2.6" height="2.6"/><rect x="8" y="16.4" width="2.6" height="2.6"/><rect x="13.4" y="16.4" width="2.6" height="2.6"/></g></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M8.5 11.5l-2.5 2.5a3.5 3.5 0 0 0 5 5l2.5-2.5M15.5 12.5l2.5-2.5a3.5 3.5 0 0 0-5-5L10.5 7.5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M7 6.3a7.5 7.5 0 1 0 10 0"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 15h5"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24"><path d="M8 3.5v13M4.5 13L8 16.5 11.5 13M16 20.5v-13M12.5 11L16 7.5l3.5 3.5"/></symbol>
+<symbol id="i-disk" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12"/><path d="M3.5 13.5h17"/><circle class="f" cx="16.5" cy="15.8" r="1"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 3L6 13.5h5.5L10.5 21 18 10.5h-5.5z"/></symbol>
+<symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 10v6"/></symbol>
+<symbol id="i-mem" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10"/><path d="M7 10.5v3M11 10.5v3M15 10.5v3M6 17v2.5M18 17v2.5"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6l1.5-1.5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect class="f" x="7" y="13" width="3" height="3"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5L9 15M15 9l2.5-2.5"/></symbol>
+<symbol id="i-headph" viewBox="0 0 24 24"><path d="M4 16v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6.5"/><rect x="16.5" y="14" width="4" height="6.5"/></symbol>
+<symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18"/><circle cx="12" cy="14" r="3.5"/><circle class="f" cx="12" cy="7" r="1.2"/></symbol>
+<symbol id="i-hdmi" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12"/><path d="M8 20.5h8M12 16.5v4"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle class="f" cx="12" cy="19" r="1.3"/></symbol>
+<symbol id="i-bat" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10"/><path d="M21.5 10.5v3"/><rect class="f" x="5" y="9.5" width="10" height="5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 17h-19z"/><path d="M12 10v4.5M12 16.8v.4"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.5a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.5M12 17v.4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M15 4.5l4.5 4.5L9 19.5H4.5V15z"/><path d="M12.5 7l4.5 4.5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5l9-9M16 7l3 3M13.5 9.5l2 2"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6"/><rect x="14.5" y="14.5" width="6" height="6"/><path d="M6.5 9.5v5a3 3 0 0 0 3 3h5"/></symbol>
+<symbol id="i-pkg" viewBox="0 0 24 24"><path d="M12 3l8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></symbol>
+<symbol id="i-dot" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-display" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5"/><path d="M9 20.5h6M12 16.5v4"/><path d="M8 13l3-3 2 2 3-3"/></symbol>
+<symbol id="i-api" viewBox="0 0 24 24"><path d="M4 7.5h16M4 12h10M4 16.5h13"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
+<symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12"/><path d="M6 9.5h1M9.5 9.5h1M13 9.5h1M16.5 9.5h1M7 14.5h10"/></symbol>
+</defs>
+</svg>
+
+<div class="ctl">
+  <span class="name">codedeck <i>/</i> terminal <span class="mut">· opus</span></span>
+  <select id="jump" aria-label="Jump to screen"></select>
+  <span class="mut"><kbd>←</kbd> <kbd>→</kbd> or swipe</span>
+  <span class="sp"></span>
+  <div class="themes" id="themes"></div>
+</div>
+
+<div class="frame" id="frame">
+  <nav class="tabs" id="tabs">
+    <div class="logo"><svg class="ic"><use href="#i-deck"/></svg>deck</div>
+    <div id="wins" style="display:flex"></div>
+    <div class="rt"><svg class="ic"><use href="#i-wifi"/></svg><span>thinkpad</span></div>
+  </nav>
+  <main class="vp"><div class="track" id="track">
+<style>
+/* home */
+#p-home .grid{grid-template-rows:292px 206px 1fr}
+.h-clock{grid-column:1/8;display:flex;flex-direction:column;padding:22px 26px 18px}
+.prompt{font-size:19px;color:var(--subtext1)}
+.prompt .acc{font-weight:800}
+.clockrow{display:flex;align-items:flex-end;gap:22px;margin-top:20px}
+.secs{font-size:30px;font-weight:300;color:var(--subtext0);line-height:1;margin-bottom:-4px}
+.datecol{margin-left:auto;text-align:right;padding-bottom:2px}
+.datecol .dow{font-size:24px;font-weight:700;color:var(--text)}
+.datecol .dt{font-size:16px;color:var(--subtext1)}
+.datecol .wk{font-size:13px;color:var(--overlay1);margin-top:4px}
+.dayline{margin-top:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--subtext0)}
+.dayline .meter{flex:1;overflow:hidden;font-size:13px;min-width:0}
+
+.h-wx{grid-column:8/13;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:20px;padding:22px 20px 14px}
+.wttr{font-size:14px;line-height:1.18;white-space:pre;color:var(--accent-2);font-weight:700;margin-top:2px}
+.wttr .c{color:var(--subtext1);font-weight:500}
+.wxnow .t{font-size:58px;font-weight:300;line-height:.95;letter-spacing:-.04em}
+.wxnow .t sup{font-size:26px;vertical-align:top;letter-spacing:0;color:var(--subtext0)}
+.wxnow .d{font-size:14.5px;color:var(--subtext1);margin-top:6px}
+.wxnow .hl{font-size:13px;color:var(--subtext0);margin-top:2px}
+.hours{grid-column:1/3;display:grid;grid-template-columns:repeat(7,1fr);align-self:end;border-top:1px dashed var(--surface1);padding-top:10px;margin-top:12px}
+.hours div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px}
+.hours .tt{color:var(--overlay1)}
+.hours .tp{font-size:15px;font-weight:600}
+.hours .ic{width:18px;height:18px;color:var(--subtext1)}
+.hours .ic.s{color:var(--accent-2)}
+.hours .bar{font-size:15px;line-height:1;color:var(--accent-2)}
+
+.h-music{grid-column:1/6;display:flex;gap:18px;padding:20px 18px 14px}
+.art{width:150px;height:150px;flex:none;border-radius:4px;position:relative;overflow:hidden;
+  background:
+   radial-gradient(circle at 70% 30%,var(--accent-soft) 0 14%,transparent 15%),
+   linear-gradient(180deg,var(--accent) 0%,color-mix(in srgb,var(--accent) 45%,var(--accent-2)) 52%,var(--surface0) 53%,var(--mantle) 100%)}
+.art::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(180deg,transparent 0 5px,color-mix(in srgb,var(--base) 70%,transparent) 5px 7px);mask:linear-gradient(180deg,transparent 30%,#000 60%)}
+.art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:47%;background:
+  linear-gradient(100deg,transparent 46%,color-mix(in srgb,var(--accent-soft) 60%,transparent) 48% 52%,transparent 54%),
+  linear-gradient(80deg,transparent 46%,color-mix(in srgb,var(--accent-soft) 60%,transparent) 48% 52%,transparent 54%);background-size:100% 100%;opacity:.8}
+.np{flex:1;min-width:0;display:flex;flex-direction:column}
+.np .src{font-size:12.5px;color:var(--overlay1);display:flex;gap:8px;align-items:center}
+.np .ti{font-size:19px;font-weight:700;margin-top:4px}
+.np .ar{font-size:14px;color:var(--subtext1)}
+.prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--subtext0);margin-top:auto}
+.prog .ln{flex:1;height:14px;position:relative;display:flex;align-items:center}
+.prog .ln::before{content:"";position:absolute;left:0;right:0;height:2px;background:var(--surface1)}
+.prog .ln b{position:absolute;left:0;height:4px;background:var(--accent);border-radius:2px}
+.prog .ln b::after{content:"";position:absolute;right:-5px;top:-4px;width:12px;height:12px;background:var(--accent);border-radius:2px}
+.ctrls{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ctrls .btn.icon .ic{width:18px;height:18px}
+.ctrls .vol{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--subtext0)}
+
+.h-vit{grid-column:6/9;display:flex;flex-direction:column;justify-content:space-between;padding:22px 16px 14px}
+.vrow{display:grid;grid-template-columns:20px 38px 1fr 54px;align-items:center;gap:8px;font-size:14px}
+.vrow .ic{width:17px;height:17px;color:var(--subtext0)}
+.vrow .k{color:var(--subtext0);font-size:13px}
+.vrow .v{text-align:right;font-weight:600}
+.vrow .meter{font-size:12px;overflow:hidden}
+
+.h-use{grid-column:9/13;display:flex;flex-direction:column;padding:22px 18px 14px}
+.bigpct{display:flex;align-items:baseline;gap:12px}
+.bigpct .n{font-size:50px;font-weight:800;line-height:.95;letter-spacing:-.03em;color:var(--accent)}
+.bigpct .n small{font-size:24px;font-weight:600}
+.bigpct .s{font-size:13px;color:var(--subtext0);line-height:1.35}
+.bigpct .s b{color:var(--text);font-weight:600}
+
+.h-sess{grid-column:1/13;display:flex;gap:26px;align-items:stretch;padding:20px 18px 12px}
+.counts{display:flex;gap:10px;flex:none}
+.count{width:132px;border-radius:5px;background:var(--surface0);padding:10px 14px;display:flex;flex-direction:column;justify-content:center}
+.count .n{font-size:34px;font-weight:800;line-height:1}
+.count .l{font-size:12.5px;color:var(--subtext0);margin-top:6px;display:flex;align-items:center;gap:6px}
+.count.need{background:color-mix(in srgb,var(--warn) 16%,var(--surface0));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--warn) 60%,transparent)}
+.count.need .n{color:var(--warn)}
+.count.work .n{color:var(--accent)}
+.srows{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.srow{display:grid;grid-template-columns:18px minmax(0,1fr) 150px 120px 92px;align-items:center;gap:12px;font-size:14px;height:30px}
+.srow .st{font-size:12.5px}
+.srow .wh{font-size:12.5px;color:var(--subtext0);display:flex;align-items:center;gap:6px}
+.srow .wh .ic{width:14px;height:14px}
+.srow .tm{font-size:12.5px;color:var(--overlay1);text-align:right}
+.g{display:inline-block;width:18px;text-align:center;font-weight:800}
+</style>
+
+<section class="page" id="p-home" data-id="home" data-name="home">
+<div class="grid">
+  <div class="pane h-clock hot">
+    <div class="pt"><span class="k">1</span>home</div>
+    <div class="pr" id="uptime">up 6h 12m</div>
+    <div class="prompt"><span class="acc">❯</span> good evening, kai<span class="mut"> — 3 sessions are moving without you.</span></div>
+    <div class="clockrow">
+      <div class="tty" id="bigclock" style="--c:21px;--g:3px;--g2:14px"></div>
+      <div class="secs" id="bigsecs">00</div>
+      <div class="datecol"><div class="dow" id="dow">monday</div><div class="dt" id="dt">21 december 2026</div><div class="wk" id="wk">week 52 · day 355 of 365</div></div>
+    </div>
+    <div class="dayline"><span>today</span><span class="meter" id="daymeter"></span><span id="daypct" class="nw">78%</span><span class="faint">·</span><span class="nw">sunset 18:04</span></div>
+  </div>
+
+  <div class="pane h-wx">
+    <div class="pt"><span class="k">2</span>weather</div>
+    <div class="pr">pune · 4 min ago</div>
+<pre class="wttr">  \  /
+_ /""<span class="c">.-.</span>
+  \_<span class="c">(   ).</span>
+  /<span class="c">(___(__)</span>
+</pre>
+    <div class="wxnow">
+      <div class="t">24<sup>°c</sup></div>
+      <div class="d">partly cloudy · feels 23°</div>
+      <div class="hl">↑ 29° ↓ 17° · wind 8 km/h · hum 42%</div>
+    </div>
+    <div class="hours" id="hours"></div>
+  </div>
+
+  <div class="pane h-music">
+    <div class="pt"><span class="k">3</span>now playing</div>
+    <div class="pr"><svg class="ic" style="width:14px;height:14px"><use href="#i-music"/></svg>laptop</div>
+    <div class="art"></div>
+    <div class="np">
+      <div class="src">album · <span class="ell">low tide sessions</span></div>
+      <div class="ti ell">Paper Lanterns</div>
+      <div class="ar ell">Marlow Vane</div>
+      <div class="prog"><span class="t0">1:48</span><span class="ln"><b style="width:44%" id="h-prog"></b></span><span>4:06</span></div>
+      <div class="ctrls">
+        <button class="btn icon sm"><svg class="ic"><use href="#i-prev"/></svg></button>
+        <button class="btn icon pri" id="h-play"><svg class="ic"><use href="#i-pause"/></svg></button>
+        <button class="btn icon sm"><svg class="ic"><use href="#i-next"/></svg></button>
+        <div class="vol"><svg class="ic" style="width:16px;height:16px"><use href="#i-vol"/></svg><span class="meter" data-m="62" data-w="8"></span><span>62</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane h-vit">
+    <div class="pt"><span class="k">4</span>laptop</div>
+    <div class="pr ok">● online</div>
+    <div class="vrow"><svg class="ic"><use href="#i-bat"/></svg><span class="k">bat</span><span class="meter" data-m="84" data-w="10" data-c="ok"></span><span class="v">84%<span class="ok">↑</span></span></div>
+    <div class="vrow"><svg class="ic"><use href="#i-cpu"/></svg><span class="k">cpu</span><span class="spark acc" id="h-cpu">▂▃▅▃▂▄▆▅▃▂</span><span class="v" id="h-cpuv">23%</span></div>
+    <div class="vrow"><svg class="ic"><use href="#i-mem"/></svg><span class="k">mem</span><span class="meter" data-m="61" data-w="10"></span><span class="v">9.8G</span></div>
+    <div class="vrow"><svg class="ic"><use href="#i-temp"/></svg><span class="k">temp</span><span class="meter" data-m="58" data-w="10" data-c="warn"></span><span class="v">61°</span></div>
+  </div>
+
+  <div class="pane h-use">
+    <div class="pt"><span class="k">5</span>claude usage</div>
+    <div class="pr">claude1 · max</div>
+    <div class="bigpct"><span class="n">62<small>%</small></span><span class="s">five-hour window<br>resets in <b id="h-reset">1 h 45 min</b></span></div>
+    <div class="meter" style="margin-top:14px;font-size:15px" data-m="62" data-w="auto" data-g="1"></div>
+    <div style="margin-top:auto;display:flex;justify-content:space-between;font-size:13px">
+      <span class="mut">week <b style="color:var(--text)">74%</b></span>
+      <span class="warn">out in 1 d 5 h at this pace</span>
+    </div>
+  </div>
+
+  <div class="pane h-sess">
+    <div class="pt"><span class="k">6</span>sessions</div>
+    <div class="pr">tap a row to open</div>
+    <div class="counts">
+      <div class="count"><span class="n">5</span><span class="l">running</span></div>
+      <div class="count work"><span class="n">2</span><span class="l"><span class="spin"></span>working</span></div>
+      <div class="count need"><span class="n">2</span><span class="l"><span class="warn">●</span>needs you</span></div>
+    </div>
+    <div class="srows">
+      <div class="srow"><span class="g warn">!</span><span class="ell"><b>fix hydration warning on /pricing</b></span><span class="mut ell">lumen-web</span><span class="wh"><svg class="ic"><use href="#i-term"/></svg>kitty</span><span class="st warn r">approval</span></div>
+      <div class="srow"><span class="g spin"></span><span class="ell">offline queue for ledger sync</span><span class="mut ell">pocket-ledger</span><span class="wh"><svg class="ic"><use href="#i-term"/></svg>tmux 2</span><span class="st acc r">working 4m</span></div>
+      <div class="srow"><span class="g acc2">?</span><span class="ell">pick offline cache for atlas</span><span class="mut ell">atlas-mobile</span><span class="wh"><svg class="ic"><use href="#i-term"/></svg>tmux 4</span><span class="st acc2 r">question</span></div>
+    </div>
+  </div>
+</div>
+</section>
+<style>
+/* sessions */
+#p-sessions .grid{grid-template-columns:392px 1fr;grid-template-rows:1fr}
+.slist{display:flex;flex-direction:column;padding:20px 10px 10px}
+.filters{display:flex;gap:6px;padding:0 6px 10px}
+.chip{height:34px;padding:0 12px;border-radius:5px;border:1.5px solid var(--surface1);font-size:13px;color:var(--subtext0);display:inline-flex;align-items:center;gap:6px}
+.chip.on{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.chip b{color:var(--accent);font-weight:700}
+.grp{font-size:12px;color:var(--overlay1);padding:8px 8px 4px;display:flex;align-items:center;gap:8px}
+.grp::after{content:"";flex:1;border-top:1px solid var(--surface0)}
+.sitem{display:grid;grid-template-columns:20px 1fr auto;column-gap:8px;padding:9px 10px;border-radius:5px;position:relative;cursor:pointer;min-height:60px;text-align:left;width:100%}
+.sitem.on{background:var(--surface0)}
+.sitem.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--accent);border-radius:2px}
+.sitem .g{grid-row:1/3;padding-top:1px}
+.sitem .t{font-size:14.5px;font-weight:600}
+.sitem .tm{font-size:12px;color:var(--overlay1);text-align:right}
+.sitem .m{grid-column:2/4;font-size:12.5px;color:var(--subtext0);display:flex;gap:8px;align-items:center;margin-top:2px}
+.sitem .m .ic{width:13px;height:13px}
+.sitem.ended{opacity:.62}
+
+.conv{display:flex;flex-direction:column;padding:0}
+.chead{display:flex;align-items:center;gap:12px;padding:18px 18px 12px;border-bottom:1px solid var(--surface0)}
+.chead .tt{font-size:16px;font-weight:700}
+.chead .meta{font-size:12.5px;color:var(--subtext0);display:flex;gap:10px;align-items:center;margin-top:2px}
+.chead .meta .ic{width:13px;height:13px}
+.ctx{margin-left:auto;text-align:right;font-size:12px;color:var(--subtext0)}
+.ctx .meter{font-size:11px}
+.cbody{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 8px}
+.cbody::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;background:linear-gradient(var(--base),transparent);z-index:2;pointer-events:none}
+.msg{margin-top:14px;font-size:14.5px;line-height:1.55}
+.msg.u{display:flex;gap:10px;background:color-mix(in srgb,var(--surface0) 70%,transparent);border-left:3px solid var(--accent-2);padding:8px 12px;border-radius:0 5px 5px 0}
+.msg.u .p{color:var(--accent-2);font-weight:800}
+.msg.a{display:flex;gap:10px}
+.msg.a .p{color:var(--accent);font-weight:800;flex:none}
+.msg.a code{background:var(--surface0);padding:1px 5px;border-radius:3px;font-size:13.5px;color:var(--accent-soft)}
+.msg.a ul{list-style:none;margin-top:4px}
+.msg.a li::before{content:"– ";color:var(--overlay1)}
+.cb{margin-top:8px;background:var(--crust);border:1px solid var(--surface0);border-radius:5px;padding:8px 12px;font-size:13px;line-height:1.55;white-space:pre;overflow:hidden;position:relative}
+.cb .fn{position:absolute;top:6px;right:10px;font-size:11.5px;color:var(--overlay1)}
+.k1{color:var(--accent)}.k2{color:var(--accent-2)}.k3{color:var(--ok)}.k4{color:var(--overlay1);font-style:italic}.k5{color:var(--accent-soft)}
+.tool{margin-top:10px;font-size:14px}
+.trow{display:flex;align-items:center;gap:10px;min-height:30px;width:100%;text-align:left}
+.trow .dot{color:var(--ok);font-size:12px}
+.trow .tn{font-weight:700;width:46px}
+.trow .arg{color:var(--subtext1);flex:1;min-width:0}
+.trow .rt{font-size:12.5px;color:var(--overlay1)}
+.trow .chev{color:var(--overlay1);transition:transform .2s}
+.tool.open .chev{transform:rotate(90deg)}
+.tres{padding-left:24px;font-size:13px;color:var(--subtext0)}
+.tres .gl{color:var(--overlay0)}
+.diff{margin:6px 0 2px 24px;border:1px solid var(--surface0);border-radius:5px;overflow:hidden;font-size:12.5px;line-height:1.6;display:none;background:var(--crust)}
+.tool.open .diff{display:block}
+.diff div{display:grid;grid-template-columns:34px 16px 1fr;white-space:pre}
+.diff .ln{color:var(--overlay0);text-align:right;padding-right:6px}
+.diff .add{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.diff .add span:nth-child(2){color:var(--ok)}
+.diff .del{background:color-mix(in srgb,var(--danger) 13%,transparent)}
+.diff .del span:nth-child(2){color:var(--danger)}
+.diff .hh{color:var(--accent-2);background:var(--mantle);display:block;padding:2px 10px}
+.running .trow .dot{color:var(--accent)}
+.running .arg{color:var(--text)}
+.working{margin-top:12px;font-size:13.5px;color:var(--subtext0);display:flex;gap:10px;align-items:center}
+.working .w{color:var(--accent);font-weight:700}
+.composer{border-top:1px solid var(--surface0);padding:12px 14px 14px;position:relative}
+.cin{display:flex;align-items:center;gap:8px}
+.field{flex:1;height:48px;border:1.5px solid var(--accent);border-radius:6px;display:flex;align-items:center;padding:0 14px;font-size:15px;gap:2px;background:var(--mantle)}
+.field .ph{color:var(--overlay1);margin-left:12px;font-size:13px}
+.slash{margin-top:8px;font-size:14px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:center}
+.slash div{display:flex;flex-direction:column;gap:0;padding:5px 10px;font-size:12px;line-height:1.35;border-radius:4px;color:var(--subtext0);border:1px solid var(--surface0);min-width:0}
+.slash div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slash div b{color:var(--text);font-weight:600;font-size:13.5px}
+.slash div.on{background:var(--surface0);border-color:var(--accent)}
+.slash div.on b{color:var(--accent)}
+.slash div.hint{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--overlay1);padding:0 2px;border:0}
+.btn.rec{border-color:var(--surface2)}
+.btn.stop{border-color:color-mix(in srgb,var(--danger) 70%,var(--surface2));color:var(--danger);background:transparent}
+
+/* inline approval inside a conversation */
+.ask{margin-top:14px;border:1.5px solid var(--warn);border-radius:6px;padding:12px 14px;background:color-mix(in srgb,var(--warn) 6%,transparent);animation:popin .45s cubic-bezier(.2,.9,.25,1.1) both}
+.ask .h{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--warn)}
+.ask .h .ic{width:17px;height:17px}
+.ask .acts{display:flex;gap:8px;margin-top:10px}
+.ask .acts .btn{flex:1}
+.ask .diff{display:block;margin:8px 0 0}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border:1.5px solid var(--surface1);border-radius:5px;text-align:left;font-size:14px}
+.opt small{display:block;font-size:12.5px;color:var(--subtext0)}
+.opt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.opt .kbd{justify-self:start}
+.opt.on .kbd{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+</style>
+
+<section class="page" id="p-sessions" data-id="sessions" data-name="sessions">
+<div class="grid">
+  <div class="pane slist">
+    <div class="pt"><span class="k">1</span>sessions</div>
+    <div class="pr">7</div>
+    <div class="filters"><span class="chip on">live <b>5</b></span><span class="chip">recent <b>2</b></span><span class="chip">all projects</span></div>
+    <div class="grp">running</div>
+    <button class="sitem on" data-conv="work"><span class="g spin"></span><span class="t ell">offline queue for ledger sync</span><span class="tm">4m</span><span class="m"><span>pocket-ledger</span><span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>tmux 2<span class="faint">·</span><span class="acc">working</span></span></button>
+    <button class="sitem" data-conv="approve"><span class="g warn">!</span><span class="t ell">fix hydration warning on /pricing</span><span class="tm">2m</span><span class="m"><span>lumen-web</span><span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>kitty<span class="faint">·</span><span class="warn">needs approval</span></span></button>
+    <button class="sitem" data-conv="question"><span class="g acc2">?</span><span class="t ell">pick offline cache for atlas</span><span class="tm">9m</span><span class="m"><span>atlas-mobile</span><span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>tmux 4<span class="faint">·</span><span class="acc2">waiting for you</span></span></button>
+    <button class="sitem" data-conv="work"><span class="g spin"></span><span class="t ell">rate limit middleware + tests</span><span class="tm">11m</span><span class="m"><span>orbit-api</span><span class="faint">·</span><svg class="ic"><use href="#i-code"/></svg>vs code<span class="faint">·</span><span class="acc">working</span></span></button>
+    <button class="sitem" data-conv="work"><span class="g ok">◆</span><span class="t ell">changelog for v2.4.0</span><span class="tm">23m</span><span class="m"><span>orbit-api</span><span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>tmux 1<span class="faint">·</span><span class="ok">idle, done</span></span></button>
+    <div class="grp">recent</div>
+    <button class="sitem ended"><span class="g faint">○</span><span class="t ell">migrate auth to sessions v2</span><span class="tm">2h</span><span class="m"><span>orbit-api</span><span class="faint">·</span>ended · 1.2M tok</span></button>
+    <button class="sitem ended"><span class="g faint">○</span><span class="t ell">dark mode tokens audit</span><span class="tm">5h</span><span class="m"><span>lumen-web</span><span class="faint">·</span>ended · 340k tok</span></button>
+  </div>
+
+  <div class="pane conv hot" id="conv">
+    <div class="pt"><span class="k">2</span><span id="cv-title">pocket-ledger</span></div>
+    <div class="pr" id="cv-pr"><span class="spin"></span>working</div>
+    <div class="chead">
+      <div style="min-width:0">
+        <div class="tt ell" id="cv-tt">offline queue for ledger sync</div>
+        <div class="meta" id="cv-meta"><svg class="ic"><use href="#i-branch"/></svg>feat/offline-queue<span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>tmux 2 · pane 1<span class="faint">·</span>opus</div>
+      </div>
+      <div class="ctx"><div>context <b style="color:var(--text)">41%</b></div><span class="meter" data-m="41" data-w="14"></span></div>
+    </div>
+
+    <div class="cbody" id="cv-work">
+      <div class="msg u"><span class="p">❯</span><span>sync fails silently when the phone drops offline mid-request. queue the writes and replay them when we're back, keep order.</span></div>
+      <div class="msg a"><span class="p">●</span><div>The writes go straight through <code>api.post()</code> in <code>src/sync/push.js</code>, so a dropped request is lost. Plan:
+        <ul><li>add a persistent <b>FIFO queue</b> in <code>src/sync/queue.js</code></li><li>replay on <code>online</code>, one at a time, keep order</li><li>idempotency key per write so a retry never double-books</li></ul></div></div>
+      <div class="tool"><div class="trow"><span class="dot">●</span><span class="tn">Read</span><span class="arg ell">src/sync/push.js</span><span class="rt">88 lines</span></div></div>
+      <div class="tool open"><button class="trow" data-toggle><span class="dot">●</span><span class="tn">Edit</span><span class="arg ell">src/sync/queue.js</span><span class="rt"><span class="ok">+14</span> <span class="bad">−3</span></span><span class="chev">›</span></button>
+        <div class="diff">
+          <span class="hh">@@ -21,7 +21,18 @@ export function enqueue(write)</span>
+          <div><span class="ln">21</span><span> </span><span>  const store = await openStore();</span></div>
+          <div class="del"><span class="ln">22</span><span>−</span><span>  await api.post(write.path, write.body);</span></div>
+          <div class="add"><span class="ln">22</span><span>+</span><span>  const item = { ...write, key: write.key ?? uid(), at: Date.now() };</span></div>
+          <div class="add"><span class="ln">23</span><span>+</span><span>  await store.append(item);</span></div>
+          <div class="add"><span class="ln">24</span><span>+</span><span>  if (navigator.onLine) drain();</span></div>
+        </div>
+      </div>
+      <div class="tool"><div class="trow"><span class="dot">●</span><span class="tn">Bash</span><span class="arg ell">npm test -- sync</span><span class="rt">3.1s</span></div><div class="tres"><span class="gl">⎿ </span><span class="ok">18 passed</span>, <span class="bad">1 failed</span> · replays in order after reconnect</div></div>
+      <div class="tool running"><div class="trow"><span class="dot spin"></span><span class="tn">Bash</span><span class="arg ell">npm test -- sync --watch=false -t "replays in order"</span><span class="rt" id="runsec">running 6s</span></div></div>
+      <div class="working"><span class="w">✻ Reasoning</span><span>why the 2nd replay lands before the 1st…</span><span class="faint">esc to interrupt</span></div>
+    </div>
+
+    <div class="cbody" id="cv-approve" hidden>
+      <div class="msg u"><span class="p">❯</span><span>/pricing logs a hydration mismatch in prod. find it and fix it.</span></div>
+      <div class="tool"><div class="trow"><span class="dot">●</span><span class="tn">Bash</span><span class="arg ell">npm run build &amp;&amp; npm start -- -p 3100</span><span class="rt">41s</span></div><div class="tres"><span class="gl">⎿ </span><span class="warn">Warning: Text content did not match.</span> Server: "1,299" Client: "1,299.00"</div></div>
+      <div class="tool"><div class="trow"><span class="dot">●</span><span class="tn">Read</span><span class="arg ell">src/components/PriceTable.tsx</span><span class="rt">64 lines</span></div></div>
+      <div class="msg a"><span class="p">●</span><div>The mismatch comes from <code>PriceTable</code>: it formats prices with <code>toLocaleString()</code> during render, so the server (en-US) and the browser (en-IN) disagree. I'll pass the locale explicitly.</div></div>
+      <div class="tool"><div class="trow"><span class="dot">●</span><span class="tn">Grep</span><span class="arg ell">toLocaleString  src/components</span><span class="rt">3 hits</span></div></div>
+      <div class="ask">
+        <div class="h"><svg class="ic"><use href="#i-shield"/></svg>Allow Edit on src/components/PriceTable.tsx?<span class="faint" style="margin-left:auto;font-weight:500;font-size:12.5px">waiting 2m</span></div>
+        <div class="diff">
+          <span class="hh">@@ -14,4 +14,5 @@ PriceTable.tsx</span>
+          <div class="del"><span class="ln">14</span><span>−</span><span>  const label = price.toLocaleString();</span></div>
+          <div class="add"><span class="ln">14</span><span>+</span><span>  const label = formatPrice(price, { locale, currency });</span></div>
+          <div class="add"><span class="ln">15</span><span>+</span><span>  // same output on server and client</span></div>
+        </div>
+        <div class="acts"><button class="btn danger"><span class="kbd">n</span>Deny</button><button class="btn"><span class="kbd">a</span>Always allow</button><button class="btn pri"><span class="kbd">y</span>Allow</button></div>
+      </div>
+    </div>
+
+    <div class="cbody" id="cv-question" hidden>
+      <div class="msg u"><span class="p">❯</span><span>atlas needs to work offline for the field team. pick a cache and wire it in.</span></div>
+      <div class="tool"><div class="trow"><span class="dot">●</span><span class="tn">Read</span><span class="arg ell">app.json · package.json</span><span class="rt">2 files</span></div></div>
+      <div class="tool"><div class="trow"><span class="dot">●</span><span class="tn">Bash</span><span class="arg ell">npx expo install --check</span><span class="rt">6.4s</span></div><div class="tres"><span class="gl">⎿ </span><span class="ok">dependencies are up to date</span> · sdk 54</div></div>
+      <div class="msg a"><span class="p">●</span><div>Two of these would work with the current Expo setup. Before I wire anything in, one decision is yours:</div></div>
+      <div class="ask" style="border-color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 6%,transparent)">
+        <div class="h" style="color:var(--accent-2)"><svg class="ic"><use href="#i-q"/></svg>Which store should the offline cache use?</div>
+        <div class="opts">
+          <button class="opt on"><span class="kbd">1</span><span>SQLite via expo-sqlite<small>queries, migrations, best for 10k+ rows</small></span></button>
+          <button class="opt"><span class="kbd">2</span><span>MMKV key-value<small>fastest reads, no queries</small></span></button>
+          <button class="opt"><span class="kbd">3</span><span>Type something else…</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="cin">
+        <div class="field"><span class="acc b">❯</span>&nbsp;/co<span class="cur"></span><span class="ph">sends to tmux 2 · pane 1</span></div>
+        <button class="btn icon rec"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <button class="btn icon stop"><svg class="ic"><use href="#i-stop"/></svg></button>
+        <button class="btn icon pri"><svg class="ic"><use href="#i-send"/></svg></button>
+      </div>
+      <div class="slash" id="slash">
+        <div class="on"><b>/compact</b><span>summarise and free context</span></div>
+        <div><b>/context</b><span>show what fills the window</span></div>
+        <div><b>/cost</b><span>tokens used by this session</span></div>
+        <div class="hint"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">tab</span> pick</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</section>
+<style>
+/* approval takeover */
+#p-approval{background:color-mix(in srgb,var(--warn) 4%,var(--base))}
+#p-approval .pt,#p-approval .pr,#p-approval .pb{background:color-mix(in srgb,var(--warn) 4%,var(--base))}
+#p-approval .grid{grid-template-rows:48px 1fr auto}
+.tk{grid-column:1/13;display:flex;align-items:center;gap:14px;padding:0 6px 0 16px;border-radius:7px;background:color-mix(in srgb,var(--warn) 14%,var(--mantle));border:1.5px solid color-mix(in srgb,var(--warn) 45%,transparent);font-size:14px}
+.tk .ic{color:var(--warn)}
+.tk b{color:var(--warn)}
+.tk .bk{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--subtext0)}
+.tk .btn{height:36px}
+.perm{grid-column:1/9;grid-row:2/4;display:flex;flex-direction:column;padding:24px 24px 20px;animation:popin .5s cubic-bezier(.2,.9,.25,1.1) both}
+.perm .who{display:flex;align-items:center;gap:12px}
+.toolbig{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:5px;background:var(--warn);color:var(--on-accent);font-weight:800;font-size:15px}
+.toolbig .ic{width:18px;height:18px}
+.perm .ws{font-size:13px;color:var(--subtext0);line-height:1.4}
+.perm .ws b{color:var(--text);font-weight:600}
+.perm .q{font-size:22px;font-weight:700;margin-top:18px;line-height:1.3}
+.bigdiff{display:block;margin-top:14px;font-size:14.5px;line-height:1.75}
+.bigdiff div{grid-template-columns:44px 20px 1fr}
+.cmd{margin-top:14px;background:var(--crust);border:1.5px solid var(--surface1);border-radius:6px;padding:16px 18px;font-size:19px;line-height:1.5;font-weight:500}
+.cmd .ps{color:var(--accent-2);font-weight:800;margin-right:10px}
+.cmd .fl{color:var(--accent)}
+.cmd .ar{color:var(--accent-soft)}
+.why{margin-top:14px;display:flex;gap:10px;font-size:14.5px;color:var(--subtext1);line-height:1.5}
+.why .p{color:var(--accent);font-weight:800}
+.facts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.rule{margin-top:auto;font-size:12.5px;color:var(--subtext0);display:flex;align-items:center;gap:8px;padding-bottom:12px}
+.rule code{color:var(--accent);background:var(--surface0);padding:2px 6px;border-radius:3px}
+.bigacts{display:grid;grid-template-columns:1fr 1.25fr 1.4fr;gap:12px}
+.bigacts .btn{height:64px;font-size:16px;font-weight:700;border-radius:7px}
+.bigacts .btn .kbd{height:24px;min-width:24px;font-size:12px}
+.qpane{grid-column:9/13;grid-row:2/3;display:flex;flex-direction:column;padding:22px 16px 14px;animation:popin .5s .12s cubic-bezier(.2,.9,.25,1.1) both}
+.qpane .q{font-size:15.5px;font-weight:700;line-height:1.35;margin-top:2px}
+.qpane .opts{gap:6px;margin:10px 0 12px}
+.qpane .opt{min-height:44px;font-size:13.5px;padding:4px 10px}
+.qpane .opt small{font-size:12px}
+.away{grid-column:9/13;grid-row:3/4;padding:22px 16px 12px;display:flex;flex-direction:column;gap:2px;animation:popin .5s .22s cubic-bezier(.2,.9,.25,1.1) both}
+.arow{display:grid;grid-template-columns:16px 52px 1fr auto;gap:8px;font-size:13px;align-items:center;min-height:27px}
+.arow .tn{font-weight:700}
+.arow .a{color:var(--subtext0)}
+.arow .tm{color:var(--overlay1);font-size:12px}
+</style>
+
+<section class="page" id="p-approval" data-id="approval" data-name="approve">
+<div class="grid">
+  <div class="tk"><svg class="ic"><use href="#i-warn"/></svg><span><b>2 requests</b> took over <span class="acc">home</span> · laptop idle 14 min · deck woke from night mode</span>
+    <div class="bk"><span>returns to home when done</span><button class="btn sm ghost" data-go="home"><svg class="ic" style="width:16px;height:16px"><use href="#i-back"/></svg>later</button></div></div>
+
+  <div class="pane perm warnb">
+    <div class="pt" style="color:var(--warn)"><span class="k" style="color:var(--warn)">!</span>permission</div>
+    <div class="pr">1 of 2 · waiting <span id="ap-wait">2:04</span></div>
+    <div class="who"><span class="toolbig"><svg class="ic"><use href="#i-edit"/></svg>Edit</span>
+      <div class="ws"><b>lumen-web</b> · fix hydration warning on /pricing<br><svg class="ic" style="width:13px;height:13px"><use href="#i-term"/></svg> kitty · fix/pricing-hydration · opus</div></div>
+    <div class="q">Claude wants to edit <span class="acc">src/components/PriceTable.tsx</span></div>
+    <div class="diff bigdiff">
+      <span class="hh">@@ -11,8 +11,10 @@ export function PriceTable({ plans, locale, currency })</span>
+      <div><span class="ln">11</span><span> </span><span>  return plans.map((plan) =&gt; {</span></div>
+      <div class="del"><span class="ln">12</span><span>−</span><span>    const label = plan.price.toLocaleString();</span></div>
+      <div class="del"><span class="ln">13</span><span>−</span><span>    const per = new Date().getMonth() &lt; 6 ? "mo" : "month";</span></div>
+      <div class="add"><span class="ln">12</span><span>+</span><span>    const label = formatPrice(plan.price, { locale, currency });</span></div>
+      <div class="add"><span class="ln">13</span><span>+</span><span>    const per = "month";</span></div>
+      <div class="add"><span class="ln">14</span><span>+</span><span>    // same string on server and client, no hydration diff</span></div>
+      <div><span class="ln">15</span><span> </span><span>    return &lt;PriceRow key={plan.id} label={label} per={per} /&gt;;</span></div>
+      <div><span class="ln">16</span><span> </span><span>  });</span></div>
+    </div>
+    <div class="why"><span class="p">●</span><span>The server renders prices in en-US and the browser in en-IN, so the markup differs. Passing the locale makes both sides render the same string.</span></div>
+    <div class="facts"><span class="tag"><svg class="ic"><use href="#i-note"/></svg>1 file · <span class="ok">+3</span> <span class="bad">−2</span></span><span class="tag ok"><svg class="ic"><use href="#i-restart"/></svg>local, undo with git</span><span class="tag warn"><svg class="ic"><use href="#i-warn"/></svg>tests not run yet</span></div>
+    <div class="rule"><svg class="ic" style="width:15px;height:15px"><use href="#i-key"/></svg>always allow adds <code>Edit(src/components/**)</code> for lumen-web</div>
+    <div class="bigacts">
+      <button class="btn danger"><span class="kbd">n</span>Deny</button>
+      <button class="btn"><span class="kbd">a</span>Always allow</button>
+      <button class="btn pri"><span class="kbd">y</span>Allow once</button>
+    </div>
+  </div>
+
+  <div class="pane qpane hot2">
+    <div class="pt" style="color:var(--accent-2)"><span class="k" style="color:var(--accent-2)">?</span>question</div>
+    <div class="pr">2 of 2</div>
+    <div class="lbl">atlas-mobile · tmux 4</div>
+    <div class="q">Which store should the offline cache use?</div>
+    <div class="opts">
+      <button class="opt on"><span class="kbd">1</span><span>SQLite via expo-sqlite<small>queries + migrations</small></span></button>
+      <button class="opt"><span class="kbd">2</span><span>MMKV key-value<small>fastest, no queries</small></span></button>
+      <button class="opt"><span class="kbd">3</span><span>Something else…<small>type or speak an answer</small></span></button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:auto"><button class="btn icon"><svg class="ic"><use href="#i-mic"/></svg></button><button class="btn pri" style="flex:1"><svg class="ic"><use href="#i-send"/></svg>answer with 1</button></div>
+  </div>
+
+  <div class="pane away">
+    <div class="pt"><span class="k">3</span>while you were away</div>
+    <div class="pr ok">auto-allowed 6</div>
+    <div class="arow"><span class="ok">✓</span><span class="tn">Read</span><span class="a ell">src/middleware/limit.js</span><span class="tm">3m</span></div>
+    <div class="arow"><span class="ok">✓</span><span class="tn">Bash</span><span class="a ell">npm test -- limit</span><span class="tm">4m</span></div>
+    <div class="arow"><span class="ok">✓</span><span class="tn">Edit</span><span class="a ell">src/errors.js</span><span class="tm">6m</span></div>
+    <div class="arow"><span class="ok">✓</span><span class="tn">Bash</span><span class="a ell">git rebase origin/main</span><span class="tm">7m</span></div>
+    <div class="arow"><span class="bad">✗</span><span class="tn">Fetch</span><span class="a ell">registry.npmjs.org · denied by rule</span><span class="tm">9m</span></div>
+  </div>
+</div>
+</section>
+<style>
+/* usage */
+#p-usage .grid{grid-template-rows:214px 196px 1fr}
+.u-win{grid-column:1/5;display:flex;flex-direction:column;padding:22px 18px 14px}
+.u-wk{grid-column:5/9;display:flex;flex-direction:column;padding:22px 18px 14px}
+.u-tok{grid-column:9/13;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:6px 16px;padding:22px 18px 14px}
+.big{font-size:56px;font-weight:800;line-height:.9;letter-spacing:-.04em}
+.big small{font-size:26px;font-weight:600;letter-spacing:0}
+.u-top{display:flex;align-items:flex-end;gap:16px}
+.u-top .sub{font-size:13px;color:var(--subtext0);line-height:1.45;padding-bottom:2px}
+.u-top .sub b{color:var(--text);font-weight:600}
+.cells{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;height:16px;margin-top:16px}
+.cells i{background:var(--surface0);border-radius:1.5px}
+.cells i.on{background:var(--cc,var(--accent))}
+.cells i.mark{background:transparent;box-shadow:inset 0 0 0 1.5px var(--subtext0)}
+.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--overlay1);margin-top:5px}
+.fc{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:13.5px;padding:8px 10px;border-radius:5px;background:var(--surface0)}
+.fc.w{background:color-mix(in srgb,var(--warn) 14%,var(--surface0));color:var(--warn)}
+.fc .ic{width:16px;height:16px}
+.tk2 .n{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.tk2 .n small{font-size:17px;color:var(--subtext0);font-weight:600}
+.tk2 .l{font-size:12.5px;color:var(--subtext0);margin-top:4px}
+.u-tok .spk{grid-column:1/3;font-size:34px;line-height:1;color:var(--accent);letter-spacing:0;align-self:end;white-space:nowrap;overflow:hidden;background:linear-gradient(90deg,var(--accent-2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.u-tok .ft{grid-column:1/3;display:flex;justify-content:space-between;font-size:12.5px;color:var(--subtext0)}
+.u-7d{grid-column:1/6;padding:22px 18px 12px;display:flex;flex-direction:column}
+.u-hr{grid-column:6/13;padding:22px 18px 12px;display:flex;flex-direction:column}
+.colchart{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--cg,12px);align-items:end;min-height:0}
+.col{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.col .stack{display:flex;flex-direction:column-reverse;gap:2px;width:100%}
+.col .stack i{height:var(--ch,7px);background:var(--cc,var(--accent));border-radius:1px;opacity:.95}
+.col .stack i.s2{background:var(--accent-2)}
+.col .stack i.dimc{background:var(--surface1)}
+.col .lb{font-size:11.5px;color:var(--overlay1)}
+.col.today .lb{color:var(--accent);font-weight:700}
+.col .vl{font-size:11.5px;color:var(--subtext0)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--subtext0)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:6px;vertical-align:-1px}
+.u-model{grid-column:1/4;padding:22px 16px 12px;display:flex;flex-direction:column;gap:12px}
+.u-proj{grid-column:4/8;padding:22px 16px 12px;display:flex;flex-direction:column;gap:9px}
+.u-acc{grid-column:8/13;padding:22px 16px 10px;display:flex;flex-direction:column;gap:8px}
+.hb{display:grid;grid-template-columns:var(--lw,96px) 1fr 56px;align-items:center;gap:10px;font-size:13.5px}
+.hb .bar{height:12px;background:var(--surface0);border-radius:2px;position:relative;overflow:hidden}
+.hb .bar b{position:absolute;inset:0 auto 0 0;background:var(--cc,var(--accent));border-radius:2px}
+.hb .v{text-align:right;color:var(--subtext1)}
+.mrow .nm{font-weight:700}
+.mrow .nm small{display:block;font-weight:400;font-size:12px;color:var(--subtext0)}
+.acct{display:grid;grid-template-columns:22px 1fr 112px 112px;gap:10px;align-items:center;padding:6px 8px;border-radius:5px;font-size:13.5px}
+.acct.on{background:var(--surface0)}
+.acct .nm b{font-weight:700}
+.acct .nm small{display:block;font-size:12px;color:var(--subtext0)}
+.acct .mm{font-size:12px;color:var(--subtext0)}
+.acct .mm .meter{font-size:11px;display:block;margin-top:2px}
+.acct .hd{font-size:11.5px;color:var(--overlay1)}
+</style>
+
+<section class="page" id="p-usage" data-id="usage" data-name="usage">
+<div class="grid">
+  <div class="pane u-win hot">
+    <div class="pt"><span class="k">1</span>five-hour window</div>
+    <div class="pr">started 12:15</div>
+    <div class="u-top"><span class="big acc">62<small>%</small></span><span class="sub">resets at <b>17:15</b><br>in <b id="u-reset">1 h 45 min</b></span></div>
+    <div class="cells" id="u-cells5" style="--n:40"></div>
+    <div class="scale"><span>12:15</span><span>13:30</span><span>14:45</span><span>now</span><span>17:15</span></div>
+    <div class="fc"><svg class="ic ok"><use href="#i-timer"/></svg><span>at this pace you end at <b>95%</b>, just fits</span></div>
+  </div>
+
+  <div class="pane u-wk">
+    <div class="pt"><span class="k">2</span>weekly limit</div>
+    <div class="pr">resets thu 09:00</div>
+    <div class="u-top"><span class="big warn">74<small>%</small></span><span class="sub">opus <b>83%</b> · sonnet <b>41%</b><br>3 d 13 h left in the week</span></div>
+    <div class="cells" id="u-cellsw" style="--n:40"></div>
+    <div class="scale"><span>thu</span><span>fri</span><span>sat</span><span>sun</span><span>mon</span><span>tue</span><span>wed</span></div>
+    <div class="fc w"><svg class="ic"><use href="#i-warn"/></svg><span>at this pace you run out in <b>1 d 5 h</b></span></div>
+  </div>
+
+  <div class="pane u-tok">
+    <div class="pt"><span class="k">3</span>tokens</div>
+    <div class="pr">all accounts</div>
+    <div class="tk2"><div class="n">2.41<small>M</small></div><div class="l">today · <span class="ok">↑ 18%</span></div></div>
+    <div class="tk2"><div class="n">14.8<small>M</small></div><div class="l">this week</div></div>
+    <div class="spk" id="u-spk">▂▃▂▅▄▆▅▃▄▇▆█▅▆▄▅▇</div>
+    <div class="ft"><span>cache reads <b style="color:var(--text)">91%</b></span><span>api-equiv <b style="color:var(--text)">$38.20</b></span></div>
+  </div>
+
+  <div class="pane u-7d">
+    <div class="pt"><span class="k">4</span>last 7 days</div>
+    <div class="pr legend"><span><i style="background:var(--accent)"></i>opus</span><span><i style="background:var(--accent-2)"></i>sonnet</span></div>
+    <div class="colchart" id="u-7" style="--ch:6px;--cg:16px"></div>
+  </div>
+
+  <div class="pane u-hr">
+    <div class="pt"><span class="k">5</span>today by hour</div>
+    <div class="pr">peak 11:00 · 412k</div>
+    <div class="colchart" id="u-24" style="--ch:5px;--cg:5px"></div>
+  </div>
+
+  <div class="pane u-model">
+    <div class="pt"><span class="k">6</span>by model</div>
+    <div class="hb mrow" style="--lw:92px"><span class="nm">opus<small>1.68M</small></span><span class="bar"><b style="width:70%"></b></span><span class="v">70%</span></div>
+    <div class="hb mrow" style="--lw:92px;--cc:var(--accent-2)"><span class="nm">sonnet<small>0.62M</small></span><span class="bar"><b style="width:26%"></b></span><span class="v">26%</span></div>
+    <div class="hb mrow" style="--lw:92px;--cc:var(--subtext0)"><span class="nm">haiku<small>0.11M</small></span><span class="bar"><b style="width:4%"></b></span><span class="v">4%</span></div>
+    <div style="margin-top:auto;font-size:12.5px;color:var(--subtext0)">opus share <span class="warn">↑ 12%</span> vs last week</div>
+  </div>
+
+  <div class="pane u-proj">
+    <div class="pt"><span class="k">7</span>by project</div>
+    <div class="pr">today</div>
+    <div class="hb" style="--lw:124px"><span class="ell">orbit-api</span><span class="bar"><b style="width:92%"></b></span><span class="v">880k</span></div>
+    <div class="hb" style="--lw:124px"><span class="ell">pocket-ledger</span><span class="bar"><b style="width:64%"></b></span><span class="v">610k</span></div>
+    <div class="hb" style="--lw:124px"><span class="ell">lumen-web</span><span class="bar"><b style="width:48%"></b></span><span class="v">460k</span></div>
+    <div class="hb" style="--lw:124px"><span class="ell">atlas-mobile</span><span class="bar"><b style="width:33%"></b></span><span class="v">310k</span></div>
+    <div class="hb" style="--lw:124px;--cc:var(--surface2)"><span class="ell mut">other 4</span><span class="bar"><b style="width:16%"></b></span><span class="v">150k</span></div>
+  </div>
+
+  <div class="pane u-acc">
+    <div class="pt"><span class="k">8</span>accounts</div>
+    <div class="pr">tap to make active</div>
+    <div class="acct" style="padding-top:0;padding-bottom:0"><span></span><span class="hd">account</span><span class="hd">5 h</span><span class="hd">week</span></div>
+    <div class="acct on"><span class="acc b">▶</span><span class="nm"><b>claude1</b><small>personal · max</small></span><span class="mm">62% · 1h45<span class="meter" data-m="62" data-w="12"></span></span><span class="mm">74%<span class="meter" data-m="74" data-w="12" data-c="warn"></span></span></div>
+    <div class="acct"><span class="faint">·</span><span class="nm"><b>claude2</b><small>client · pro</small></span><span class="mm">91% · 0h22<span class="meter" data-m="91" data-w="12" data-c="danger"></span></span><span class="mm">72%<span class="meter" data-m="72" data-w="12" data-c="warn"></span></span></div>
+    <div class="acct"><span class="faint">·</span><span class="nm"><b>claude3</b><small>side · max</small></span><span class="mm">4% · idle<span class="meter" data-m="4" data-w="12"></span></span><span class="mm">11%<span class="meter" data-m="11" data-w="12"></span></span></div>
+  </div>
+</div>
+</section>
+<style>
+/* launch */
+#p-launch .grid{grid-template-rows:auto 1fr auto}
+.l-keys{grid-column:1/9;grid-row:1/4;display:flex;flex-direction:column;padding:20px 18px 16px}
+.kpages{display:flex;gap:6px;align-items:center;margin-bottom:14px}
+.kpages .chip{height:40px}
+.kpages .pg{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--subtext0)}
+.kpages .pg i{width:20px;height:4px;background:var(--surface1);border-radius:2px}
+.kpages .pg i.on{background:var(--accent)}
+.keys{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:14px}
+.key{position:relative;border-radius:9px;background:var(--surface0);border:1.5px solid var(--surface1);border-bottom-width:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:600;color:var(--text);transition:transform .08s,border-bottom-width .08s,background .15s}
+.key .ic{width:40px;height:40px;stroke-width:1.6}
+.key .fk{position:absolute;top:8px;left:10px;font-size:11px;font-weight:600;color:var(--overlay1)}
+.key .run{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.key .cnt{position:absolute;top:6px;right:8px;font-size:11px;font-weight:800;color:var(--on-accent);background:var(--accent);border-radius:9px;padding:1px 6px}
+.key .wn{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:var(--overlay1);font-weight:500}
+.key:active,.key.down{transform:translateY(4px);border-bottom-width:2px;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.key.down .fk,.key.down .wn{color:color-mix(in srgb,var(--on-accent) 70%,transparent)}
+.key.fold{background:transparent;border-style:dashed;border-bottom-width:1.5px;border-bottom-style:dashed}
+.key.fold .ic{color:var(--accent-2)}
+.key.fold .fl{position:absolute;bottom:8px;font-size:11px;color:var(--overlay1);font-weight:500}
+.key .ic.c1{color:var(--accent)}.key .ic.c2{color:var(--accent-2)}.key .ic.c3{color:var(--ok)}.key .ic.c4{color:var(--accent-soft)}
+.key.down .ic{color:var(--on-accent)}
+.l-ctl{grid-column:9/13;padding:22px 16px 14px}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tg{height:76px;border-radius:7px;border:1.5px solid var(--surface1);border-bottom-width:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--subtext1);background:var(--surface0)}
+.tg .ic{width:24px;height:24px}
+.tg.on{background:color-mix(in srgb,var(--accent) 16%,var(--surface0));border-color:var(--accent);color:var(--accent)}
+.tg.red{background:color-mix(in srgb,var(--danger) 14%,var(--surface0));border-color:color-mix(in srgb,var(--danger) 60%,transparent);color:var(--danger)}
+.volrow{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--subtext0)}
+.slider{flex:1;height:44px;display:flex;align-items:center;position:relative}
+.slider::before{content:"";position:absolute;left:0;right:0;height:8px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--surface1) 0 6px,transparent 6px 8px)}
+.slider b{position:absolute;left:0;height:8px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 8px)}
+.slider b::after{content:"";position:absolute;right:-8px;top:-10px;width:14px;height:28px;border-radius:3px;background:var(--text);box-shadow:0 2px 0 var(--surface2)}
+.l-mac{grid-column:9/13;padding:22px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.mac{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:5px;border:1.5px solid var(--surface0);font-size:13.5px;text-align:left}
+.mac .cmb{display:flex;gap:4px}
+.mac small{color:var(--subtext0);font-size:12px;margin-left:6px}
+.l-links{grid-column:9/13;padding:22px 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lk{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border-radius:5px;background:var(--surface0);font-size:13px;min-width:0}
+.lk .ic{width:16px;height:16px;color:var(--accent-2)}
+</style>
+
+<section class="page" id="p-launch" data-id="launch" data-name="launch">
+<div class="grid">
+  <div class="pane l-keys hot">
+    <div class="pt"><span class="k">1</span>keys</div>
+    <div class="pr">tap opens or focuses on laptop</div>
+    <div class="kpages"><span class="chip on">apps</span><span class="chip">dev</span><span class="chip">obs</span><span class="chip">meeting</span><span class="pg">1 / 4 <i class="on"></i><i></i><i></i><i></i></span></div>
+    <div class="keys" id="keys">
+      <button class="key"><span class="fk">F1</span><span class="run"></span><svg class="ic c2"><use href="#i-browser"/></svg>Chrome<span class="wn">14 tabs</span></button>
+      <button class="key down" id="keydown"><span class="fk">F2</span><span class="run"></span><svg class="ic"><use href="#i-code"/></svg>VS Code<span class="wn">focusing…</span></button>
+      <button class="key"><span class="fk">F3</span><span class="run"></span><svg class="ic c1"><use href="#i-term"/></svg>kitty<span class="wn">4 windows</span></button>
+      <button class="key"><span class="fk">F4</span><svg class="ic c4"><use href="#i-folder"/></svg>Files</button>
+      <button class="key"><span class="fk">F5</span><span class="cnt">3</span><svg class="ic c3"><use href="#i-chat"/></svg>WhatsApp</button>
+      <button class="key"><span class="fk">F6</span><span class="run"></span><svg class="ic c4"><use href="#i-game"/></svg>Discord</button>
+      <button class="key"><span class="fk">F7</span><svg class="ic c1"><use href="#i-rec"/></svg>OBS</button>
+      <button class="key"><span class="fk">F8</span><svg class="ic c2"><use href="#i-cone"/></svg>VLC</button>
+      <button class="key"><span class="fk">F9</span><span class="run"></span><svg class="ic c3"><use href="#i-hash"/></svg>Slack<span class="wn">2 unread</span></button>
+      <button class="key"><span class="fk">F10</span><svg class="ic c4"><use href="#i-note"/></svg>Notes</button>
+      <button class="key"><span class="fk">F11</span><svg class="ic c2"><use href="#i-api"/></svg>Postman</button>
+      <button class="key"><span class="fk">F12</span><svg class="ic"><use href="#i-gear"/></svg>Settings</button>
+      <button class="key fold"><svg class="ic"><use href="#i-folder"/></svg>projects ▸<span class="fl">6 keys</span></button>
+      <button class="key fold"><svg class="ic"><use href="#i-music"/></svg>media ▸<span class="fl">8 keys</span></button>
+      <button class="key fold" style="color:var(--overlay1)"><svg class="ic" style="color:var(--overlay1)"><use href="#i-plus"/></svg>add key</button>
+    </div>
+  </div>
+
+  <div class="pane l-ctl">
+    <div class="pt"><span class="k">2</span>controls</div>
+    <div class="toggles">
+      <button class="tg"><svg class="ic"><use href="#i-cam"/></svg>screenshot</button>
+      <button class="tg"><svg class="ic"><use href="#i-lock"/></svg>lock</button>
+      <button class="tg on"><svg class="ic"><use href="#i-moon"/></svg>dnd on</button>
+      <button class="tg"><svg class="ic"><use href="#i-vol"/></svg>sound</button>
+      <button class="tg red"><svg class="ic"><use href="#i-micoff"/></svg>mic muted</button>
+      <button class="tg"><svg class="ic"><use href="#i-display"/></svg>screen off</button>
+    </div>
+    <div class="volrow"><svg class="ic" style="width:18px;height:18px"><use href="#i-vol"/></svg><div class="slider"><b style="width:62%"></b></div><span style="width:30px;text-align:right;color:var(--text)">62</span></div>
+  </div>
+
+  <div class="pane l-mac">
+    <div class="pt"><span class="k">3</span>macros</div>
+    <button class="mac"><span>start orbit stack<small>api + db + worker</small></span><span class="tag acc">run</span></button>
+    <button class="mac"><span>reopen closed tab</span><span class="cmb"><span class="kbd">ctrl</span><span class="kbd">⇧</span><span class="kbd">T</span></span></button>
+    <button class="mac"><span>workspace 2</span><span class="cmb"><span class="kbd">super</span><span class="kbd">2</span></span></button>
+    <button class="mac"><span>pull all repos<small>4 projects</small></span><span class="tag acc">run</span></button>
+  </div>
+
+  <div class="pane l-links">
+    <div class="pt"><span class="k">4</span>links</div>
+    <a class="lk"><svg class="ic"><use href="#i-pr"/></svg><span class="ell">my PRs</span></a>
+    <a class="lk"><svg class="ic"><use href="#i-globe"/></svg><span class="ell">localhost:3000</span></a>
+    <a class="lk"><svg class="ic"><use href="#i-display"/></svg><span class="ell">grafana · orbit</span></a>
+    <a class="lk"><svg class="ic"><use href="#i-cal"/></svg><span class="ell">calendar</span></a>
+  </div>
+</div>
+</section>
+<style>
+/* system */
+#p-system .grid{grid-template-rows:226px 178px 1fr}
+.brl{font-size:13px;line-height:13px;white-space:pre;overflow:hidden;letter-spacing:0}
+.brl div{height:13px}
+#s-cpug,#s-gpug{border-bottom:1px solid var(--surface1);padding-bottom:2px;background:repeating-linear-gradient(180deg,transparent 0 calc(25% - 1px),color-mix(in srgb,var(--surface0) 70%,transparent) calc(25% - 1px) 25%)}
+.s-cpu{grid-column:1/9;display:grid;grid-template-columns:1fr 250px;gap:18px;padding:22px 16px 12px}
+.s-cpu .gr{display:flex;flex-direction:column;min-width:0}
+.gtop{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.gtop .n{font-size:30px;font-weight:800;line-height:1}
+.gtop .l{font-size:12.5px;color:var(--subtext0)}
+.cores{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;align-content:start;font-size:12px}
+.core{display:grid;grid-template-columns:22px 1fr 32px;gap:6px;align-items:center}
+.core .k{color:var(--overlay1)}
+.core .v{text-align:right;color:var(--subtext1)}
+.core .meter{font-size:10px}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--subtext0);border-top:1px dashed var(--surface1);padding-top:6px;margin-top:8px}
+.kv b{color:var(--text);font-weight:600}
+.s-gpu{grid-column:9/13;display:flex;flex-direction:column;padding:22px 16px 12px}
+.s-mem{grid-column:1/5;padding:22px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.s-dsk{grid-column:5/9;padding:22px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.s-net{grid-column:9/13;padding:22px 16px 10px;display:flex;flex-direction:column}
+.mrw{display:grid;grid-template-columns:62px 1fr 64px;gap:10px;align-items:center;font-size:13px}
+.mrw .k{color:var(--subtext0)}
+.mrw .v{text-align:right}
+.mrw .meter{font-size:11px;overflow:hidden}
+.dk{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:2px 10px}
+.dk .p{font-weight:600}
+.dk .s{color:var(--subtext0);text-align:right}
+.dk .meter{grid-column:1/3;font-size:11px;overflow:hidden}
+.netrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--subtext0)}
+.netrow b{color:var(--text);font-weight:700;font-size:14px}
+.s-proc{grid-column:1/13;padding:18px 10px 8px}
+.ptab{width:100%;border-collapse:collapse;font-size:13.5px}
+.ptab th{font-weight:500;color:var(--overlay1);font-size:12px;text-align:left;padding:2px 10px 4px}
+.ptab td{padding:0 10px;height:40px;border-top:1px solid var(--surface0)}
+.ptab tr.hl td{background:color-mix(in srgb,var(--danger) 8%,transparent)}
+.ptab .num{text-align:right}
+.ptab .meter{font-size:10.5px;display:inline-block;vertical-align:-1px;margin-right:6px}
+.ptab .btn{height:34px;font-size:12.5px}
+</style>
+
+<section class="page" id="p-system" data-id="system" data-name="system">
+<div class="grid">
+  <div class="pane s-cpu hot">
+    <div class="pt"><span class="k">1</span>cpu</div>
+    <div class="pr">ryzen 7 · 8c/16t · 3.8 ghz</div>
+    <div class="gr">
+      <div class="gtop"><span class="n acc" id="s-cpun">23%</span><span class="l">last 60 s · load 2.14 1.88 1.61</span></div>
+      <div class="brl" id="s-cpug"></div>
+    </div>
+    <div>
+      <div class="cores" id="s-cores"></div>
+      <div class="kv"><span>temp <b>61°</b></span><span>fan <b>2.4k</b></span><span>up <b>6h 12m</b></span></div>
+    </div>
+  </div>
+
+  <div class="pane s-gpu">
+    <div class="pt"><span class="k">2</span>gpu</div>
+    <div class="pr">radeon 780m</div>
+    <div class="gtop"><span class="n acc2">41%</span><span class="l">54° · 18 W</span></div>
+    <div class="brl" id="s-gpug"></div>
+    <div class="mrw" style="margin-top:auto"><span class="k">vram</span><span class="meter" data-m="46" data-w="16" data-c="accent-2"></span><span class="v">1.8/4G</span></div>
+  </div>
+
+  <div class="pane s-mem">
+    <div class="pt"><span class="k">3</span>memory</div>
+    <div class="pr">16 G</div>
+    <div class="mrw"><span class="k">used</span><span class="meter" data-m="61" data-w="18"></span><span class="v">9.8 G</span></div>
+    <div class="mrw"><span class="k">cache</span><span class="meter" data-m="22" data-w="18" data-c="accent-2"></span><span class="v">3.5 G</span></div>
+    <div class="mrw"><span class="k">free</span><span class="meter" data-m="17" data-w="18" data-c="ok"></span><span class="v">2.7 G</span></div>
+    <div class="mrw"><span class="k">swap</span><span class="meter" data-m="6" data-w="18" data-c="warn"></span><span class="v">0.5 G</span></div>
+  </div>
+
+  <div class="pane s-dsk">
+    <div class="pt"><span class="k">4</span>disks</div>
+    <div class="pr">r 12 · w 48 MB/s</div>
+    <div class="dk"><span class="p">/</span><span class="s">312 / 512 G</span><span class="meter" data-m="61" data-w="30"></span></div>
+    <div class="dk"><span class="p">/home</span><span class="s">684 / 931 G</span><span class="meter" data-m="73" data-w="30" data-c="warn"></span></div>
+    <div class="dk"><span class="p">/mnt/backup</span><span class="s">1.1 / 2 T</span><span class="meter" data-m="55" data-w="30" data-c="accent-2"></span></div>
+  </div>
+
+  <div class="pane s-net">
+    <div class="pt"><span class="k">5</span>network</div>
+    <div class="pr">wlan0 · ping <span class="ok" id="ping">18 ms</span></div>
+    <div class="netrow"><span><span class="acc">▲</span> up <b id="netup">1.2 MB/s</b></span><span><span class="acc2">▼</span> down <b id="netdn">8.4 MB/s</b></span></div>
+    <div class="brl" id="s-netu" style="margin-top:6px"></div>
+    <div class="brl" id="s-netd" style="transform:scaleY(-1)"></div>
+  </div>
+
+  <div class="pane s-proc">
+    <div class="pt"><span class="k">6</span>processes</div>
+    <div class="pr">sorted by cpu · 412 total</div>
+    <table class="ptab">
+      <thead><tr><th style="width:80px">pid</th><th>name</th><th style="width:240px">cpu</th><th class="num" style="width:90px">mem</th><th style="width:150px">user · time</th><th style="width:120px"></th></tr></thead>
+      <tbody id="procs"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+<style>
+/* dev */
+#p-dev .grid{grid-template-rows:330px 1fr}
+.d-srv{grid-column:1/8;grid-row:1;padding:18px 10px 8px}
+.stab{width:100%;border-collapse:collapse;font-size:13.5px}
+.stab th{font-weight:500;color:var(--overlay1);font-size:12px;text-align:left;padding:2px 8px 6px}
+.stab td{padding:0 8px;height:52px;border-top:1px solid var(--surface0)}
+.stab tr.sel td{background:var(--surface0)}
+.stab .nm b{font-weight:700;display:block}
+.stab .nm small{font-size:12px;color:var(--subtext0)}
+.stab .acts{display:flex;gap:6px;justify-content:flex-end}
+.stab .acts .btn{height:38px;min-width:38px;width:38px;padding:0}
+.stab .acts .btn .ic{width:17px;height:17px}
+.port{color:var(--accent-2);font-weight:600}
+.d-log{grid-column:1/8;grid-row:2;padding:20px 0 0;display:flex;flex-direction:column}
+.logs{flex:1;font-size:12.5px;line-height:1.65;padding:0 16px 10px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.logs div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logs .ts{color:var(--overlay0)}
+.logs .lv{display:inline-block;width:44px;font-weight:700}
+.logs .new{animation:rise .35s ease-out both}
+.d-git{grid-column:8/13;grid-row:1;padding:20px 12px 8px;display:flex;flex-direction:column;gap:4px}
+.gr2{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 8px;border-radius:5px;font-size:13px}
+.gr2 .nm{font-weight:700;font-size:14px}
+.gr2 .br{color:var(--subtext0);display:flex;align-items:center;gap:6px;font-size:12.5px;min-width:0}
+.gr2 .br .ic{width:13px;height:13px;color:var(--accent-2)}
+.gr2 .ch{text-align:right;font-size:12.5px;white-space:nowrap}
+.gr2 .ab{text-align:right;font-size:12.5px;color:var(--subtext0)}
+.d-pr{grid-column:8/13;grid-row:2;padding:20px 12px 8px;display:flex;flex-direction:column;gap:4px}
+.prr{display:grid;grid-template-columns:20px 1fr auto;gap:2px 10px;padding:7px 8px;font-size:13px;align-items:start}
+.prr .ic{width:16px;height:16px;margin-top:2px}
+.prr .t{font-weight:600;font-size:13.5px}
+.prr .m{grid-column:2/3;color:var(--subtext0);font-size:12px}
+.prr .ck{grid-row:1/3;grid-column:3;display:flex;gap:3px;align-items:center;font-size:13px;font-weight:800;letter-spacing:1px}
+</style>
+
+<section class="page" id="p-dev" data-id="dev" data-name="dev">
+<div class="grid">
+  <div class="pane d-srv hot">
+    <div class="pt"><span class="k">1</span>dev servers</div>
+    <div class="pr">4 running · 1 stopped</div>
+    <table class="stab">
+      <thead><tr><th>name</th><th style="width:70px">port</th><th style="width:120px">state</th><th style="width:90px">cpu</th><th style="width:140px"></th></tr></thead>
+      <tbody>
+        <tr class="sel"><td class="nm"><b>orbit-api</b><small>npm run dev · nodemon</small></td><td class="port">4000</td><td><span class="ok">●</span> up 2h 14m</td><td><span class="spark acc">▂▃▂▅▃</span></td><td><div class="acts"><button class="btn"><svg class="ic"><use href="#i-ext"/></svg></button><button class="btn"><svg class="ic"><use href="#i-restart"/></svg></button><button class="btn danger"><svg class="ic"><use href="#i-stop"/></svg></button></div></td></tr>
+        <tr><td class="nm"><b>lumen-web</b><small>next dev --turbo</small></td><td class="port">3000</td><td><span class="ok">●</span> up 48m</td><td><span class="spark acc">▁▂▁▁▃</span></td><td><div class="acts"><button class="btn"><svg class="ic"><use href="#i-ext"/></svg></button><button class="btn"><svg class="ic"><use href="#i-restart"/></svg></button><button class="btn danger"><svg class="ic"><use href="#i-stop"/></svg></button></div></td></tr>
+        <tr><td class="nm"><b>atlas-mobile</b><small>expo start · metro</small></td><td class="port">8081</td><td><span class="warn">◐</span> <span class="warn">rebuilding</span></td><td><span class="spark warn">▃▆█▇▅</span></td><td><div class="acts"><button class="btn"><svg class="ic"><use href="#i-ext"/></svg></button><button class="btn"><svg class="ic"><use href="#i-restart"/></svg></button><button class="btn danger"><svg class="ic"><use href="#i-stop"/></svg></button></div></td></tr>
+        <tr><td class="nm"><b>ledger-worker</b><small>node worker.js</small></td><td class="port">—</td><td><span class="ok">●</span> up 6h 01m</td><td><span class="spark acc">▁▁▁▂▁</span></td><td><div class="acts"><button class="btn"><svg class="ic"><use href="#i-term"/></svg></button><button class="btn"><svg class="ic"><use href="#i-restart"/></svg></button><button class="btn danger"><svg class="ic"><use href="#i-stop"/></svg></button></div></td></tr>
+        <tr><td class="nm"><b class="mut">postgres</b><small>docker · dev db</small></td><td class="port" style="color:var(--overlay1)">5432</td><td class="dim">○ stopped</td><td class="faint">—</td><td><div class="acts"><button class="btn pri" style="width:auto;padding:0 14px"><svg class="ic"><use href="#i-play"/></svg>start</button></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pane d-log">
+    <div class="pt"><span class="k">2</span>log · orbit-api</div>
+    <div class="pr"><span class="ok">●</span> following</div>
+    <div class="logs" id="logs"></div>
+  </div>
+
+  <div class="pane d-git">
+    <div class="pt"><span class="k">3</span>git</div>
+    <div class="pr">fetched 2m ago</div>
+    <div class="gr2" style="background:var(--surface0)"><span class="nm">orbit-api</span><span class="ch"><span class="ok">+3</span> <span class="warn">~2</span> <span class="bad">−1</span></span><span class="br"><svg class="ic"><use href="#i-branch"/></svg><span class="ell">feat/rate-limit</span></span><span class="ab"><span class="acc">↑2</span> ↓0</span></div>
+    <div class="gr2"><span class="nm">lumen-web</span><span class="ch"><span class="warn">~1</span></span><span class="br"><svg class="ic"><use href="#i-branch"/></svg><span class="ell">fix/pricing-hydration</span></span><span class="ab">↑0 <span class="acc2">↓4</span></span></div>
+    <div class="gr2"><span class="nm">pocket-ledger</span><span class="ch"><span class="ok">+5</span> <span class="warn">~3</span></span><span class="br"><svg class="ic"><use href="#i-branch"/></svg><span class="ell">feat/offline-queue</span></span><span class="ab"><span class="acc">↑1</span> ↓0</span></div>
+    <div class="gr2"><span class="nm">dotfiles</span><span class="ch"><span class="warn">~4</span></span><span class="br"><svg class="ic"><use href="#i-branch"/></svg><span class="ell">main</span></span><span class="ab"><span class="acc">↑3</span> ↓0</span></div>
+    <div class="gr2"><span class="nm">atlas-mobile</span><span class="ch ok">clean</span><span class="br"><svg class="ic"><use href="#i-branch"/></svg><span class="ell">main</span></span><span class="ab">↑0 ↓0</span></div>
+  </div>
+
+  <div class="pane d-pr">
+    <div class="pt"><span class="k">4</span>pull requests · ci</div>
+    <div class="pr">4 open</div>
+    <div class="prr"><svg class="ic acc"><use href="#i-pr"/></svg><span class="t ell">#212 rate limit middleware</span><span class="ck"><span class="ok">✓✓</span><span class="acc spin"></span></span><span class="m">orbit-api · 1 review requested · ci running</span></div>
+    <div class="prr"><svg class="ic bad"><use href="#i-pr"/></svg><span class="t ell">#87 offline cache for field team</span><span class="ck"><span class="ok">✓</span><span class="bad">✗</span><span class="ok">✓</span></span><span class="m">atlas-mobile · <span class="bad">test:e2e failed</span> · 12m ago</span></div>
+    <div class="prr"><svg class="ic ok"><use href="#i-pr"/></svg><span class="t ell">#340 pricing locale fix</span><span class="ck"><span class="ok">✓✓✓</span></span><span class="m">lumen-web · approved · ready to merge</span></div>
+    <div class="prr"><svg class="ic dim"><use href="#i-pr"/></svg><span class="t ell">#15 bump expo to sdk 55</span><span class="ck"><span class="faint">◌◌</span></span><span class="m">atlas-mobile · draft · by renovate</span></div>
+  </div>
+</div>
+</section>
+<style>
+/* focus */
+#p-focus .grid{grid-template-rows:150px 118px 1fr}
+.f-timer{grid-column:1/8;grid-row:1/4;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px 22px;gap:22px}
+.f-timer .lab{font-size:15px;color:var(--subtext0);letter-spacing:.04em}
+.f-timer .lab b{color:var(--accent);font-weight:700}
+.f-task{font-size:20px;font-weight:700;text-align:center}
+.f-task small{display:block;font-size:13.5px;color:var(--subtext0);font-weight:400;margin-top:4px}
+.f-bar{width:100%;max-width:560px}
+.f-bar .cells{margin-top:0;height:12px}
+.f-bar .scale{margin-top:7px}
+.toms{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--subtext0)}
+.toms i{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--surface2)}
+.toms i.done{background:var(--accent);border-color:var(--accent)}
+.toms i.now{border-color:var(--accent);background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px)}
+.f-acts{display:flex;gap:10px}
+.f-acts .btn{height:52px;padding:0 20px}
+.f-next{grid-column:8/13;padding:22px 18px 12px;display:flex;flex-direction:column;justify-content:center}
+.f-next .t{font-size:18px;font-weight:700}
+.f-next .m{font-size:13px;color:var(--subtext0);margin-top:4px}
+.f-next .cd{font-size:13px;margin-top:10px;display:flex;gap:10px;align-items:center}
+.f-dnd{grid-column:8/13;padding:22px 18px 12px;display:flex;align-items:center;gap:14px}
+.sw{width:64px;height:36px;border-radius:5px;background:var(--surface1);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:3px;background:var(--subtext0);transition:left .2s}
+.sw.on{background:var(--accent)}
+.sw.on::after{left:32px;background:var(--on-accent)}
+.f-dnd .t{font-size:15px;font-weight:700}
+.f-dnd .m{font-size:12.5px;color:var(--subtext0)}
+.f-side{grid-column:8/13;display:grid;grid-template-rows:auto 1fr;gap:22px;min-height:0}
+.f-ss{padding:20px 14px 10px;display:flex;flex-direction:column;gap:4px}
+.f-ss .srow{grid-template-columns:18px minmax(0,1fr) auto;height:34px}
+.f-note{padding:22px 18px 14px;font-size:14.5px;line-height:1.6;color:var(--subtext1);background:repeating-linear-gradient(180deg,transparent 0 22.2px,color-mix(in srgb,var(--surface1) 55%,transparent) 22.2px 23.2px);background-position:0 22px;background-clip:padding-box}
+.f-note b{color:var(--text)}
+</style>
+
+<section class="page" id="p-focus" data-id="focus" data-name="focus">
+<div class="grid">
+  <div class="pane f-timer hot">
+    <div class="pt"><span class="k">1</span>deep work</div>
+    <div class="pr">pomodoro · 50 / 10</div>
+    <div class="lab">block <b>2</b> of 4 · ends <span id="f-ends">19:12</span></div>
+    <div class="tty" id="ftimer" style="--c:26px;--g:4px;--g2:18px"></div>
+    <div class="f-task">rate limit middleware<small>orbit-api · PR #212 · no meetings until 21:00</small></div>
+    <div class="f-bar"><div class="cells" id="f-cells" style="--n:50"></div><div class="scale"><span>0</span><span>25 min</span><span>50 min</span></div></div>
+    <div class="toms"><i class="done"></i><i class="now"></i><i></i><i></i><span style="margin-left:6px">1 h 08 m focused today</span></div>
+    <div class="f-acts"><button class="btn"><svg class="ic"><use href="#i-pause"/></svg>pause</button><button class="btn"><svg class="ic"><use href="#i-plus"/></svg>5 min</button><button class="btn ghost"><svg class="ic"><use href="#i-next"/></svg>skip break</button></div>
+  </div>
+
+  <div class="pane f-next">
+    <div class="pt"><span class="k">2</span>next up</div>
+    <div class="pr">after this block</div>
+    <div class="t">review atlas e2e failure</div>
+    <div class="m">PR #87 · test:e2e failed 12m ago</div>
+    <div class="cd"><span class="tag">break 10 min</span><span class="mut">then 1:1 with Noor at 19:30</span></div>
+  </div>
+
+  <div class="pane f-dnd">
+    <div class="pt"><span class="k">3</span>do not disturb</div>
+    <div class="sw on"></div>
+    <div><div class="t">on until <span id="f-ends2">19:12</span></div><div class="m">laptop notifications held · 4 waiting · approvals still come through</div></div>
+  </div>
+
+  <div class="f-side">
+    <div class="pane f-ss">
+      <div class="pt"><span class="k">4</span>sessions</div>
+      <div class="pr">2 working</div>
+      <div class="srow"><span class="g spin"></span><span class="ell">offline queue for ledger sync</span><span class="st acc">4m</span></div>
+      <div class="srow"><span class="g spin"></span><span class="ell">rate limit middleware + tests</span><span class="st acc">11m</span></div>
+    </div>
+    <div class="pane f-note">
+      <div class="pt"><span class="k">5</span>note</div>
+      <div class="pr">tap to edit</div>
+      <b>limit:</b> 120 req/min per key, burst 20.<br>return <b>429</b> with retry-after; don't count health checks.<br><span class="mut">ask Noor about the redis bucket ttl.</span>
+    </div>
+  </div>
+</div>
+</section>
+<style>
+/* planner */
+#p-planner .grid{grid-template-rows:212px 96px 1fr}
+.p-ag{grid-column:1/5;grid-row:1/4;padding:22px 14px 12px;display:flex;flex-direction:column}
+.ag{position:relative;flex:1;display:flex;flex-direction:column;gap:6px}
+.ev{padding:10px 4px!important}
+.ev{display:grid;grid-template-columns:52px 4px 1fr;gap:12px;padding:8px 4px;font-size:14px;align-items:stretch}
+.ev .tm{color:var(--subtext0);font-size:12.5px;padding-top:2px;text-align:right}
+.ev .tm small{display:block;color:var(--overlay0)}
+.ev .bar{border-radius:2px;background:var(--surface2)}
+.ev .t{font-weight:600}
+.ev .m{font-size:12.5px;color:var(--subtext0)}
+.ev.past{opacity:.5}
+.ev.now .bar{background:var(--accent)}
+.ev.now{background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:5px}
+.ev.mt .bar{background:var(--accent-2)}
+.nowline{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--accent);font-weight:700;margin:2px 0}
+.nowline::after{content:"";flex:1;border-top:1.5px dashed var(--accent)}
+.p-next{grid-column:5/9;grid-row:1/2;padding:22px 18px 14px;display:flex;flex-direction:column}
+.p-next .t{font-size:19px;font-weight:700;margin-top:2px}
+.p-next .m{font-size:13px;color:var(--subtext0);margin-top:2px}
+.cdown{display:flex;align-items:baseline;gap:10px;margin-top:auto}
+.cdown .n{font-size:44px;font-weight:800;line-height:1;color:var(--accent-2);letter-spacing:-.03em}
+.cdown .u{font-size:14px;color:var(--subtext0);white-space:nowrap}
+.cdown .btn{margin-left:auto}
+.p-check{grid-column:5/9;grid-row:2/4;padding:20px 14px 10px;display:flex;flex-direction:column;gap:2px}
+.ck{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px;font-size:14.5px;border-radius:5px;text-align:left;width:100%}
+.ck .bx{font-weight:700;color:var(--accent);white-space:pre}
+.ck.done span:last-child{color:var(--overlay1);text-decoration:line-through;text-decoration-color:var(--overlay0)}
+.ck.done .bx{color:var(--ok)}
+.p-cal{grid-column:9/13;grid-row:1/3;padding:22px 18px 12px}
+.calh{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;margin-bottom:8px}
+.calh .nav{display:flex;gap:4px}
+.calh .nav .btn{height:34px;width:34px;min-width:34px;padding:0;font-size:15px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:14px;text-align:center}
+.calg .dh{font-size:12px;color:var(--overlay1);padding-bottom:4px}
+.calg .d{height:32px;display:flex;align-items:center;justify-content:center;border-radius:4px;position:relative}
+.calg .d.o{color:var(--overlay0)}
+.calg .d.we{color:var(--subtext0)}
+.calg .d.t{background:var(--accent);color:var(--on-accent);font-weight:800}
+.calg .d.e::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--accent-2)}
+.calg .d.t.e::after{background:var(--on-accent)}
+.p-world{grid-column:9/13;grid-row:3/4;padding:20px 16px 10px;display:flex;flex-direction:column;justify-content:space-around}
+.wc{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;font-size:13.5px}
+.wc .c{color:var(--subtext1)}
+.wc .tz{font-size:12px;color:var(--overlay1)}
+.wc .tt{font-size:20px;font-weight:700}
+</style>
+
+<section class="page" id="p-planner" data-id="planner" data-name="plan">
+<div class="grid">
+  <div class="pane p-ag hot">
+    <div class="pt"><span class="k">1</span>today</div>
+    <div class="pr">7 events</div>
+    <div class="pb pbl">4 h 50 m booked · free after 22:50</div>
+    <div class="ag">
+      <div class="ev past"><span class="tm">09:30<small>15m</small></span><span class="bar"></span><div><div class="t">standup</div><div class="m">video · team orbit</div></div></div>
+      <div class="ev past"><span class="tm">11:00<small>1h</small></span><span class="bar"></span><div><div class="t">design review · pricing</div><div class="m">with Ines, Tomás</div></div></div>
+      <div class="ev past"><span class="tm">14:00<small>2h</small></span><span class="bar"></span><div><div class="t">focus: rate limiter</div><div class="m">blocked on calendar</div></div></div>
+      <div class="ev now"><span class="tm">18:20<small>50m</small></span><span class="bar"></span><div><div class="t">deep work block 2</div><div class="m">pomodoro · 18 min left</div></div></div>
+      <div class="nowline">now</div>
+      <div class="ev mt"><span class="tm">19:30<small>30m</small></span><span class="bar"></span><div><div class="t">1:1 with Noor</div><div class="m">video · link ready</div></div></div>
+      <div class="ev"><span class="tm">21:00<small>45m</small></span><span class="bar"></span><div><div class="t">gym</div><div class="m">personal</div></div></div>
+      <div class="ev"><span class="tm">22:30<small>20m</small></span><span class="bar"></span><div><div class="t">ship lumen v3.19</div><div class="m">release window · after CI</div></div></div>
+    </div>
+  </div>
+
+  <div class="pane p-next">
+    <div class="pt"><span class="k">2</span>next meeting</div>
+    <div class="pr">video call</div>
+    <div class="t">1:1 with Noor</div>
+    <div class="m">19:30 – 20:00 · weekly · agenda: redis ttl, on-call</div>
+    <div class="cdown"><span class="n" id="p-cd">42:18</span><span class="u">until start</span><button class="btn pri"><svg class="ic"><use href="#i-ext"/></svg>join</button></div>
+  </div>
+
+  <div class="pane p-check">
+    <div class="pt"><span class="k">3</span>checklist</div>
+    <div class="pr">3 / 7</div>
+    <button class="ck done"><span class="bx">[x]</span><span>reply to Ines about pricing copy</span></button>
+    <button class="ck done"><span class="bx">[x]</span><span>rotate staging api keys</span></button>
+    <button class="ck done"><span class="bx">[x]</span><span>book flights for jan offsite</span></button>
+    <button class="ck"><span class="bx">[ ]</span><span>merge PR #340 pricing locale fix</span></button>
+    <button class="ck"><span class="bx">[ ]</span><span>write notes for the 1:1</span></button>
+    <button class="ck"><span class="bx">[ ]</span><span>renew domain for pocket-ledger</span></button>
+    <button class="ck"><span class="bx">[ ]</span><span>water the plants</span></button>
+  </div>
+
+  <div class="pane p-cal">
+    <div class="pt"><span class="k">4</span>cal</div>
+    <div class="calh"><span id="calm">december 2026</span><span class="nav"><button class="btn">‹</button><button class="btn">›</button></span></div>
+    <div class="calg" id="calg"></div>
+  </div>
+
+  <div class="pane p-world">
+    <div class="pt"><span class="k">5</span>world</div>
+    <div class="wc"><span class="c">sydney</span><span class="tz">+5:30</span><span class="tt" data-utc="660">00:00</span></div>
+    <div class="wc"><span class="c">berlin</span><span class="tz">−4:30</span><span class="tt" data-utc="60">00:00</span></div>
+    <div class="wc"><span class="c">new york</span><span class="tz">−10:30</span><span class="tt" data-utc="-300">00:00</span></div>
+    <div class="wc"><span class="c">san francisco</span><span class="tz">−13:30</span><span class="tt" data-utc="-480">00:00</span></div>
+    <div class="hr" style="margin:4px 0"></div>
+    <div class="wc"><span class="c"><svg class="ic acc2" style="width:16px;height:16px"><use href="#i-sun"/></svg> sun</span><span class="tz">↑ 06:58</span><span class="tz" style="font-size:13px;color:var(--subtext1)">↓ 18:04</span></div>
+    <div class="wc"><span class="c"><svg class="ic" style="width:16px;height:16px"><use href="#i-moon"/></svg> moon</span><span class="tz">waxing</span><span class="tz" style="font-size:13px;color:var(--subtext1)">81%</span></div>
+  </div>
+</div>
+</section>
+<style>
+/* music */
+#p-music .grid{grid-template-rows:auto 1fr auto}
+.m-np{grid-column:1/8;grid-row:1/4;display:grid;grid-template-columns:300px 1fr;grid-template-rows:300px auto 1fr;column-gap:28px;padding:30px 26px 18px}
+.cava{grid-column:1/3;display:flex;align-items:flex-end;gap:4px;margin-top:20px;min-height:0;border-bottom:1.5px solid var(--surface1);padding:0 2px}
+.cava i{flex:1;height:10%;transition:height .22s ease;background:repeating-linear-gradient(0deg,var(--accent-2) 0 5px,transparent 5px 7px)}
+.cava i:nth-child(3n){background:repeating-linear-gradient(0deg,var(--accent) 0 5px,transparent 5px 7px)}
+.m-np .art{width:300px;height:300px}
+.m-np .art .fft{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:2;display:flex;align-items:flex-end;gap:3px;padding:0 10px 10px}
+.m-np .art .fft i{flex:1;background:color-mix(in srgb,var(--crust) 70%,transparent);border-radius:1px;height:20%;transition:height .25s ease}
+.m-info{display:flex;flex-direction:column;min-width:0}
+.m-info .src{font-size:13px;color:var(--overlay1)}
+.m-info .ti{font-size:34px;font-weight:800;line-height:1.1;margin-top:10px;letter-spacing:-.02em}
+.m-info .ar{font-size:18px;color:var(--subtext1);margin-top:6px}
+.m-info .al{font-size:14px;color:var(--subtext0);margin-top:2px}
+.m-info .lyr{margin-top:auto;font-size:15px;line-height:1.7;color:var(--overlay1)}
+.m-info .lyr b{color:var(--text);font-weight:600}
+.m-bottom{grid-column:1/3;margin-top:8px}
+.m-bottom .prog{font-size:13.5px}
+.m-bottom .prog .ln{height:20px}
+.m-ctrls{display:flex;align-items:center;gap:12px;margin-top:20px}
+.m-ctrls .btn{height:60px;min-width:60px}
+.m-ctrls .btn.pri{width:84px}
+.m-ctrls .btn .ic{width:22px;height:22px}
+.m-ctrls .sp{flex:1}
+.m-ctrls .tag{height:30px;font-size:12.5px}
+.m-q{grid-column:8/13;padding:20px 12px 8px}
+.qi{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;min-height:42px;padding:0 6px;font-size:13.5px;border-radius:5px}
+.qi .n{color:var(--overlay1);font-size:12px}
+.qi .t{font-weight:600}
+.qi .t small{display:block;font-weight:400;color:var(--subtext0);font-size:12px}
+.qi .d{color:var(--subtext0);font-size:12.5px}
+.qi.on{background:var(--surface0)}
+.qi.on .n{color:var(--accent)}
+.m-mix{grid-column:8/13;padding:22px 12px 10px;display:flex;flex-direction:column;gap:4px}
+.mx{display:grid;grid-template-columns:20px 96px 1fr 34px 40px;gap:8px;align-items:center;min-height:40px;font-size:13px}
+.mx .ic{width:17px;height:17px;color:var(--subtext0)}
+.mx .v{text-align:right;color:var(--subtext1)}
+.mx .meter{font-size:11.5px;overflow:hidden}
+.mx .btn{height:36px;min-width:36px;width:36px;padding:0}
+.mx .btn .ic{width:16px;height:16px}
+.mx.muted{opacity:.55}
+.m-out{grid-column:8/13;padding:22px 12px 12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.od{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:70px;border-radius:6px;border:1.5px solid var(--surface1);font-size:12.5px;color:var(--subtext1)}
+.od .ic{width:22px;height:22px}
+.od.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+</style>
+
+<section class="page" id="p-music" data-id="music" data-name="music">
+<div class="grid">
+  <div class="pane m-np hot">
+    <div class="pt"><span class="k">1</span>now playing</div>
+    <div class="pr"><svg class="ic" style="width:14px;height:14px"><use href="#i-music"/></svg>spotify on laptop</div>
+    <div class="art"></div>
+    <div class="m-info">
+      <div class="src">playlist · late commits</div>
+      <div class="ti">Paper Lanterns</div>
+      <div class="ar">Marlow Vane</div>
+      <div class="al">Low Tide Sessions · 2025</div>
+      <div class="lyr">and the harbour lights keep time<br><b>while the paper lanterns climb</b><br>every window, every line</div>
+    </div>
+    <div class="m-bottom">
+      <div class="prog"><span id="m-t0">1:48</span><span class="ln"><b style="width:44%" id="m-prog"></b></span><span>4:06</span></div>
+      <div class="m-ctrls">
+        <button class="btn icon"><svg class="ic"><use href="#i-prev"/></svg></button>
+        <button class="btn icon pri"><svg class="ic"><use href="#i-pause"/></svg></button>
+        <button class="btn icon"><svg class="ic"><use href="#i-next"/></svg></button>
+        <span class="sp"></span>
+        <span class="tag acc">shuffle</span><span class="tag">repeat off</span><span class="tag">♥ liked</span>
+      </div>
+    </div>
+    <div class="cava" id="fft"></div>
+  </div>
+
+  <div class="pane m-q">
+    <div class="pt"><span class="k">2</span>queue</div>
+    <div class="pr">5 next · 21 min</div>
+    <div class="qi on"><span class="n">▶</span><span class="t ell">Paper Lanterns<small>Marlow Vane</small></span><span class="d">4:06</span></div>
+    <div class="qi"><span class="n">02</span><span class="t ell">Saltwater Static<small>The Quiet Engines</small></span><span class="d">3:41</span></div>
+    <div class="qi"><span class="n">03</span><span class="t ell">Glass Harbour<small>Ivo Leclair</small></span><span class="d">5:12</span></div>
+    <div class="qi"><span class="n">04</span><span class="t ell">Orbital, Slowly<small>Nadia Rook</small></span><span class="d">4:27</span></div>
+  </div>
+
+  <div class="pane m-mix">
+    <div class="pt"><span class="k">3</span>mixer</div>
+    <div class="pr">pipewire</div>
+    <div class="pb pbl">mic in <span class="spark acc" id="micin">▁▂▁▃▂▁</span> muted at source</div>
+    <div class="mx"><svg class="ic"><use href="#i-vol"/></svg><b>master</b><span class="meter" data-m="62" data-w="16"></span><span class="v">62</span><button class="btn"><svg class="ic"><use href="#i-vol"/></svg></button></div>
+    <div class="mx"><svg class="ic"><use href="#i-music"/></svg><span>spotify</span><span class="meter" data-m="80" data-w="16" data-c="accent-2"></span><span class="v">80</span><button class="btn"><svg class="ic"><use href="#i-vol"/></svg></button></div>
+    <div class="mx"><svg class="ic"><use href="#i-browser"/></svg><span>chrome</span><span class="meter" data-m="45" data-w="16" data-c="accent-2"></span><span class="v">45</span><button class="btn"><svg class="ic"><use href="#i-vol"/></svg></button></div>
+    <div class="mx"><svg class="ic"><use href="#i-rec"/></svg><span>obs</span><span class="meter" data-m="55" data-w="16" data-c="accent-2"></span><span class="v">55</span><button class="btn"><svg class="ic"><use href="#i-vol"/></svg></button></div>
+    <div class="mx muted"><svg class="ic"><use href="#i-game"/></svg><span>discord</span><span class="meter" data-m="70" data-w="16" data-c="surface2"></span><span class="v">70</span><button class="btn danger"><svg class="ic"><use href="#i-mute"/></svg></button></div>
+  </div>
+
+  <div class="pane m-out">
+    <div class="pt"><span class="k">4</span>output · input</div>
+    <button class="od on"><svg class="ic"><use href="#i-headph"/></svg>headphones</button>
+    <button class="od"><svg class="ic"><use href="#i-speaker"/></svg>speakers</button>
+    <button class="od" style="border-color:color-mix(in srgb,var(--danger) 60%,transparent);color:var(--danger)"><svg class="ic"><use href="#i-micoff"/></svg>mic muted</button>
+  </div>
+</div>
+</section>
+<style>
+/* feeds */
+#p-feeds .grid{grid-template-rows:1fr 196px}
+.n-list{grid-column:1/8;grid-row:1/3;padding:20px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.nt{display:grid;grid-template-columns:40px 1fr auto;gap:4px 14px;padding:10px 10px;border-radius:6px;border:1.5px solid var(--surface0);align-items:start}
+.nt .av{width:40px;height:40px;border-radius:6px;background:var(--surface0);display:flex;align-items:center;justify-content:center;grid-row:1/3}
+.nt .av .ic{width:22px;height:22px}
+.nt .h{display:flex;gap:8px;align-items:baseline;font-size:12.5px;color:var(--subtext0);min-width:0}
+.nt .h b{color:var(--text);font-size:14.5px;font-weight:700}
+.nt .bd{font-size:13.5px;color:var(--subtext1);grid-column:2/3;line-height:1.4}
+.nt .ac{grid-row:1/3;grid-column:3;display:flex;gap:6px;align-self:center}
+.nt .ac .btn{height:40px}
+.nt.unread{border-color:var(--surface1);background:color-mix(in srgb,var(--surface0) 40%,transparent)}
+.nt.unread .h b::before{content:"● ";color:var(--accent);font-size:11px;vertical-align:2px}
+.nt.arrive{animation:rise .5s cubic-bezier(.2,.9,.25,1.1) both}
+.w-hooks{grid-column:8/13;padding:20px 12px 10px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:10px}
+.hk{border-radius:6px;background:var(--surface0);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.hk .k{font-size:12px;color:var(--subtext0);display:flex;justify-content:space-between}
+.hk .v{font-size:22px;font-weight:800;line-height:1.15}
+.hk .s{font-size:12px;color:var(--subtext0)}
+.hk.bad{background:color-mix(in srgb,var(--danger) 14%,var(--surface0));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--danger) 55%,transparent)}
+.hk.bad .v{color:var(--danger);animation:pulse 1.6s ease-in-out infinite}
+.hk.wide{grid-column:1/3}
+.hk .spark{font-size:18px;color:var(--accent-2)}
+.more{margin-top:auto;height:44px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--subtext0);border-top:1px dashed var(--surface1)}
+.upt{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;height:22px;margin-top:6px}
+.upt i{background:var(--ok);border-radius:1.5px;opacity:.85}
+.upt i.w{background:var(--warn)}.upt i.x{background:var(--danger)}
+.w-news{grid-column:8/13;padding:18px 12px 6px;display:flex;flex-direction:column}
+.nw2{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;min-height:44px;font-size:13.5px}
+.nw2 .pts{color:var(--accent-2);font-weight:700;text-align:right;font-size:13px}
+.nw2 small{display:block;font-size:11.5px;color:var(--overlay1)}
+</style>
+
+<section class="page" id="p-feeds" data-id="feeds" data-name="feeds">
+<div class="grid">
+  <div class="pane n-list hot">
+    <div class="pt"><span class="k">1</span>laptop notifications</div>
+    <div class="pr">4 held by dnd · <span class="acc">clear all</span></div>
+    <div class="nt unread arrive"><span class="av"><svg class="ic acc"><use href="#i-term"/></svg></span><div class="h"><b>claude · lumen-web</b><span>now</span></div><div class="bd">Needs approval: Edit src/components/PriceTable.tsx</div><div class="ac"><button class="btn sm ghost">dismiss</button><button class="btn sm pri"><svg class="ic" style="width:15px;height:15px"><use href="#i-eye"/></svg>review</button></div></div>
+    <div class="nt unread"><span class="av"><svg class="ic ok"><use href="#i-chat"/></svg></span><div class="h"><b>WhatsApp · Noor</b><span>4m</span></div><div class="bd ell">can we push the 1:1 by 15 min? stuck in traffic</div><div class="ac"><button class="btn sm ghost">dismiss</button><button class="btn sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-ext"/></svg>open</button></div></div>
+    <div class="nt unread"><span class="av"><svg class="ic acc2"><use href="#i-hash"/></svg></span><div class="h"><b>Slack · #orbit-dev</b><span>12m</span></div><div class="bd ell">Tomás: staging is green again, thanks for the redis fix</div><div class="ac"><button class="btn sm ghost">dismiss</button><button class="btn sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-ext"/></svg>open</button></div></div>
+    <div class="nt"><span class="av"><svg class="ic bad"><use href="#i-pr"/></svg></span><div class="h"><b>GitHub</b><span>12m</span></div><div class="bd ell">atlas-mobile #87 · test:e2e failed on android-34</div><div class="ac"><button class="btn sm ghost">dismiss</button><button class="btn sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-ext"/></svg>open</button></div></div>
+    <div class="nt"><span class="av"><svg class="ic"><use href="#i-cal"/></svg></span><div class="h"><b>Calendar</b><span>38m</span></div><div class="bd ell">1:1 with Noor at 19:30 · video link attached</div><div class="ac"><button class="btn sm ghost">dismiss</button><button class="btn sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-ext"/></svg>open</button></div></div>
+    <div class="nt"><span class="av"><svg class="ic"><use href="#i-disk"/></svg></span><div class="h"><b>Backups</b><span>1h</span></div><div class="bd ell">nightly snapshot of /home finished · 18.2 GB</div><div class="ac"><button class="btn sm ghost">dismiss</button><button class="btn sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-ext"/></svg>open</button></div></div>
+    <div class="nt"><span class="av"><svg class="ic acc2"><use href="#i-pkg"/></svg></span><div class="h"><b>Updates</b><span>2h</span></div><div class="bd ell">14 packages ready · kernel 6.18.4 needs a restart</div><div class="ac"><button class="btn sm ghost">dismiss</button><button class="btn sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-ext"/></svg>open</button></div></div>
+    <button class="more">earlier today · 9 more <span class="kbd">↓</span></button>
+  </div>
+
+  <div class="pane w-hooks">
+    <div class="pt"><span class="k">2</span>webhooks</div>
+    <div class="pr">pushed values</div>
+    <div class="hk bad wide"><span class="k"><span>orbit-api · prod health</span><span>3m</span></span><span class="v">DOWN · 502</span><span class="s">eu-west · 4 of 6 checks failing · on-call paged</span></div>
+    <div class="hk"><span class="k"><span>deploy · lumen-web</span><span>2m</span></span><span class="v ok">✓ live</span><span class="s">v3.18.1 · 1m 42s</span></div>
+    <div class="hk"><span class="k"><span>ci · atlas-mobile</span><span>12m</span></span><span class="v bad">✗ failed</span><span class="s">test:e2e · android-34</span></div>
+    <div class="hk"><span class="k"><span>signups today</span><span>live</span></span><span class="v">128</span><span class="spark">▂▃▃▅▄▆▇</span></div>
+    <div class="hk"><span class="k"><span>queue depth</span><span>live</span></span><span class="v warn" id="qdepth">412</span><span class="spark" style="color:var(--warn)">▁▂▄▅▇█▇</span></div>
+    <div class="hk"><span class="k"><span>cron · backup</span><span>02:00</span></span><span class="v ok">✓ ok</span><span class="s">18.2 GB · 41 min</span></div>
+    <div class="hk"><span class="k"><span>tls · lumen.dev</span><span>cert</span></span><span class="v warn">12 d</span><span class="s">renews automatically</span></div>
+    <div class="hk wide"><span class="k"><span>orbit-api uptime · 30 days</span><span class="ok">99.82%</span></span><div class="upt" id="upt"></div></div>
+  </div>
+
+  <div class="pane w-news">
+    <div class="pt"><span class="k">3</span>news</div>
+    <div class="pr">top today</div>
+    <div class="nw2"><span class="pts">812</span><span class="ell">Show: a terminal ui toolkit with real layout<small>github.com · 214 comments</small></span></div>
+    <div class="nw2"><span class="pts">540</span><span class="ell">Why your sqlite writes are slow on android<small>blog · 96 comments</small></span></div>
+    <div class="nw2"><span class="pts">377</span><span class="ell">The quiet return of server-sent events<small>essay · 141 comments</small></span></div>
+  </div>
+</div>
+</section>
+<style>
+/* ambient */
+#p-ambient{background:var(--crust);padding:0;display:flex;align-items:center;justify-content:center}
+#p-ambient .pt,#p-ambient .pr{background:var(--crust)}
+.amb-wrap{display:flex;flex-direction:column;align-items:center;gap:26px;animation:drift 240s linear infinite}
+.amb-wrap .tty{--tc:color-mix(in srgb,var(--subtext0) 55%,var(--crust))}
+.amb-wrap .tty .d i:not(.on){background:transparent}
+.amb-wrap .tty .d i.on{background:transparent;box-shadow:inset 0 0 0 2px var(--tc)}
+.amb-date{font-size:18px;color:color-mix(in srgb,var(--subtext0) 60%,var(--crust));letter-spacing:.12em}
+.amb-line{display:flex;gap:28px;font-size:15px;color:color-mix(in srgb,var(--subtext0) 50%,var(--crust))}
+.amb-line span{display:flex;align-items:center;gap:8px}
+.amb-line .ic{width:17px;height:17px}
+.amb-wake{margin-top:10px;display:flex;align-items:center;gap:12px;font-size:15px;color:color-mix(in srgb,var(--warn) 70%,var(--crust));border:1.5px solid color-mix(in srgb,var(--warn) 35%,var(--crust));border-radius:6px;padding:10px 16px;animation:pulse 3s ease-in-out infinite}
+.amb-foot{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:space-between;font-size:12px;color:color-mix(in srgb,var(--overlay0) 60%,var(--crust))}
+
+/* overview & settings */
+#p-overview .grid{grid-template-rows:1fr}
+.o-pages{grid-column:1/9;padding:20px 16px 14px;display:flex;flex-direction:column}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;margin-top:4px}
+.tile{position:relative;border-radius:7px;border:1.5px solid var(--surface1);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-height:0;overflow:hidden}
+.tile .n{font-size:12px;color:var(--overlay1);font-weight:700}
+.tile .nm{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.tile .nm .ic{width:17px;height:17px;color:var(--accent)}
+.tile .pv{font-size:19px;line-height:1.2;color:color-mix(in srgb,var(--accent) 70%,var(--subtext0));white-space:pre;overflow:hidden;font-weight:600;letter-spacing:.02em}
+.tile .gp{position:absolute;right:6px;bottom:6px;color:var(--overlay0)}
+.tile .gp .ic{width:18px;height:18px}
+.tile.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.tile.on .n{color:var(--accent)}
+.tile.drag{transform:rotate(-1.5deg) translateY(-3px);box-shadow:0 14px 28px -12px #000;border-color:var(--accent-2);background:var(--mantle);z-index:2}
+.tile.idea{border-style:dashed;border-color:var(--surface2)}
+.tile.idea .nm{color:var(--subtext1);font-weight:600}
+.tile.idea .nm .ic{color:var(--accent-2)}
+.tile.idea .n{color:var(--accent-2)}
+.o-set{grid-column:9/13;padding:20px 14px 12px;display:flex;flex-direction:column;gap:2px}
+.srow2{display:flex;align-items:center;gap:12px;min-height:46px;font-size:14px;border-bottom:1px dashed var(--surface0)}
+.srow2 .l{flex:1;min-width:0}
+.srow2 .l small{display:block;color:var(--subtext0);font-size:12px}
+.srow2 .sw{width:54px;height:30px}
+.srow2 .sw::after{width:22px;height:22px}
+.srow2 .sw.on::after{left:28px}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0 10px;border-bottom:1px dashed var(--surface0)}
+.pal button{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;border-radius:5px;border:1.5px solid var(--surface1);font-size:12.5px;color:var(--subtext1)}
+.pal button.on{border-color:var(--accent);color:var(--text)}
+.pal .sws{display:flex}
+.pal .sws b{width:8px;height:18px}
+.paired{margin-top:auto;padding:10px 12px;border-radius:6px;background:var(--surface0);font-size:12.5px;color:var(--subtext0);display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
+.paired .ic{grid-row:1/3;width:26px;height:26px;color:var(--ok)}
+.paired b{color:var(--text);font-size:14px}
+</style>
+
+<section class="page" id="p-ambient" data-id="ambient" data-name="night">
+  <div class="amb-wrap">
+    <div class="amb-date" id="amb-date">monday · 21 december</div>
+    <div class="tty" id="ambclock" style="--c:30px;--g:5px;--g2:22px"></div>
+    <div class="amb-line"><span><svg class="ic"><use href="#i-moon"/></svg>18° clear</span><span>tomorrow 29° / 17°</span><span><svg class="ic"><use href="#i-cal"/></svg>standup 09:30</span><span><svg class="ic"><use href="#i-bat"/></svg>84% charging</span></div>
+    <button class="amb-wake" data-go="approval"><svg class="ic" style="width:17px;height:17px"><use href="#i-shield"/></svg>2 waiting · lumen-web, atlas-mobile · tap to wake</button>
+  </div>
+  <div class="amb-foot"><span>night mode · 8% brightness · pixels shift every minute</span><span>swipe or tap to wake</span></div>
+</section>
+
+<section class="page" id="p-overview" data-id="overview" data-name="pages">
+<div class="grid">
+  <div class="pane o-pages hot">
+    <div class="pt"><span class="k">1</span>pages</div>
+    <div class="pr">tap to open · hold <svg class="ic" style="width:14px;height:14px"><use href="#i-grip"/></svg> to reorder</div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <div class="pane o-set">
+    <div class="pt"><span class="k">2</span>settings</div>
+    <div class="srow2"><div class="l">follow laptop theme<small>recolours with the wallpaper</small></div><span class="sw on" id="follow"></span></div>
+    <div class="pal" id="pal"></div>
+    <div class="srow2"><div class="l">night mode<small>23:00 – 07:00 · or when laptop locks</small></div><span class="sw on"></span></div>
+    <div class="srow2"><div class="l">switch to approvals<small>"switching in 3…" with stay / go</small></div><span class="sw on"></span></div>
+    <div class="srow2"><div class="l">sounds<small>soft tick on approval</small></div><span class="sw"></span></div>
+    <div class="srow2"><div class="l">keep screen on<small>while charging</small></div><span class="sw on"></span></div>
+    <div class="srow2"><div class="l">brightness<small>night mode uses 8%</small></div><span class="meter" data-m="70" data-w="10" style="width:auto;font-size:12px"></span></div>
+    <div class="srow2"><div class="l">page order<small>13 pages · 3 ideas hidden</small></div><button class="btn sm ghost">reset</button></div>
+    <div class="paired"><svg class="ic"><use href="#i-shield"/></svg><b>thinkpad · paired</b><span>tailscale 100.84.12.7 · 12 ms · v0.4.2</span></div>
+  </div>
+</div>
+</section>
+  </div></main>
+
+  <footer class="status" id="status">
+    <div class="seg mode" id="mode">HOME</div>
+    <div class="seg s2"><svg class="ic"><use href="#i-shield"/></svg>thinkpad · tailscale 12 ms</div>
+    <div class="seg m"><span class="faint">swipe</span> <span class="kbd" style="height:18px;min-width:18px;font-size:10.5px">←</span><span class="kbd" style="height:18px;min-width:18px;font-size:10.5px">→</span></div>
+    <div class="fill"></div>
+    <div class="seg m">cpu <b id="st-cpu">23%</b></div>
+    <div class="seg m">mem <b>9.8G</b></div>
+    <div class="seg m">bat <b>84%</b><span class="ok">↑</span></div>
+    <div class="seg m">5h <b class="acc">62%</b></div>
+    <div class="seg alert" id="st-alert" data-go="approval"><span class="dot"></span>2 need you</div>
+    <div class="seg clockseg" id="st-clock">00:00</div>
+  </footer>
+
+  <div class="banner" id="banner">
+    <svg class="ic"><use href="#i-shield"/></svg>
+    <div class="msg ell"><b class="warn">lumen-web</b> wants to <b>Edit</b> <code>src/components/PriceTable.tsx</code> <span class="mut">· kitty · 2 min</span></div>
+    <button class="btn sm ghost" id="bn-x"><svg class="ic" style="width:16px;height:16px;color:var(--subtext0)"><use href="#i-x"/></svg></button>
+    <button class="btn sm" data-go="approval">review</button>
+    <button class="btn sm pri" id="bn-ok"><span class="kbd">y</span>allow</button>
+  </div>
+</div>
+
+<style>
+@keyframes spin{0%{content:"⠋"}10%{content:"⠙"}20%{content:"⠹"}30%{content:"⠸"}40%{content:"⠼"}50%{content:"⠴"}60%{content:"⠦"}70%{content:"⠧"}80%{content:"⠇"}90%{content:"⠏"}}
+</style>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+const frame=$('#frame'), track=$('#track');
+const pages=$$('.page');
+const ids=pages.map(p=>p.dataset.id);
+let cur=0;
+
+/* themes */
+const THEMES=[
+  ['wallpaper','wallpaper',['#281c22','#f39fcf','#e1a263','#e8cfdc']],
+  ['mocha','mocha',['#1e1e2e','#cba6f7','#89b4fa','#cdd6f4']],
+  ['phosphor','phosphor',['#0f1713','#f4b942','#62d6a6','#d6eadc']],
+  ['paper','paper · light',['#f5f0e6','#b8406a','#2c7a73','#2b251d']],
+];
+function sw(c){return '<span class="swt">'+c.map(x=>'<b style="background:'+x+'"></b>').join('')+'</span>'}
+$('#themes').innerHTML=THEMES.map(([id,n,c])=>'<button data-theme-set="'+id+'">'+sw(c)+n+'</button>').join('');
+$('#pal').innerHTML=THEMES.map(([id,n,c])=>'<button data-theme-set="'+id+'"><span class="sws">'+c.map(x=>'<b style="background:'+x+'"></b>').join('')+'</span>'+n+'</button>').join('');
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  $$('[data-theme-set]').forEach(b=>{const on=b.dataset.themeSet===t;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)});
+  try{localStorage.setItem('cd-term-theme',t)}catch(e){}
+  requestAnimationFrame(()=>{drawSystem()});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(b)setTheme(b.dataset.themeSet)});
+let saved=null;try{saved=localStorage.getItem('cd-term-theme')}catch(e){}
+const qp=new URLSearchParams(location.search).get('theme');
+setTheme(qp||saved||'wallpaper');
+$('#follow').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+
+/* windows + jump list */
+$('#wins').innerHTML=pages.map((p,i)=>'<button class="win" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+p.dataset.name+(p.dataset.id==='approval'?'<span class="flag">!</span>':'')+'</button>').join('');
+$('#jump').innerHTML=pages.map((p,i)=>'<option value="'+p.dataset.id+'">'+(i+1)+' · '+p.dataset.id+'</option>').join('')+'<option value="sessions/approve">2b · sessions, approval inline</option><option value="sessions/question">2c · sessions, question inline</option>';
+$('#jump').addEventListener('change',e=>{location.hash=e.target.value});
+$('#wins').addEventListener('click',e=>{const b=e.target.closest('.win');if(b)go(+b.dataset.i)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(ids.indexOf(b.dataset.go))}});
+
+function replay(page){
+  $$('.perm,.qpane,.away,.ask,.nt.arrive',page).forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''});
+}
+function go(i,instant){
+  i=Math.max(0,Math.min(pages.length-1,i));
+  const changed=i!==cur; cur=i;
+  if(instant){track.style.transition='none';requestAnimationFrame(()=>track.style.transition='')}
+  track.style.transform='translateX('+(-i*1280)+'px)';
+  $$('.win').forEach((w,k)=>w.classList.toggle('on',k===i));
+  const id=ids[i];
+  $('#mode').textContent=pages[i].dataset.name.toUpperCase();
+  frame.classList.toggle('amb',id==='ambient');
+  $('#jump').value=id;
+  if(location.hash.slice(1).split('/')[0]!==id) history.replaceState(null,'','#'+id);
+  if(id==='approval'){hideBanner();}
+  if(changed||instant) replay(pages[i]);
+  if(id==='system') drawSystem();
+}
+function fromHash(instant){
+  const [id,sub]=location.hash.slice(1).split('/');
+  const i=ids.indexOf(id);
+  if(id==='sessions'&&sub) showConv(sub);
+  go(i<0?0:i,instant);
+}
+window.addEventListener('hashchange',()=>fromHash(false));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight')go(cur+1);
+  if(e.key==='ArrowLeft')go(cur-1);
+});
+/* swipe */
+const vp=$('.vp');let sx=null,sy=0,dx=0,drag=false;
+vp.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;dx=0;drag=false});
+vp.addEventListener('pointermove',e=>{if(sx===null)return;dx=e.clientX-sx;if(!drag&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(e.clientY-sy)){drag=true;track.style.transition='none'}
+  if(drag){track.style.transform='translateX('+(-cur*1280+dx*.9)+'px)'}});
+const end=()=>{if(sx===null)return;track.style.transition='';if(drag){if(dx<-80)go(cur+1);else if(dx>80)go(cur-1);else go(cur)}sx=null;drag=false};
+vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);vp.addEventListener('pointerleave',end);
+
+/* text meters */
+const BLK='▁▂▃▄▅▆▇█';
+function meter(el){
+  const m=+el.dataset.m,w=el.dataset.w==='auto'?Math.max(4,Math.floor((el.clientWidth+1.5)/(cw(el,'■')+1.5))):(+el.dataset.w||10),c=el.dataset.c,g=el.dataset.g;
+  const on=Math.round(m/100*w);let h='';
+  for(let k=0;k<w;k++){
+    if(k<on){let col=c?'var(--'+c+')':'var(--accent)';
+      if(g){const t=k/(w-1);col=t<.5?'color-mix(in srgb,var(--accent-2) '+Math.round((1-t*2)*100)+'%,var(--accent))':'color-mix(in srgb,var(--accent) '+Math.round((1-(t-.5)*2)*100)+'%,var(--danger))'}
+      h+='<i style="color:'+col+'">■</i>'}
+    else h+='<i class="e">■</i>';
+  }
+  el.innerHTML=h;
+}
+$$('.meter[data-m]').forEach(meter);
+function spark(vals){return vals.map(v=>BLK[Math.max(0,Math.min(7,Math.round(v*7)))]).join('')}
+
+/* tty digits */
+const F={0:['111','101','101','101','111'],1:['110','010','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','001','001','001'],8:['111','101','111','101','111'],9:['111','101','111','001','111'],':':['0','1','0','1','0']};
+function tty(el,str){
+  if(el._s===str)return;el._s=str;
+  el.innerHTML=[...str].map(ch=>{const r=F[ch];return '<div class="d'+(ch===':'?' col':'')+'">'+r.join('').split('').map(b=>'<i'+(b==='1'?' class="on"':'')+'></i>').join('')+'</div>'}).join('');
+}
+
+/* clock + dates */
+const DOW=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const MON=['january','february','march','april','may','june','july','august','september','october','november','december'];
+function weekNo(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function tick(){
+  const d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+  tty($('#bigclock'),pad(h)+':'+pad(m));
+  tty($('#ambclock'),pad(h)+':'+pad(m));
+  $('#bigsecs').textContent=pad(s);
+  $('#st-clock').textContent=pad(h)+':'+pad(m);
+  const doy=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,1))/864e5)+1;
+  const ylen=(new Date(d.getFullYear(),11,31)-new Date(d.getFullYear(),0,1))/864e5+1;
+  $('#dow').textContent=DOW[d.getDay()];
+  $('#dt').textContent=d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+  $('#wk').textContent='week '+weekNo(d)+' · day '+doy+' of '+ylen;
+  $('#amb-date').textContent=DOW[d.getDay()]+' · '+d.getDate()+' '+MON[d.getMonth()];
+  const pct=Math.round((h*60+m)/1440*100);
+  const dm=$('#daymeter');dm.dataset.m=pct;dm.dataset.w='auto';dm.dataset.c='accent-2';meter(dm);
+  $('#daypct').textContent=pct+'%';
+  $('.prompt').firstChild.nextSibling.textContent=' good '+(h<5?'night':h<12?'morning':h<17?'afternoon':h<22?'evening':'night')+', kai';
+  $$('[data-utc]').forEach(el=>{const u=new Date(d.getTime()+d.getTimezoneOffset()*6e4+(+el.dataset.utc)*6e4);el.textContent=pad(u.getHours())+':'+pad(u.getMinutes())});
+}
+tick();setInterval(tick,1000);
+
+/* weather hours */
+(function(){
+  const d=new Date();let h='';
+  for(let k=1;k<=7;k++){
+    const hr=(d.getHours()+k)%24;
+    const t=Math.round(22+7*Math.cos((hr-15)/24*2*Math.PI));
+    const rain=[.1,.2,.5,.8,.6,.3,.1][k-1];
+    const ico=(hr>=19||hr<6)?'i-moon':rain>.45?'i-rain':k<3?'i-sun':'i-cloud';
+    h+='<div><span class="tt">'+pad(hr)+'</span><svg class="ic'+(ico==='i-sun'?' s':'')+'"><use href="#'+ico+'"/></svg><span class="tp">'+t+'°</span><span class="bar" title="rain">'+BLK[Math.round(rain*7)]+'</span></div>';
+  }
+  $('#hours').innerHTML=h;
+})();
+
+/* usage charts */
+function cells(el,n,on,opts={}){
+  let h='';for(let k=0;k<n;k++){
+    if(k===opts.mark)h+='<i class="mark"></i>';
+    else if(k<on){const t=k/(n-1);h+='<i class="on" style="--cc:'+(opts.c||('color-mix(in srgb,var(--accent-2) '+Math.round((1-t)*100)+'%,var(--accent))'))+'"></i>'}
+    else h+='<i></i>'}
+  el.innerHTML=h;
+}
+cells($('#u-cells5'),40,25,{mark:26});
+cells($('#u-cellsw'),40,30,{mark:31,c:'color-mix(in srgb,var(--warn) 85%,var(--accent))'});
+cells($('#f-cells'),50,31);
+(function(){
+  const days=['thu','fri','sat','sun','mon','tue','wed'];const td=new Date().getDay();
+  const lab=[];for(let k=6;k>=0;k--)lab.push(days[(td-k+7+3)%7]);
+  const opus=[1.4,1.9,.8,1.6,.3,.4,1.7],son=[.5,.7,.4,.6,.1,.2,.7];
+  const unit=.2;let h='';
+  opus.forEach((o,k)=>{const a=Math.round(o/unit),b=Math.round(son[k]/unit);
+    h+='<div class="col'+(k===6?' today':'')+'"><span class="vl">'+(o+son[k]).toFixed(1)+'M</span><div class="stack">'+'<i></i>'.repeat(a)+'<i class="s2"></i>'.repeat(b)+'</div><span class="lb">'+(k===6?'today':['sun','mon','tue','wed','thu','fri','sat'][(td-6+k+7)%7])+'</span></div>'});
+  $('#u-7').innerHTML=h;
+  const now=new Date().getHours();
+  const prof=[.02,0,0,0,0,0,0,.05,.18,.55,.8,1,.7,.35,.6,.85,.9,.75,.5,.6,.45,.3,.15,.05];
+  let g='';prof.forEach((v,k)=>{const n=Math.max(1,Math.round(v*14));const fut=k>now;
+    g+='<div class="col'+(k===now?' today':'')+'"><div class="stack">'+('<i'+(fut?' class="dimc"':'')+'></i>').repeat(fut?1:n)+'</div><span class="lb">'+(k%3===0||k===now?pad(k):'&nbsp;')+'</span></div>'});
+  $('#u-24').innerHTML=g;
+})();
+
+/* braille graphs */
+function braille(vals,cols,rows){
+  const out=[];for(let r=0;r<rows;r++){let line='';const rb=rows-1-r;
+    for(let c=0;c<cols;c++){let bits=0;
+      for(let s=0;s<2;s++){const v=vals[c*2+s]??0;const L=Math.round(v*rows*4);const n=Math.max(0,Math.min(4,L-rb*4));
+        const col=s===0?[0x40,0x4,0x2,0x1]:[0x80,0x20,0x10,0x8];for(let q=0;q<n;q++)bits|=col[q]}
+      line+=String.fromCharCode(0x2800+bits)}
+    out.push(line)}
+  return out;
+}
+function cw(el,ch){const s=document.createElement('span');s.textContent=(ch||'⣿').repeat(10);s.style.font='inherit';s.style.letterSpacing='0';el.appendChild(s);const w=s.getBoundingClientRect().width/10;s.remove();return w||7.8}
+function drawGraph(el,vals,rows,from,to){
+  if(!el)return;const cols=Math.floor(el.clientWidth/cw(el));
+  const v=vals.slice(-cols*2);while(v.length<cols*2)v.unshift(0);
+  el.innerHTML=braille(v,cols,rows).map((l,r)=>{const t=r/(rows-1||1);return '<div style="color:color-mix(in srgb,'+to+' '+Math.round((1-t)*100)+'%,'+from+')">'+l+'</div>'}).join('');
+}
+const series={cpu:[],gpu:[],up:[],dn:[]};
+let ph=0;
+function step(){
+  ph+=1;
+  const last=series.cpu.at(-1)??.25;
+  series.cpu.push(Math.max(.06,Math.min(.9,last+(Math.random()-.5)*.12+(.24-last)*.18+(ph%41===0?.3:0))));
+  series.gpu.push(Math.max(.05,Math.min(.95,.4+.25*Math.sin(ph/9)+(Math.random()-.5)*.15)));
+  series.up.push(Math.max(.02,Math.min(1,.15+(Math.random()**3)*.7)));
+  series.dn.push(Math.max(.02,Math.min(1,.35+.3*Math.sin(ph/6)+(Math.random()-.5)*.3)));
+  for(const k in series)if(series[k].length>400)series[k].shift();
+}
+for(let k=0;k<260;k++)step();
+function drawSystem(){
+  drawGraph($('#s-cpug'),series.cpu,9,'var(--accent-2)','var(--accent)');
+  drawGraph($('#s-gpug'),series.gpu,5,'var(--accent-2)','var(--accent-2)');
+  drawGraph($('#s-netu'),series.up,3,'var(--accent)','var(--accent)');
+  drawGraph($('#s-netd'),series.dn,3,'var(--accent-2)','var(--accent-2)');
+}
+$('#s-cores').innerHTML=[34,12,61,8,22,17,45,9].map((v,k)=>'<div class="core"><span class="k">c'+k+'</span><span class="meter" data-m="'+v+'" data-w="8"'+(v>55?' data-c="warn"':'')+'></span><span class="v">'+v+'%</span></div>').join('');
+$$('#s-cores .meter').forEach(meter);
+const PROCS=[
+  [48213,'node','jest --watch · orbit-api',31.4,'1.2G','kai · 14:02',true],
+  [3120,'chrome','14 tabs · renderer',12.8,'2.9G','kai · 6:10'],
+  [51877,'claude','tmux 2 · pocket-ledger',7.6,'412M','kai · 0:41'],
+  [2210,'code','vs code · 3 windows',5.9,'1.6G','kai · 3:55'],
+  [40118,'next-server','lumen-web dev',4.2,'780M','kai · 0:48'],
+];
+$('#procs').innerHTML=PROCS.map(p=>'<tr'+(p[6]?' class="hl"':'')+'><td class="dim">'+p[0]+'</td><td><b>'+p[1]+'</b> <span class="mut">'+p[2]+'</span></td><td><span class="meter" data-m="'+Math.min(100,p[3]*2.5)+'" data-w="14"'+(p[6]?' data-c="danger"':'')+'></span> '+p[3].toFixed(1)+'%</td><td class="num">'+p[4]+'</td><td class="mut">'+p[5]+'</td><td class="num"><button class="btn sm '+(p[6]?'danger':'ghost')+'"><svg class="ic" style="width:15px;height:15px"><use href="#i-x"/></svg>end</button></td></tr>').join('');
+$$('#procs .meter').forEach(meter);
+$$('.ptab td').forEach(td=>td.style.height='37px');
+
+/* logs */
+const LOGS=[
+  ['info','GET /v1/ledger 200 12ms'],['info','POST /v1/sync 202 31ms'],['warn','rate limit hit key=k_7f2 · 429'],
+  ['info','GET /health 200 1ms'],['info','POST /v1/entries 201 44ms'],['debug','bucket refill k_7f2 +20'],
+  ['info','GET /v1/accounts 200 9ms'],['error','redis ECONNRESET · retrying in 200ms'],['info','redis reconnected'],
+  ['info','POST /v1/sync 202 27ms'],['warn','slow query entries.byMonth 412ms'],['info','GET /v1/ledger 304 4ms'],
+];
+const LC={info:'var(--accent-2)',warn:'var(--warn)',error:'var(--danger)',debug:'var(--overlay1)'};
+let li=0;
+function logLine(anim){const d=new Date(Date.now()-(anim?0:(12-li)*2400));const [lv,t]=LOGS[li++%LOGS.length];
+  const el=document.createElement('div');if(anim)el.className='new';
+  el.innerHTML='<span class="ts">'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+'</span> <span class="lv" style="color:'+LC[lv]+'">'+lv+'</span>'+t;
+  const box=$('#logs');box.appendChild(el);while(box.children.length>14)box.firstChild.remove()}
+for(let k=0;k<14;k++)logLine(false);
+setInterval(()=>logLine(true),2400);
+
+/* calendar */
+(function(){
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth();
+  $('#calm').textContent=MON[m]+' '+y;
+  const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+  let h=['mo','tu','we','th','fr','sa','su'].map(x=>'<span class="dh">'+x+'</span>').join('');
+  const ev=new Set([3,8,11,17,d.getDate(),d.getDate()+1,d.getDate()+3,24]);
+  for(let k=0;k<42;k++){const n=k-first+1;let cls='d',lab=n;
+    if(n<1){lab=prev+n;cls+=' o'}else if(n>days){lab=n-days;cls+=' o'}else{if(n===d.getDate())cls+=' t';if(ev.has(n))cls+=' e';if(k%7>4)cls+=' we'}
+    h+='<span class="'+cls+'">'+lab+'</span>'}
+  $('#calg').innerHTML=h;
+})();
+
+/* countdowns */
+let fsec=18*60+42,cd=42*60+18,ap=124;
+function tick2(){
+  fsec=Math.max(0,fsec-1);cd=Math.max(0,cd-1);ap++;
+  tty($('#ftimer'),pad(Math.floor(fsec/60))+':'+pad(fsec%60));
+  $('#p-cd').textContent=pad(Math.floor(cd/60))+':'+pad(cd%60);
+  $('#ap-wait').textContent=Math.floor(ap/60)+':'+pad(ap%60);
+  const e=new Date(Date.now()+fsec*1000);$('#f-ends').textContent=$('#f-ends2').textContent=pad(e.getHours())+':'+pad(e.getMinutes());
+  $('#runsec').textContent='running '+((ap-118)%40)+'s';
+}
+tick2();setInterval(tick2,1000);
+
+/* live data */
+let mp=108;
+function live(){
+  step();
+  const c=Math.round(series.cpu.at(-1)*100);
+  $('#h-cpu').textContent=spark(series.cpu.slice(-10));$('#h-cpuv').textContent=c+'%';
+  $('#st-cpu').textContent=c+'%';$('#s-cpun').textContent=c+'%';
+  $('#netup').textContent=(series.up.at(-1)*4).toFixed(1)+' MB/s';$('#netdn').textContent=(series.dn.at(-1)*14).toFixed(1)+' MB/s';
+  $('#ping').textContent=(14+Math.round(Math.random()*9))+' ms';
+  if(ids[cur]==='system')drawSystem();
+  mp=(mp+1)%246;const p=(mp/246*100).toFixed(2)+'%';$('#h-prog').style.width=p;$('#m-prog').style.width=p;
+  const t=Math.floor(mp/60)+':'+pad(mp%60);$('.h-music .t0').textContent=t;$('#m-t0').textContent=t;
+  $('#qdepth').textContent=380+Math.round(Math.random()*60);
+  $('#micin').textContent=spark(Array.from({length:6},()=>Math.random()*.5));
+}
+setInterval(live,1000);
+const fft=$('#fft');fft.innerHTML='<i></i>'.repeat(48);
+function cava(){$$('i',fft).forEach((b,k)=>{const env=Math.exp(-k/22)*.75+.18;b.style.height=Math.round((10+Math.random()*90*env))+'%'})}
+cava();setInterval(cava,240);
+$('#upt').innerHTML=Array.from({length:30},(_,k)=>'<i'+(k===29?' class="x"':k===17?' class="w"':'')+'></i>').join('');
+
+/* sessions: switch conversation */
+const CONV={
+  work:{t:'pocket-ledger',tt:'offline queue for ledger sync',meta:'<svg class="ic"><use href="#i-branch"/></svg>feat/offline-queue<span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>tmux 2 · pane 1<span class="faint">·</span>opus',pr:'<span class="spin"></span>working',input:'&nbsp;/co<span class="cur"></span><span class="ph">sends to tmux 2 · pane 1</span>'},
+  approve:{t:'lumen-web',tt:'fix hydration warning on /pricing',meta:'<svg class="ic"><use href="#i-branch"/></svg>fix/pricing-hydration<span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>kitty · window 3<span class="faint">·</span>opus',pr:'<span class="warn">● needs approval</span>',input:'<span class="cur"></span><span class="ph">or tell Claude what to do instead</span>'},
+  question:{t:'atlas-mobile',tt:'pick offline cache for atlas',meta:'<svg class="ic"><use href="#i-branch"/></svg>feat/offline<span class="faint">·</span><svg class="ic"><use href="#i-term"/></svg>tmux 4 · pane 1<span class="faint">·</span>sonnet',pr:'<span class="acc2">● waiting for you</span>',input:'<span class="cur"></span><span class="ph">pick an option or type an answer</span>'},
+};
+function showConv(k){
+  const c=CONV[k]||CONV.work;
+  ['work','approve','question'].forEach(x=>$('#cv-'+x).hidden=x!==(CONV[k]?k:'work'));
+  $('#cv-title').textContent=c.t;$('#cv-tt').textContent=c.tt;$('#cv-meta').innerHTML=c.meta;$('#cv-pr').innerHTML=c.pr;
+  $('.field').innerHTML='<span class="acc b">❯</span>'+c.input;
+  $('#slash').style.display=k==='work'?'':'none';
+  $('.btn.stop').style.display=k==='work'?'':'none';
+  $('#conv').classList.toggle('warnb',k==='approve');
+  $$('.sitem').forEach(s=>s.classList.toggle('on',s.dataset.conv===k&&s===$$('.sitem[data-conv="'+k+'"]')[0]));
+  replay($('#p-sessions'));
+}
+$$('.sitem[data-conv]').forEach(s=>s.addEventListener('click',()=>showConv(s.dataset.conv)));
+$$('[data-toggle]').forEach(b=>b.addEventListener('click',()=>b.parentElement.classList.toggle('open')));
+$$('.opt').forEach(o=>o.addEventListener('click',()=>{$$('.opt',o.parentElement).forEach(x=>x.classList.toggle('on',x===o))}));
+$$('.ck').forEach(c=>c.addEventListener('click',()=>{c.classList.toggle('done');c.querySelector('.bx').textContent=c.classList.contains('done')?'[x]':'[ ]'}));
+$$('.sw:not(#follow)').forEach(s=>s.addEventListener('click',()=>s.classList.toggle('on')));
+$$('.tg').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('on')));
+
+/* launch keys: pressed state */
+$$('.key').forEach(k=>{k.addEventListener('pointerdown',()=>{$$('.key.down').forEach(x=>x.classList.remove('down'));k.classList.add('down')});
+  k.addEventListener('pointerup',()=>setTimeout(()=>k.classList.remove('down'),180))});
+
+/* overview tiles */
+const PV={home:'18:42 · 24°',sessions:'5 live · 2 !',approval:'[y] [a] [n]',usage:'▂▃▅▇ 62%',launch:'▣ ▣ ▣ ▣',system:'⣀⣠⣤⣶⣿⣶⣤',dev:':4000 ● ● ●',focus:'18:39 ■■□□',planner:'19:30 noor',music:'▶ ━━━━──',feeds:'● 4 · 502',ambient:'·   ·   ·',overview:'▦ ▦ ▦'};
+const ICO={home:'i-deck',sessions:'i-term',approval:'i-shield',usage:'i-timer',launch:'i-grid',system:'i-cpu',dev:'i-branch',focus:'i-moon',planner:'i-cal',music:'i-music',feeds:'i-bell',ambient:'i-moon',overview:'i-gear'};
+$('#tiles').innerHTML=pages.map((p,i)=>'<button class="tile'+(p.dataset.id==='overview'?' on':'')+(p.dataset.id==='music'?' drag':'')+'" data-go="'+p.dataset.id+'"><span class="n">'+pad(i+1)+'</span><span class="pv">'+PV[p.dataset.id]+'</span><span class="nm"><svg class="ic"><use href="#'+ICO[p.dataset.id]+'"/></svg>'+p.dataset.id+'</span><span class="gp"><svg class="ic"><use href="#i-grip"/></svg></span></button>').join('')+
+  [['i-clip','clipboard bridge','⎘ 3 items'],['i-flow','open workspace','orbit ▸ 4'],['i-globe','world + markets','SYD · ▲1.2%']].map(([ic,n,pv])=>'<button class="tile idea"><span class="n">+ idea</span><span class="pv" style="color:var(--subtext0)">'+pv+'</span><span class="nm"><svg class="ic"><use href="#'+ic+'"/></svg>'+n+'</span></button>').join('');
+
+/* banner over any page */
+function hideBanner(){$('#banner').classList.remove('show')}
+$('#bn-x').addEventListener('click',hideBanner);$('#bn-ok').addEventListener('click',hideBanner);
+const bq=new URLSearchParams(location.search).get('banner');
+if(bq!=='0')setTimeout(()=>{if(!['approval','ambient'].includes(ids[cur]))$('#banner').classList.add('show')},bq==='1'?10:2600);
+
+fromHash(true);
+window.addEventListener('resize',()=>{if(ids[cur]==='system')drawSystem()});
+document.fonts&&document.fonts.ready.then(drawSystem);
+})();
+</script>
+</body>
+</html>

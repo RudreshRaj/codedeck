@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="wallpaper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeDeck mockup: terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- theme definitions (the only place colours are written out) ---------- */
+[data-theme="wallpaper"]{--crust:#171014;--mantle:#20161c;--base:#281c22;--surface0:#3d2f37;--surface1:#47343e;--surface2:#53444c;--overlay0:#685760;--overlay1:#7d6c75;--subtext0:#a8949e;--subtext1:#bda7b2;--text:#e8cfdc;--accent:#f39fcf;--accent-soft:#eeb3d3;--accent-2:#e1a263;--ok:#a9d6a0;--warn:#efd27a;--danger:#f47c8e;--night-bg:#0d090b;--night-fg:var(--overlay0)}
+[data-theme="mocha"]{--crust:#11111b;--mantle:#181825;--base:#1e1e2e;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--overlay0:#6c7086;--overlay1:#7f849c;--subtext0:#a6adc8;--subtext1:#bac2de;--text:#cdd6f4;--accent:#cba6f7;--accent-soft:#b4befe;--accent-2:#89b4fa;--ok:#a6e3a1;--warn:#f9e2af;--danger:#f38ba8;--night-bg:#0a0a11;--night-fg:var(--overlay0)}
+[data-theme="tide"]{--crust:#0a1315;--mantle:#0f1b1e;--base:#132326;--surface0:#1e3438;--surface1:#284348;--surface2:#34555b;--overlay0:#4c6f76;--overlay1:#648890;--subtext0:#93b3b8;--subtext1:#aac6ca;--text:#d3e7e8;--accent:#5fe0c9;--accent-soft:#9aeadb;--accent-2:#f2b872;--ok:#9bd88a;--warn:#f0d77e;--danger:#f28b82;--night-bg:#060c0d;--night-fg:var(--overlay0)}
+[data-theme="sodium"]{--crust:#110d07;--mantle:#18130b;--base:#1e180f;--surface0:#2f2619;--surface1:#3c3121;--surface2:#4c3f2c;--overlay0:#6a5a42;--overlay1:#857458;--subtext0:#b09c7c;--subtext1:#c6b392;--text:#ecdcbd;--accent:#ffb347;--accent-soft:#ffd08a;--accent-2:#7fc8b8;--ok:#a9d17a;--warn:#f3e36c;--danger:#ff7a66;--night-bg:#0a0704;--night-fg:var(--overlay0)}
+[data-theme="paper"]{--crust:#d3ccbb;--mantle:#e2dccd;--base:#efe9dc;--surface0:#e0d9c8;--surface1:#c9c0ab;--surface2:#b3a992;--overlay0:#968c78;--overlay1:#7b7262;--subtext0:#5f584c;--subtext1:#4b453c;--text:#28241f;--accent:#b0421c;--accent-soft:#c9693f;--accent-2:#1d6c75;--ok:#3a7634;--warn:#946000;--danger:#b3261e;--night-bg:#1b1815;--night-fg:#6b6355}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--crust);color:var(--text);font-family:'JetBrains Mono',ui-monospace,'DejaVu Sans Mono',Menlo,monospace;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;font-feature-settings:"zero" 1,"calt" 0;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul,ol{list-style:none}
+
+/* ---------- control strip (outside the device) ---------- */
+.strip{max-width:1280px;margin:0 auto;padding:8px 0 6px;font-size:12px;color:var(--subtext0)}
+.strip .ln{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:30px}
+.strip .nm{color:var(--text);font-weight:700;margin-right:10px}
+.strip .nm span{color:var(--accent)}
+.strip button{height:26px;padding:0 8px;border:1px solid var(--surface1);border-radius:3px;color:var(--subtext1);display:inline-flex;align-items:center;gap:6px}
+.strip button.on{background:var(--accent);border-color:var(--accent);color:var(--crust);font-weight:700}
+.strip .sw{width:10px;height:10px;display:inline-block}
+.strip .sp{flex:1}
+body.bare .strip{display:none}
+
+.stage{width:1280px;height:800px;margin:0 auto 10px;transform-origin:top center}
+.frame{position:relative;width:1280px;height:800px;background:var(--base);overflow:hidden;outline:1px solid var(--surface1);user-select:none}
+
+/* ---------- top status line ---------- */
+.top{height:36px;background:var(--crust);display:flex;align-items:center;font-size:13px;position:relative;z-index:5}
+.seg{height:36px;line-height:36px;padding:0 20px 0 16px;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%);margin-right:-11px;white-space:nowrap}
+.seg.s1{background:var(--accent);color:var(--crust);font-weight:800;z-index:3;position:relative;cursor:pointer}
+.seg.s2{background:var(--surface1);color:var(--text);padding-left:24px;z-index:2;position:relative}
+.seg.s3{background:var(--surface0);color:var(--subtext1);padding-left:24px;z-index:1;position:relative}
+.top .ti{display:inline-flex;align-items:center;gap:6px;padding:0 12px;color:var(--subtext1);border-left:1px solid var(--surface0);height:36px;white-space:nowrap}
+.top .ti .ic{width:15px;height:15px;color:var(--overlay1)}
+.top .ti.clock{color:var(--text);font-weight:700}
+.chip{position:relative;height:24px;padding:0 10px;margin-right:12px;background:var(--warn);color:var(--crust);font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:7px;border-radius:2px}
+.chip::after{content:"";position:absolute;inset:-10px -6px}
+.chip.gone{display:none}
+
+/* ---------- bottom window list ---------- */
+.bot{position:absolute;left:0;right:0;bottom:0;height:46px;background:var(--crust);display:flex;align-items:stretch;font-size:12.5px;z-index:5}
+.mode{width:92px;display:flex;align-items:center;justify-content:center;background:var(--accent-2);color:var(--crust);font-weight:800;letter-spacing:.04em}
+.mode.ap{background:var(--warn)}
+#tabs{flex:1;display:flex}
+#tabs button{flex:1 1 auto;padding:0 6px;color:var(--subtext0);display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid var(--mantle);white-space:nowrap;position:relative}
+#tabs button .n{color:var(--overlay1)}
+#tabs button.on{background:var(--base);color:var(--text);font-weight:700;box-shadow:inset 0 2px 0 var(--accent)}
+#tabs button.on .n{color:var(--accent)}
+#tabs button .dot{width:6px;height:6px;background:var(--warn)}
+.bot .hint{display:flex;align-items:center;gap:5px;padding:0 12px;color:var(--overlay1)}
+
+/* ---------- pages ---------- */
+.view{height:718px;overflow:hidden;touch-action:pan-y}
+.track{display:flex;height:100%;transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.track.snap{transition:none}
+.page{flex:0 0 1280px;height:718px;padding:20px 14px 12px;position:relative;overflow:hidden}
+.g{display:grid;gap:18px 12px;height:100%}
+
+/* pane: a titled frame, title sits on the border */
+.pane{position:relative;border:1px solid var(--surface1);border-radius:6px;padding:16px 14px 12px;min-width:0;min-height:0;display:flex;flex-direction:column}
+.pane>.pt,.pane>.pr,.pane>.pf{position:absolute;background:var(--base);padding:0 7px;line-height:20px;white-space:nowrap;font-size:12.5px}
+.pane>.pt{top:-11px;left:10px;color:var(--subtext1)}
+.pane>.pt b{color:var(--accent);margin-right:7px}
+.pane>.pr{top:-11px;right:10px;color:var(--overlay1);font-size:12px}
+.pane>.pf{bottom:-11px;right:10px;color:var(--overlay1);font-size:12px}
+.pane.on{border-color:var(--accent)}
+.pane.on>.pt{color:var(--accent)}
+
+/* utilities */
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.mut{color:var(--subtext0)}.dim{color:var(--overlay1)}.acc{color:var(--accent)}.ac2{color:var(--accent-2)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.dan{color:var(--danger)}
+.s{font-size:12.5px}.xs{font-size:11.5px}.l{font-size:17px}.b{font-weight:700}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-weight:800;letter-spacing:-.03em;line-height:1}
+.ic{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+.hr{height:1px;background:var(--surface0);margin:10px 0;flex:none}
+.sparkt{letter-spacing:-.5px;color:var(--accent);line-height:1}
+kbd{font:inherit;font-size:11px;line-height:16px;padding:0 5px;min-width:18px;text-align:center;display:inline-block;border:1px solid var(--surface2);border-bottom-width:2px;border-radius:3px;color:var(--subtext1);background:var(--mantle)}
+.tag{border:1px solid var(--surface1);padding:0 7px;font-size:12px;line-height:20px;color:var(--subtext1);border-radius:3px;white-space:nowrap}
+.led{width:8px;height:8px;background:currentColor;display:inline-block;flex:none}
+.st{width:22px;height:22px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.st.w{color:var(--accent);font-size:17px}
+.st.q{background:var(--accent-2);color:var(--crust)}
+.st.a{background:var(--warn);color:var(--crust)}
+.st.d{color:var(--ok)}
+.st.e{color:var(--overlay0)}
+
+.bar{height:12px;flex:1;position:relative;background:repeating-linear-gradient(90deg,var(--surface0) 0 6px,transparent 6px 8px);min-width:0}
+.bar>i{position:absolute;inset:0 auto 0 0;width:calc(var(--v)*1%);background:repeating-linear-gradient(90deg,var(--c,var(--accent)) 0 6px,transparent 6px 8px);transition:width .8s linear}
+.bar>u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);left:calc(var(--m)*1%)}
+.bar.tall{height:20px}.bar.thin{height:8px}
+
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--surface2);background:var(--mantle);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:4px;white-space:nowrap}
+.btn:active,.btn.pressed{transform:translateY(1px);background:var(--surface0)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--crust);font-weight:700}
+.btn.pri kbd{background:transparent;border-color:var(--crust);color:var(--crust)}
+.btn.dng{border-color:var(--danger);color:var(--danger)}
+.btn.sq{width:44px;padding:0}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.tog{width:46px;height:24px;border:1px solid var(--surface2);position:relative;flex:none;border-radius:3px;background:var(--mantle)}
+.tog::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:var(--overlay0);transition:left .15s}
+.tog.on{border-color:var(--accent)}.tog.on::before{left:25px;background:var(--accent)}
+.tog::after{content:"";position:absolute;inset:-11px -4px}
+
+/* block-cell numerals */
+.big{display:flex;gap:calc(var(--c)*.55);--c:20px}
+.bd{display:grid;grid-template-columns:repeat(var(--w),var(--c));grid-auto-rows:var(--c)}
+.bd i{position:relative}
+.bd i::after{content:"";position:absolute;left:calc(50% - 1px);top:calc(50% - 1px);width:2px;height:2px;background:var(--surface1)}
+.bd i.on{background:var(--fg,var(--text))}
+.bd i.on::after{display:none}
+
+/* column charts drawn as terminal cells */
+.chartw{position:relative;flex:1;min-height:0;border-left:1px solid var(--surface1);border-bottom:1px solid var(--surface1);background:linear-gradient(var(--surface0),var(--surface0)) 0 25%/100% 1px no-repeat,linear-gradient(var(--surface0),var(--surface0)) 0 50%/100% 1px no-repeat,linear-gradient(var(--surface0),var(--surface0)) 0 75%/100% 1px no-repeat}
+.chart{position:absolute;inset:0 0 0 1px;display:flex;align-items:flex-end;gap:2px;-webkit-mask-image:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px);mask-image:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px)}
+.chart i{flex:1;background:var(--c,var(--accent));min-width:0}
+.chart i.hi{background:var(--text)}
+.chart i.lo{opacity:.45}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--overlay1);margin-top:4px;flex:none}
+
+.cur{display:inline-block;width:.6em;height:1.05em;background:var(--accent);vertical-align:-2px;margin-left:3px;animation:blink 1.1s steps(1) infinite}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.shadowbox{box-shadow:10px 10px 0 var(--crust)}
+
+/* ---------- home ---------- */
+.home{grid-template-columns:repeat(12,1fr);grid-template-rows:258px 196px 1fr}
+.hello{font-size:19px;color:var(--subtext1);height:28px}
+.hello b{color:var(--text)}
+#hclock{--c:24px;margin-top:10px}
+#hsec{--c:9px;--fg:var(--accent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;font-size:13px}
+.kv span:nth-child(odd){color:var(--overlay1)}
+.wnow{font-size:58px}
+.hours{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--surface0);margin-top:auto;padding-top:9px}
+.hours>div{display:flex;flex-direction:column;align-items:center;gap:3px;border-right:1px solid var(--surface0)}
+.hours>div:last-child{border:0}
+.hours .ic{width:22px;height:22px;color:var(--subtext1)}
+.hours .rp{width:44px;height:6px;background:var(--surface0);position:relative}
+.hours .rp i{position:absolute;inset:0 auto 0 0;background:var(--accent-2)}
+.art{display:grid;flex:none;image-rendering:pixelated;border:1px solid var(--surface1)}
+.vit{display:grid;grid-template-columns:20px 34px 1fr 46px 84px;align-items:center;gap:9px;height:36px}
+.vit .ic{color:var(--overlay1)}
+.vit .v{text-align:right;font-weight:700}
+.stat3{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;width:190px;flex:none;align-content:center}
+.stat3 .num{font-size:34px;text-align:right}
+.srow{display:flex;align-items:center;gap:10px;height:46px;padding:0 8px;border-top:1px solid var(--surface0)}
+.srow:first-child{border-top:0}
+.srow.need{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+
+/* ---------- sessions ---------- */
+.sess{grid-template-columns:372px 1fr}
+.filt{display:flex;gap:6px;margin-bottom:8px}
+.filt button{height:36px;padding:0 10px;border:1px solid var(--surface1);border-radius:3px;color:var(--subtext0);font-size:12.5px;position:relative}
+.filt button::after{content:"";position:absolute;inset:-4px 0}
+.filt button.on{border-color:var(--accent);color:var(--accent)}
+.sl{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-top:1px solid var(--surface0);height:68px;border-left:3px solid transparent;cursor:pointer}
+.sl.sel{background:var(--surface0);border-left-color:var(--accent)}
+.sl .t{font-size:14.5px;font-weight:500}
+.sl.end .t{color:var(--subtext0)}
+.convh{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--surface0);flex:none}
+.conv{flex:1;min-height:0;overflow-y:auto;padding:12px 2px 6px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
+.conv::-webkit-scrollbar{display:none}
+.conv>:first-child{margin-top:auto}
+.msg.user{background:var(--surface0);padding:8px 12px;border-left:3px solid var(--accent);font-size:14.5px}
+.msg.user::before{content:"❯ ";color:var(--accent);font-weight:800}
+.md{font-size:14.5px;line-height:1.5;padding:0 2px;max-width:76ch}
+.md h4{font-size:14.5px;color:var(--accent);margin-top:6px}
+.md h4::before{content:"## ";color:var(--overlay1)}
+.md code{background:var(--surface0);padding:0 5px;color:var(--accent-soft)}
+.md li{padding-left:3ch;text-indent:-3ch}
+.md li b{color:var(--accent-2);font-weight:500}
+.tool{display:flex;gap:10px;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--surface0);font-size:13px;flex:none}
+.tool .tn{font-weight:700;width:38px;color:var(--accent-2)}
+.tool .sg{width:14px;text-align:center;font-weight:800}
+.tool.exp{border-color:var(--surface1);cursor:pointer;min-height:36px}
+.diff{font-size:12.5px;line-height:19px;border:1px solid var(--surface1);border-top:0;margin-top:-9px;flex:none;overflow:hidden}
+.diff div{padding:0 10px;white-space:pre}
+.diff .ln{color:var(--overlay0);display:inline-block;width:3ch;margin-right:1ch}
+.diff .a{background:color-mix(in srgb,var(--ok) 13%,transparent);color:color-mix(in srgb,var(--ok) 70%,var(--text))}
+.diff .r{background:color-mix(in srgb,var(--danger) 13%,transparent);color:color-mix(in srgb,var(--danger) 70%,var(--text))}
+.diff .h{color:var(--accent-2);background:var(--mantle)}
+.diff.shut{display:none}
+.inap{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px;border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);flex:none}
+.sugg{display:flex;gap:6px;padding:8px 0 6px;flex:none;align-items:center}
+.sugg button{height:34px;padding:0 10px;border:1px solid var(--surface1);border-radius:3px;font-size:13px;color:var(--subtext1);display:flex;gap:8px;align-items:center;position:relative}
+.sugg button::after{content:"";position:absolute;inset:-5px 0}
+.sugg button.on{background:var(--surface0);border-color:var(--accent);color:var(--text)}
+.sugg button span{color:var(--overlay1);font-size:12px}
+.comp{display:flex;gap:8px;flex:none}
+.comp .in{flex:1;height:52px;border:1px solid var(--accent);border-radius:4px;display:flex;align-items:center;padding:0 14px;font-size:16px;background:var(--mantle)}
+.comp .btn{height:52px;min-width:52px}
+.comp .ic{width:22px;height:22px}
+
+/* ---------- approval ---------- */
+.appr{grid-template-columns:1fr 372px 258px}
+.apcard{border:1px solid var(--warn);border-radius:6px;background:var(--mantle);padding:0;display:flex;flex-direction:column;min-height:0}
+.apcard .ah{display:flex;align-items:center;gap:10px;background:var(--warn);color:var(--crust);padding:0 14px;height:34px;font-weight:700;flex:none;border-radius:5px 5px 0 0}
+.apcard .ab{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.cmd{border:1px solid var(--surface2);background:var(--crust);padding:14px 16px;font-size:18px;line-height:1.5;white-space:pre;border-left:3px solid var(--warn)}
+.cmd .p{color:var(--overlay1)}
+.apbtns{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:8px;margin-top:auto}
+.apbtns .btn{min-height:58px;font-size:15px}
+.opt{display:flex;gap:11px;align-items:flex-start;min-height:54px;padding:8px 10px;border:1px solid var(--surface1);border-radius:4px;text-align:left;width:100%}
+.opt .rb{color:var(--overlay1);font-weight:700;white-space:nowrap}
+.opt.on{border-color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 10%,transparent)}
+.opt.on .rb{color:var(--accent-2)}
+.th{position:relative;height:96px;border:1px solid var(--surface2);background:var(--mantle);overflow:hidden}
+.th i{position:absolute;border:1px solid var(--surface2);margin:1px}
+.th i.f{background:var(--surface0)}
+.th i.a{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.th i.w{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 30%,transparent)}
+.th.ngt{background:var(--night-bg)}
+@keyframes arrive{0%{transform:translateY(26px);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+.page.enter .apcard.main{animation:arrive .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shrink{from{width:100%}to{width:0}}
+.cd3{height:6px;background:var(--surface0);position:relative}
+.cd3 i{position:absolute;inset:0 auto 0 0;background:var(--accent);animation:shrink 4s linear infinite}
+
+/* ---------- usage ---------- */
+.usage{grid-template-columns:372px 1fr 344px;grid-template-rows:288px 1fr}
+.usage .mid{display:grid;grid-template-rows:118px 1fr 1fr;gap:18px;grid-row:1/3;min-height:0}
+.usage .rt{display:grid;grid-template-rows:150px 186px 1fr;gap:18px;grid-row:1/3;min-height:0}
+.hb{display:grid;grid-template-columns:104px 1fr 62px;gap:10px;align-items:center;height:26px;font-size:13px}
+.hb .v{text-align:right}
+.acct{display:flex;gap:10px;padding:9px 8px;border-top:1px solid var(--surface0);align-items:center}
+.acct:first-of-type{border-top:0}
+.acct.cur2{background:var(--surface0);border-left:3px solid var(--accent)}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--subtext0)}
+.lg i{display:inline-block;width:8px;height:8px;margin-right:6px}
+
+/* ---------- launch ---------- */
+.launch{grid-template-columns:1fr 372px}
+.ktabs{display:flex;gap:6px;height:46px;align-items:center;flex:none}
+.ktabs button{height:44px;padding:0 14px;border:1px solid var(--surface1);border-radius:4px;color:var(--subtext0);display:flex;gap:8px;align-items:center}
+.ktabs button.on{background:var(--surface0);border-color:var(--accent);color:var(--text);font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:10px;flex:1;min-height:0;margin-top:10px}
+.key{position:relative;border:1px solid var(--surface2);border-bottom-width:4px;border-radius:7px;background:var(--mantle);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--subtext1);transition:transform .07s;min-width:0;padding:14px 6px 4px}
+.key .ic{width:42px;height:42px;stroke-width:1.4}
+.key .kn{position:absolute;top:6px;left:9px;font-size:11px;color:var(--overlay1)}
+.key .led{position:absolute;top:10px;right:10px;color:var(--surface2)}
+.key .lb{font-size:13px;max-width:100%;text-align:center;line-height:1.25}
+.key .bdg{position:absolute;top:26px;right:30px;background:var(--danger);color:var(--crust);font-size:11px;font-weight:800;padding:0 5px;line-height:16px}
+.key.open{color:var(--text)}
+.key.open .led{color:var(--ok)}
+.key.focus{border-color:var(--accent)}
+.key.focus .led{color:var(--accent)}
+.key.focus .lb{color:var(--accent)}
+.key.mac .ic,.key.lnk .ic{width:28px;height:28px}
+.key.mac{background:transparent;border-style:dashed;border-bottom-style:solid}
+.key.fold .mini{display:grid;grid-template-columns:repeat(2,22px);gap:5px}
+.key.fold .mini .ic{width:22px;height:22px;stroke-width:1.6}
+.key:active,.key.pressed{transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px;background:var(--accent);border-color:var(--accent);color:var(--crust)}
+.key:active .kn,.key.pressed .kn,.key:active .lb,.key.pressed .lb,.key:active kbd,.key.pressed kbd{color:var(--crust);border-color:var(--crust);background:transparent}
+.key:active .led,.key.pressed .led{color:var(--crust)}
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ctl button{height:74px;border:1px solid var(--surface2);border-bottom-width:3px;border-radius:6px;background:var(--mantle);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--subtext1)}
+.ctl button .ic{width:24px;height:24px}
+.ctl button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--mantle))}
+.ctl button.red.on{border-color:var(--danger);color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--mantle))}
+.ctl button:active{transform:translateY(2px);border-bottom-width:1px;margin-bottom:2px}
+.win{display:flex;gap:10px;align-items:center;height:36px;border-top:1px solid var(--surface0);font-size:13px}
+.win:first-of-type{border-top:0}
+
+/* ---------- system ---------- */
+.sys{grid-template-columns:repeat(4,1fr);grid-template-rows:226px 190px 1fr}
+.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex:none}
+.sh .num{font-size:32px}
+.cores{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:8px;flex:none}
+.cores div{font-size:11.5px;color:var(--overlay1);display:flex;flex-direction:column;gap:3px}
+.dk{display:grid;grid-template-columns:86px 1fr 96px;gap:10px;align-items:center;height:32px;font-size:13px}
+.pt-h,.prow{display:grid;grid-template-columns:22px 1.5fr 70px 70px 1fr 80px 78px 96px;gap:10px;align-items:center}
+.pt-h{font-size:12px;color:var(--overlay1);height:22px;border-bottom:1px solid var(--surface0)}
+.prow{height:38px;border-bottom:1px solid var(--surface0);font-size:13.5px}
+.prow:last-child{border-bottom:0}
+.prow .end{height:30px;border:1px solid var(--surface2);border-radius:3px;font-size:12.5px;color:var(--subtext1);position:relative}
+.prow .end::after{content:"";position:absolute;inset:-7px 0}
+.prow.cf{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.prow.cf .end{border-color:var(--danger);background:var(--danger);color:var(--crust);font-weight:700}
+.prow.gone{opacity:.35;text-decoration:line-through}
+
+/* ---------- dev ---------- */
+.dev{grid-template-columns:1fr 1fr;grid-template-rows:318px 1fr}
+.sv{display:grid;grid-template-columns:12px 1.25fr 58px 84px 58px 146px;gap:10px;align-items:center;height:50px;border-top:1px solid var(--surface0);padding:0 4px}
+.sv:first-of-type{border-top:0}
+.sv.sel{background:var(--surface0)}
+.sv .acts{display:flex;gap:6px;justify-content:flex-end}
+.sv .btn{min-height:44px;width:44px;padding:0}
+.log{font-size:12.5px;line-height:21px;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log .t{color:var(--overlay0);margin-right:1ch}
+.gt{display:grid;grid-template-columns:1fr 1.9fr 76px 84px 40px;gap:10px;align-items:center;height:48px;border-top:1px solid var(--surface0);padding:0 4px;font-size:13.5px}
+.gt:first-of-type{border-top:0}
+.pr2{padding:8px 4px;border-top:1px solid var(--surface0);display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center}
+.pr2:first-of-type{border-top:0}
+.ck{display:inline-flex;gap:5px;align-items:center;font-size:12px;margin-right:10px;color:var(--subtext0)}
+
+/* ---------- focus ---------- */
+.focus{grid-template-columns:1fr 384px;grid-template-rows:auto auto 1fr auto}
+.fmain{grid-row:1/5;align-items:center;justify-content:center;gap:22px}
+#ftime{--c:32px}
+.pips{display:flex;gap:10px}
+.pips i{width:34px;height:12px;border:1px solid var(--surface2)}
+.pips i.done{background:var(--accent);border-color:var(--accent)}
+.pips i.now{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 30%,transparent 30%)}
+.note{font-size:14px;line-height:1.6;color:var(--subtext1)}
+
+/* ---------- planner ---------- */
+.plan{grid-template-columns:400px 1fr 340px;grid-template-rows:246px 1fr}
+.tl{position:relative;flex:1;min-height:0}
+.tl .hrl{position:absolute;left:0;right:0;border-top:1px solid var(--surface0);font-size:11.5px;color:var(--overlay1);padding-left:2px}
+.tl .ev{position:absolute;left:52px;right:4px;border-left:3px solid var(--accent-2);background:var(--surface0);padding:2px 9px;font-size:13px;overflow:hidden;line-height:1.35}
+.tl .ev.nx{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface0))}
+.tl .ev.past{opacity:.5}
+.tl .now{position:absolute;left:44px;right:0;border-top:2px solid var(--danger)}
+.tl .now::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;background:var(--danger)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1;min-height:0}
+.cal span{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;position:relative;border-radius:3px}
+.cal .dh{color:var(--overlay1);font-size:12px}
+.cal .o{color:var(--overlay0)}
+.cal .td{background:var(--accent);color:var(--crust);font-weight:800}
+.cal .evd::after{content:"";width:4px;height:4px;background:var(--accent-2);position:absolute;bottom:5px}
+.cal .td.evd::after{background:var(--crust)}
+.todo{display:flex;gap:10px;align-items:center;min-height:46px;border-top:1px solid var(--surface0);font-size:14px;width:100%;text-align:left}
+.todo:first-of-type{border-top:0}
+.todo .bx{font-weight:700;color:var(--overlay1);white-space:nowrap}
+.todo.done .bx{color:var(--ok)}
+.todo.done .tx{color:var(--overlay1);text-decoration:line-through}
+
+/* ---------- music ---------- */
+.music{grid-template-columns:452px 1fr 384px;grid-template-rows:300px 174px 1fr}
+.ctrl{display:flex;gap:10px;align-items:center;justify-content:center}
+.ctrl .btn{height:56px;min-width:64px}
+.ctrl .btn .ic{width:24px;height:24px}
+.qr{display:grid;grid-template-columns:28px 1fr 48px;gap:10px;align-items:center;height:51px;border-top:1px solid var(--surface0);padding:0 4px}
+.qr:first-of-type{border-top:0}
+.qr.np{background:var(--surface0);border-left:3px solid var(--accent)}
+.mx{display:grid;grid-template-columns:22px 82px 1fr 40px 44px;gap:10px;align-items:center;height:48px}
+.mx .btn{min-height:44px;width:44px;padding:0}
+.od{display:flex;gap:10px;align-items:center;height:44px;padding:0 10px;border:1px solid var(--surface1);border-radius:4px;width:100%;text-align:left;margin-bottom:6px}
+.od.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.meter{display:flex;gap:2px;height:16px;flex:none}
+.meter i{flex:1;background:var(--surface0)}
+.meter i.l{background:var(--ok)}.meter i.l.h{background:var(--warn)}
+
+/* ---------- feeds ---------- */
+.feeds{grid-template-columns:1fr 1fr;grid-template-rows:1fr 216px}
+.nt{display:grid;grid-template-columns:36px 1fr auto;gap:4px 12px;padding:9px 4px;border-top:1px solid var(--surface0);align-items:center}
+.nt:first-of-type{border-top:0}
+.nt>div{grid-column:2;grid-row:1}.nt>.mut{grid-column:2;grid-row:2}.nt .acts{grid-column:3}
+.nt .ai{grid-column:1;width:36px;height:36px;border:1px solid var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--subtext1);grid-row:1/3;align-self:start}
+.nt .acts{display:flex;gap:6px;grid-row:1/3}
+.nt .btn{min-height:44px;padding:0 10px;font-size:12.5px}
+.hooks{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:10px;flex:1;min-height:0}
+.hk{border:1px solid var(--surface1);border-top:3px solid var(--c,var(--surface2));padding:9px 11px;display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--mantle)}
+.hk .hv{font-size:25px;font-weight:800;letter-spacing:-.03em;color:var(--c,var(--text));line-height:1.15}
+.hist{display:flex;gap:3px;margin-top:auto}.hist i{flex:1;height:12px;background:var(--ok)}.hist i.x{background:var(--danger)}
+.hk .bar{flex:none;width:100%;display:block}
+.msp{position:relative;height:18px;display:block}.msp .chart{inset:0;gap:1px}
+.ev2{display:grid;grid-template-columns:74px 14px 1fr auto;gap:10px;height:31px;align-items:center;font-size:13px;border-top:1px solid var(--surface0)}
+.ev2:first-of-type{border-top:0}
+
+/* ---------- ambient ---------- */
+.page.amb{background:var(--night-bg);color:var(--night-fg);padding:0;display:flex;align-items:center;justify-content:center;transition:background .5s}
+.drift{display:flex;flex-direction:column;align-items:center;gap:26px;animation:drift 90s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(-70px,-34px)}33%{transform:translate(60px,-12px)}66%{transform:translate(-30px,30px)}100%{transform:translate(74px,18px)}}
+#aclock{--c:38px;--fg:var(--night-fg)}
+#aclock .bd i::after{display:none}
+.amb .inf{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:26px;font-size:13px;align-items:center}
+.amb .btn{background:transparent;border-color:var(--night-fg);color:var(--night-fg)}
+.amb.awake #aclock{--fg:var(--text)}
+.amb.awake{color:var(--subtext1)}
+.frame[data-screen="ambient"]{background:var(--night-bg)}
+#hsec .bd i::after,#u5 .bd i::after{display:none}
+.frame[data-screen="ambient"] .top,.frame[data-screen="ambient"] .bot{opacity:.28;transition:opacity .4s}
+
+/* ---------- overview ---------- */
+.over{grid-template-columns:1fr 388px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:10px;flex:1;min-height:0}
+.tile{border:1px solid var(--surface1);border-radius:5px;padding:7px 8px 5px;display:flex;flex-direction:column;gap:5px;text-align:left;min-width:0;background:var(--mantle)}
+.tile .th{flex:1;height:auto;border-color:var(--surface1);background:var(--base)}
+.tile .tn{display:flex;gap:7px;align-items:center;font-size:13px;height:20px}
+.tile .tn .n{color:var(--accent);font-weight:700}
+.tile.cur3{border-color:var(--accent)}
+.tile.add{border-style:dashed;background:transparent;color:var(--subtext0)}
+.tile.add .th{border-style:dashed;opacity:.6}
+.tile:active{transform:translateY(1px)}
+.set{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--surface0);font-size:13.5px}
+.set.first{border-top:0}
+.sgh{font-size:12.5px;color:var(--accent);margin:9px 0 1px}
+.sgh::before{content:"# ";color:var(--overlay1)}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 6px}
+.pal button{height:46px;border:1px solid var(--surface1);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--subtext0)}
+.pal button.on{border-color:var(--accent);color:var(--text)}
+.pal .sws{display:flex}.pal .sws i{width:11px;height:11px}
+
+/* ---------- overlays: banner, sheet, toast ---------- */
+.banner{position:absolute;top:44px;left:50%;width:820px;margin-left:-410px;z-index:20;transform:translateY(-140px);opacity:0;transition:transform .42s cubic-bezier(.2,.9,.2,1),opacity .2s;pointer-events:none}
+.banner.show{transform:none;opacity:1;pointer-events:auto}
+.banner .in{display:flex;align-items:center;gap:12px;background:var(--mantle);border:1px solid var(--warn);border-radius:6px;padding:8px 8px 8px 14px}
+.modal{position:absolute;inset:36px 0 46px;z-index:19;background:color-mix(in srgb,var(--crust) 74%,transparent);display:flex;align-items:flex-end;justify-content:center;padding:0 0 22px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.show{opacity:1;pointer-events:auto}
+.modal .apcard{width:720px;height:640px;transform:translateY(60px);transition:transform .4s cubic-bezier(.2,.9,.2,1)}
+.modal.show .apcard{transform:none}
+.toast{position:absolute;left:50%;bottom:58px;transform:translate(-50%,20px);background:var(--text);color:var(--base);padding:7px 14px;font-size:13px;font-weight:700;opacity:0;transition:all .25s;z-index:30;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes sync{0%{opacity:.55}100%{opacity:1}}
+.frame.sync .view{animation:sync .45s ease-out}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+.bar.blk{flex:none;width:100%}
+.colp{display:flex;flex-direction:column;gap:18px;min-height:0;min-width:0}
+.focus,.music,.feeds{grid-template-rows:none}
+.fmain{grid-row:auto}
+.apcard.q{border-color:var(--accent-2)}.apcard.q .ah{background:var(--accent-2)}
+.spin{display:inline-block;width:1ch;text-align:center}
+.srow{height:48px}
+.strip button[data-theme]{background:var(--base);color:var(--text);border-color:var(--surface2)}
+.strip button[data-theme].on{background:var(--base);color:var(--text);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pal button{background:var(--base)}
+.cal{grid-template-rows:22px repeat(5,1fr)}
+.whl{font-size:12.5px;line-height:1.35;margin-top:5px}
+</style>
+</head>
+<body>
+<div class="strip" id="strip">
+  <div class="ln"><span class="nm">CodeDeck <span>04 terminal</span> / fable</span><span>laptop theme</span><span id="themes" class="ln"></span><span class="sp"></span><button id="simbtn">simulate approval</button><button id="barebtn">hide strip (Esc)</button></div>
+  <div class="ln" id="jump"></div>
+</div>
+
+<div class="stage" id="stage"><div class="frame" id="frame" data-screen="home">
+
+<header class="top">
+  <span class="seg s1" id="logo">codedeck</span><span class="seg s2">mira@halcyon</span><span class="seg s3" id="crumb">~/home</span>
+  <span class="grow"></span>
+  <button class="chip" id="needchip"><span class="blink">!</span>1 needs approval</button>
+  <span class="ti"><i data-i="spark"></i>62% <span class="dim">1h45</span></span>
+  <span class="ti"><i data-i="wifi"></i>tailnet 14ms</span>
+  <span class="ti"><i data-i="bat"></i>78%</span>
+  <span class="ti clock" id="ttime">17:22</span>
+</header>
+
+<main class="view" id="view"><div class="track snap" id="track">
+
+<!-- ================= 1 HOME ================= -->
+<section class="page" data-screen="home"><div class="g home">
+  <div class="pane" style="grid-column:1/8">
+    <span class="pt"><b>1</b>clock</span><span class="pr">IST +05:30</span>
+    <div class="hello">good evening, <b>mira</b><span class="cur"></span></div>
+    <div class="row" style="align-items:flex-end;gap:18px">
+      <div class="big" id="hclock"></div>
+      <div class="big" id="hsec"></div>
+      <span class="grow"></span>
+      <div class="kv" style="align-self:center"><span>sunset</span><span>18:03</span><span>sunrise</span><span>07:02</span><span>uptime</span><span>6d 4h</span><span>tailnet</span><span class="ok">linked</span><span>deck</span><span>tab-a 81%</span></div>
+    </div>
+    <div class="row" style="margin-top:auto;gap:16px"><span class="l b">mon 21 dec 2026</span><span class="mut">week 52</span><span class="mut">day 355 of 365</span></div>
+    <div class="row s" style="margin-top:8px"><span class="dim">today</span><div class="bar thin" id="daybar" style="--v:72"><i></i></div><span class="mut" id="daypct">72%</span></div>
+  </div>
+  <div class="pane" style="grid-column:8/13">
+    <span class="pt"><b>2</b>weather</span><span class="pr">pune, updated 17:10</span>
+    <div class="row" style="gap:16px;align-items:flex-start">
+      <i data-i="pcloud" class="acc" style="width:66px;height:66px;stroke-width:1.2"></i>
+      <div class="num wnow">24°</div>
+      <div class="col" style="gap:3px;padding-top:2px"><span class="b l">partly cloudy</span><span class="mut s">feels 26°, humidity 58%</span><span class="s"><b>↑ 29°</b>&nbsp; <b class="mut">↓ 18°</b>&nbsp; <span class="dim">wind 9 km/h NW</span></span></div>
+    </div>
+    <div class="hours" id="hours"></div>
+  </div>
+  <div class="pane" style="grid-column:1/6">
+    <span class="pt"><b>3</b>now playing</span><span class="pr">tonearm on laptop speakers</span>
+    <div class="row grow" style="gap:16px">
+      <div class="art" id="art1" style="width:136px;height:136px"></div>
+      <div class="col grow" style="justify-content:space-between;align-self:stretch;padding:2px 0">
+        <div><div class="l b ell">Night Bus to Nowhere</div><div class="mut ell">Halden Row, Sodium Lights</div></div>
+        <div class="row s"><span class="mp-t b">2:14</span><div class="bar thin mp-b" style="--v:55"><i></i></div><span class="dim">4:05</span></div>
+        <div class="row" style="gap:6px"><button class="btn sq" aria-label="previous"><i data-i="prev"></i></button><button class="btn sq pri mp-pp" aria-label="pause"><i data-i="pause"></i></button><button class="btn sq" aria-label="next"><i data-i="next"></i></button><i data-i="vol" class="dim" style="margin-left:10px"></i><div class="bar thin" style="--v:64;--c:var(--accent-2)"><i></i></div><b class="s">64</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="pane" style="grid-column:6/10">
+    <span class="pt"><b>4</b>halcyon</span><span class="pr">load 1.82</span>
+    <div class="col" style="justify-content:space-between;flex:1">
+      <div class="vit"><i data-i="bat"></i><span class="mut">bat</span><div class="bar" style="--v:78;--c:var(--ok)"><i></i></div><span class="v">78%</span><span class="s dim">2h 40m left</span></div>
+      <div class="vit"><i data-i="cpu"></i><span class="mut">cpu</span><div class="bar" id="hcpub" style="--v:23"><i></i></div><span class="v" id="hcpu">23%</span><span class="msp"><span class="chart" id="hcpus"></span></span></div>
+      <div class="vit"><i data-i="mem"></i><span class="mut">mem</span><div class="bar" style="--v:59;--c:var(--accent-2)"><i></i></div><span class="v">59%</span><span class="s dim">9.4 / 16 G</span></div>
+      <div class="vit"><i data-i="temp"></i><span class="mut">tmp</span><div class="bar" id="htmpb" style="--v:54;--c:var(--warn)"><i></i></div><span class="v" id="htmp">54°</span><span class="msp"><span class="chart" id="htmps" style="--c:var(--warn)"></span></span></div>
+    </div>
+  </div>
+  <div class="pane" style="grid-column:10/13">
+    <span class="pt"><b>5</b>claude</span><span class="pr">claude1, max</span>
+    <div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:46px">62<span class="l mut">%</span></span><span class="mut s">of the 5 h window</span></div>
+    <div class="bar tall blk" style="--v:62;margin-top:9px"><i></i></div>
+    <div style="margin-top:9px">resets in <b class="acc">1 h 45 min</b></div>
+    <div class="row s" style="margin-top:auto"><span class="mut">week</span><div class="bar thin" style="--v:41;--c:var(--accent-2)"><i></i></div><b>41%</b></div>
+  </div>
+  <div class="pane" style="grid-column:1/9">
+    <span class="pt"><b>6</b>sessions</span><span class="pr">tap a row to open it</span>
+    <div class="row grow" style="gap:14px;align-items:stretch">
+      <div class="stat3"><span class="num">4</span><span class="mut">running</span><span class="num acc">2</span><span class="mut">working <span class="spin acc"></span></span><span class="num warn">1</span><span class="warn">needs you</span></div>
+      <div class="col grow" style="border-left:1px solid var(--surface0);padding-left:10px;justify-content:center" id="hsess"></div>
+    </div>
+  </div>
+  <div class="pane" style="grid-column:9/13">
+    <span class="pt"><b>7</b>next</span><span class="pr">3 of 8 done</span>
+    <div class="col grow" style="justify-content:space-between">
+      <div class="row"><span class="dim" style="width:42px">18:00</span><span class="grow ell b">design sync</span><span class="acc b" id="hnext">in 38 min</span></div>
+      <div class="row"><span class="dim" style="width:42px">21:00</span><span class="grow ell">deploy window, lumen-web</span></div>
+      <div class="row"><span class="dim" style="width:42px">todo</span><span class="grow ell">write refund remainder test</span></div>
+      <div class="row" style="gap:8px"><button class="btn grow" data-go="focus"><i data-i="timer"></i>start focus 25m</button><button class="btn" data-toggle><i data-i="dnd"></i>dnd</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 2 SESSIONS ================= -->
+<section class="page" data-screen="sessions"><div class="g sess">
+  <div class="pane">
+    <span class="pt"><b>1</b>sessions</span><span class="pr">4 live, 3 recent</span>
+    <div class="filt"><button class="on">all 7</button><button>live 4</button><button>needs you 2</button><button>ended 2</button></div>
+    <div id="slist" class="grow"></div>
+    <button class="btn" style="margin-top:8px"><i data-i="plus"></i>new session on halcyon</button>
+  </div>
+  <div class="pane on">
+    <span class="pt"><b>2</b>fix partial refund rounding</span><span class="pr">ctx 48%, 18 min</span>
+    <div class="convh"><span class="tag">orbit-api</span><span class="tag">tmux 2:1</span><span class="tag">opus</span><span class="tag"><i data-i="branch" style="width:13px;height:13px"></i> fix/refund-rounding</span><span class="grow"></span><span class="st a">!</span><span class="warn s b">needs approval</span></div>
+    <div class="conv" id="conv">
+      <div class="msg user">partial refunds are off by a cent on some orders. find it and fix it, with a test.</div>
+      <div class="md"><p>Found it. <code>roundRefund()</code> rounds every line, then adds them up, so three lines at 33.335 drift by a cent.</p><h4>Plan</h4><ol><li><b>1.</b> Round once, on the refund total.</li><li><b>2.</b> Give the leftover cent to the largest line, so the lines still add up.</li></ol></div>
+      <div class="tool exp" id="difft"><span class="sg ok">✓</span><span class="tn">Edit</span><span class="grow ell">src/lib/money.js</span><span class="ok">+3</span><span class="dan">−2</span><span class="dim" id="diffc">▾ hide diff</span></div>
+      <div class="diff" id="diff"><div class="h">@@ src/lib/money.js  roundRefund()</div><div><span class="ln">41</span>  export function roundRefund(lines, rate) {</div><div class="r"><span class="ln">42</span>-   return lines.map(l =&gt; round2(l.total * rate))</div><div class="r"><span class="ln">43</span>-     .reduce((a, b) =&gt; a + b, 0)</div><div class="a"><span class="ln">42</span>+   const raw = lines.reduce((a, l) =&gt; a + l.total * rate, 0)</div><div class="a"><span class="ln">43</span>+   const total = round2(raw)</div><div class="a"><span class="ln">44</span>+   return spreadRemainder(lines, rate, total)</div></div>
+      <div class="tool"><span class="sg ok">✓</span><span class="tn">Bash</span><span class="grow ell">npm test -- refunds</span><span class="dim">42 passed, 2.1 s</span></div>
+      <div class="tool"><span class="sg acc spin"></span><span class="tn">Bash</span><span class="grow ell">npm run lint</span><span class="acc" id="lintt">running 4 s</span></div>
+      <div class="inap" id="inap"><span class="st a">!</span><span class="b ac2">Bash</span><span class="grow ell">npx prisma migrate deploy --schema prisma/schema.prisma</span><button class="btn" data-ap="deny">deny</button><button class="btn" data-ap="open">details</button><button class="btn pri" data-ap="allow">allow</button></div>
+    </div>
+    <div class="sugg"><span class="dim s">commands</span><button class="on">/review <span>review the diff</span></button><button>/resume <span>pick a session</span></button><button>/release-notes</button><button>/rewind</button><span class="grow"></span><span class="dim s"><kbd>tab</kbd> to complete</span></div>
+    <div class="comp">
+      <button class="btn" aria-label="dictate"><i data-i="mic"></i></button>
+      <div class="in"><span>/re</span><span class="cur"></span><span class="grow"></span><span class="dim s">reply to tmux 2:1</span></div>
+      <button class="btn dng" aria-label="stop"><i data-i="stop"></i></button>
+      <button class="btn pri" aria-label="send"><i data-i="send"></i></button>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 3 APPROVAL ================= -->
+<section class="page" data-screen="approval"><div class="g appr">
+  <div class="col" style="padding:0 10px 10px 0;min-height:0"><div class="apcard main shadowbox" id="apmain" style="flex:1"></div></div>
+  <div class="col" style="gap:18px;min-height:0">
+    <div class="apcard q" style="flex:1">
+      <div class="ah"><span>?</span><span class="grow">claude is asking</span><span class="s">pocket-ledger</span></div>
+      <div class="ab" style="gap:8px">
+        <div class="s mut">csv import: dedupe rules, tmux 3:2</div>
+        <div style="font-size:16px;line-height:1.45">Two rows match on date and amount but have different memos. What should the importer do?</div>
+        <div class="col" style="gap:6px" id="opts">
+          <button class="opt on"><span class="rb">(1)</span><span><b>Keep both and flag them</b><br><span class="s mut">recommended, nothing is lost</span></span></button>
+          <button class="opt"><span class="rb">(2)</span><span><b>Merge, keep the longer memo</b></span></button>
+          <button class="opt"><span class="rb">(3)</span><span><b>Skip the later row</b></span></button>
+          <button class="opt"><span class="rb">(4)</span><span><b>Ask me for each file</b></span></button>
+          <button class="opt" style="border-style:dashed"><span class="rb">(5)</span><span><b>Something else</b><br><span class="s mut">hold the mic and say it</span></span></button>
+        </div>
+        <button class="btn pri" id="ansbtn" style="margin-top:auto;min-height:52px">send answer 1</button>
+      </div>
+    </div>
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>!</b>auto-switch</span><span class="pr">when you are on another page</span>
+      <div class="row"><span class="grow">opening approval in <b class="acc" id="cd3n">3</b></span><button class="btn">stay</button><button class="btn on">go now</button></div>
+      <div class="cd3" style="margin-top:9px"><i></i></div>
+    </div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>i</b>where it shows up</span>
+    <div class="col grow" style="justify-content:space-between" id="where"></div>
+  </div>
+</div></section>
+
+<!-- ================= 4 USAGE ================= -->
+<section class="page" data-screen="usage"><div class="g usage">
+  <div class="pane on" style="grid-column:1;grid-row:1">
+    <span class="pt"><b>1</b>five-hour window</span><span class="pr">claude1</span>
+    <div class="row" style="align-items:flex-end;gap:16px"><div class="big" id="u5" style="--c:14px;--fg:var(--accent)"></div><span class="grow"></span><div class="kv"><span>started</span><span>14:07</span><span>resets at</span><span class="b">19:07</span><span>resets in</span><span class="b acc">1 h 45 min</span></div></div>
+    <div class="bar tall blk" style="--v:62;--m:65;margin-top:14px"><i></i><u></u></div>
+    <div class="row xs dim" style="justify-content:space-between;margin-top:6px"><span>14:07</span><span>│ now, 65% of the window gone</span><span>19:07</span></div>
+    <div class="s" style="margin-top:8px"><span class="ok b">on pace.</span> You reach the reset with about 5% left.</div>
+    <div class="chartw" style="margin-top:10px"><div class="chart" id="c5"></div></div>
+  </div>
+  <div class="pane" style="grid-column:1;grid-row:2">
+    <span class="pt"><b>2</b>weekly limit</span><span class="pr">resets thu 09:30</span>
+    <div class="row" style="align-items:baseline;gap:10px"><span class="num" style="font-size:46px">41<span class="l mut">%</span></span><span class="mut s">all models, 2 d 16 h to the reset</span></div>
+    <div class="bar tall blk" style="--v:41;--m:62;--c:var(--accent-2);margin-top:10px"><i></i><u></u></div>
+    <div class="hb" style="margin-top:12px"><span class="mut">opus only</span><div class="bar" style="--v:58;--c:var(--warn)"><i></i></div><span class="v b">58%</span></div>
+    <div class="hb"><span class="mut">sonnet only</span><div class="bar" style="--v:22;--c:var(--accent-2)"><i></i></div><span class="v b">22%</span></div>
+    <div class="hb"><span class="mut">haiku only</span><div class="bar" style="--v:4;--c:var(--subtext0)"><i></i></div><span class="v b">4%</span></div>
+    <div style="border:1px solid var(--warn);border-left-width:3px;padding:9px 12px;margin-top:auto;background:color-mix(in srgb,var(--warn) 8%,transparent)">
+      <div class="row" style="align-items:baseline"><span class="warn grow">opus runs out in</span><span class="warn num" style="font-size:24px">1 d 5 h</span></div>
+      <div class="s mut" style="margin-top:4px">At this pace that is tue 22:30, a day and a half before the reset. claude2 has 82% left.</div>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn grow">switch to claude2</button><button class="btn">use sonnet</button></div>
+  </div>
+  <div class="mid" style="grid-column:2">
+    <div class="g" style="grid-template-columns:1fr 1fr;height:auto">
+      <div class="pane"><span class="pt"><b>3</b>tokens today</span>
+        <div class="row" style="align-items:baseline"><span class="num" style="font-size:36px">4.82M</span><span class="ok s">+18% vs sun</span></div>
+        <div class="s mut" style="margin-top:auto">1.10M in, 0.42M out<br>3.30M read from cache</div></div>
+      <div class="pane"><span class="pt"><b>4</b>this week</span>
+        <div class="row" style="align-items:baseline"><span class="num" style="font-size:36px">31.4M</span><span class="mut s">since thu</span></div>
+        <div class="s mut" style="margin-top:auto">7.2M in, 2.9M out<br>21.3M read from cache</div></div>
+    </div>
+    <div class="pane"><span class="pt"><b>5</b>last 7 days</span><span class="pr">million tokens a day</span>
+      <div class="chartw"><div class="chart" id="c7" style="gap:14px;padding:0 10px"></div></div>
+      <div class="axis" id="c7a" style="padding:0 10px"></div>
+    </div>
+    <div class="pane"><span class="pt"><b>6</b>today by hour</span><span class="pr">busiest 15:00, 0.71M</span>
+      <div class="chartw"><div class="chart" id="c24" style="gap:4px"></div></div>
+      <div class="axis"><span>00</span><span>06</span><span>12</span><span class="acc">17 now</span><span>23</span></div>
+    </div>
+  </div>
+  <div class="rt" style="grid-column:3">
+    <div class="pane"><span class="pt"><b>7</b>by model</span><span class="pr">today</span>
+      <div class="col grow" style="justify-content:space-around">
+        <div class="hb"><span>opus</span><div class="bar" style="--v:64"><i></i></div><span class="v">3.08M</span></div>
+        <div class="hb"><span>sonnet</span><div class="bar" style="--v:29;--c:var(--accent-2)"><i></i></div><span class="v">1.40M</span></div>
+        <div class="hb"><span>haiku</span><div class="bar" style="--v:7;--c:var(--subtext0)"><i></i></div><span class="v">0.34M</span></div>
+      </div>
+    </div>
+    <div class="pane"><span class="pt"><b>8</b>by project</span><span class="pr">today</span>
+      <div class="col grow" style="justify-content:space-around" id="uproj"></div>
+    </div>
+    <div class="pane"><span class="pt"><b>9</b>accounts</span><span class="pr">3 signed in</span>
+      <div class="col grow" style="justify-content:space-between" id="accts"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 5 LAUNCH ================= -->
+<section class="page" data-screen="launch"><div class="g launch">
+  <div class="pane">
+    <span class="pt"><b>1</b>keys</span><span class="pr">a tap opens or focuses it on halcyon</span>
+    <div class="ktabs"><button class="on">apps</button><button>work</button><button><i data-i="rec"></i>stream</button><button>links</button><button aria-label="add key page"><i data-i="plus"></i></button><span class="grow"></span><span class="s dim" id="lastkey">last: focused VS Code, 17:21</span></div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <div class="colp">
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>2</b>controls</span>
+      <div class="ctl" id="ctl"></div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn sq" aria-label="volume down"><i data-i="minus"></i></button><i data-i="vol" class="dim"></i><div class="bar tall" style="--v:64;--c:var(--accent-2)"><i></i></div><b style="width:26px;text-align:right">64</b><button class="btn sq" aria-label="volume up"><i data-i="plus"></i></button></div>
+    </div>
+    <div class="pane grow">
+      <span class="pt"><b>3</b>open on halcyon</span><span class="pr">workspace 2 of 4</span>
+      <div class="col grow" style="justify-content:space-between" id="wins"></div>
+    </div>
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>4</b>recent</span>
+      <div class="s mut" style="line-height:23px" id="klog"><div><span class="dim">17:21</span> focused VS Code</div><div><span class="dim">17:14</span> ran macro "new claude pane"</div><div><span class="dim">17:02</span> screenshot saved to ~/Pictures</div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 6 SYSTEM ================= -->
+<section class="page" data-screen="system"><div class="g sys">
+  <div class="pane" style="grid-column:1/3">
+    <span class="pt"><b>1</b>cpu</span><span class="pr">8 cores, 4.2 GHz, load 1.82 1.40 1.12</span>
+    <div class="sh"><span class="num acc" id="scpu">23%</span><span class="mut s">user 17, system 6</span><span class="grow"></span><span class="s"><i data-i="temp" style="width:14px;height:14px" class="dim"></i> <b id="stmp">54°</b></span></div>
+    <div class="chartw"><div class="chart" id="ccpu"></div></div>
+    <div class="cores" id="cores"></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>2</b>memory</span><span class="pr">16 G</span>
+    <div class="sh"><span class="num ac2" id="smem">9.4G</span><span class="mut s">59% used</span></div>
+    <div class="chartw"><div class="chart" id="cmem" style="--c:var(--accent-2)"></div></div>
+    <div class="hb" style="grid-template-columns:44px 1fr 48px;margin-top:8px"><span class="mut">swap</span><div class="bar thin" style="--v:12;--c:var(--subtext0)"><i></i></div><span class="v">0.5G</span></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>3</b>gpu</span><span class="pr">integrated, 4 G</span>
+    <div class="sh"><span class="num" id="sgpu">11%</span><span class="mut s">vram 1.3G</span></div>
+    <div class="chartw"><div class="chart" id="cgpu" style="--c:var(--subtext1)"></div></div>
+    <div class="hb" style="grid-template-columns:44px 1fr 48px;margin-top:8px"><span class="mut">vram</span><div class="bar thin" style="--v:32;--c:var(--subtext0)"><i></i></div><span class="v">32%</span></div>
+  </div>
+  <div class="pane" style="grid-column:1/3">
+    <span class="pt"><b>4</b>network</span><span class="pr">wlan0, tailscale0</span>
+    <div class="row grow" style="gap:16px;align-items:stretch">
+      <div class="col grow"><div class="sh" style="margin-bottom:6px"><i data-i="down" class="ok"></i><span class="num ok" style="font-size:24px" id="sdn">3.4</span><span class="mut s">MB/s down</span><span class="grow"></span><span class="dim xs">peak 11.2</span></div><div class="chartw"><div class="chart" id="cdn" style="--c:var(--ok)"></div></div></div>
+      <div class="col grow"><div class="sh" style="margin-bottom:6px"><i data-i="up" class="ac2"></i><span class="num ac2" style="font-size:24px" id="sup">0.6</span><span class="mut s">MB/s up</span><span class="grow"></span><span class="dim xs">peak 2.8</span></div><div class="chartw"><div class="chart" id="cup" style="--c:var(--accent-2)"></div></div></div>
+    </div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>5</b>ping</span><span class="pr">1.1.1.1</span>
+    <div class="sh" style="margin-bottom:6px"><span class="num" style="font-size:24px" id="sping">18</span><span class="mut s">ms, loss 0%</span></div>
+    <div class="chartw"><div class="chart" id="cping" style="--c:var(--warn)"></div></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>6</b>disks</span>
+    <div class="col grow" style="justify-content:space-around">
+      <div class="dk"><span>/</span><div class="bar" style="--v:68"><i></i></div><span class="mut" style="text-align:right">174 / 256G</span></div>
+      <div class="dk"><span>/home</span><div class="bar" style="--v:41;--c:var(--accent-2)"><i></i></div><span class="mut" style="text-align:right">210 / 512G</span></div>
+      <div class="dk"><span>/mnt/vault</span><div class="bar" style="--v:87;--c:var(--warn)"><i></i></div><span class="warn" style="text-align:right">870G / 1T</span></div>
+      <div class="s dim">nvme0 write 12 MB/s, read 3 MB/s</div>
+    </div>
+  </div>
+  <div class="pane" style="grid-column:1/4">
+    <span class="pt"><b>7</b>heaviest processes</span><span class="pr">212 running, sorted by cpu</span>
+    <div class="pt-h"><span></span><span>name</span><span>pid</span><span>cpu</span><span></span><span>memory</span><span>time</span><span></span></div>
+    <div id="procs"></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>8</b>sensors</span>
+    <div class="col grow" style="justify-content:space-around">
+      <div class="dk" style="grid-template-columns:70px 1fr 50px"><span class="mut">cpu</span><div class="bar thin" style="--v:54;--c:var(--warn)"><i></i></div><b style="text-align:right">54°</b></div>
+      <div class="dk" style="grid-template-columns:70px 1fr 50px"><span class="mut">nvme</span><div class="bar thin" style="--v:41;--c:var(--ok)"><i></i></div><b style="text-align:right">41°</b></div>
+      <div class="dk" style="grid-template-columns:70px 1fr 50px"><span class="mut">fan</span><div class="bar thin" style="--v:36;--c:var(--subtext0)"><i></i></div><b style="text-align:right">2100</b></div>
+      <div class="dk" style="grid-template-columns:70px 1fr 50px"><span class="mut">battery</span><div class="bar thin" style="--v:78;--c:var(--ok)"><i></i></div><b style="text-align:right">78%</b></div>
+      <div class="s dim">drawing 11.4 W, 2 h 40 m left</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 7 DEV ================= -->
+<section class="page" data-screen="dev"><div class="g dev">
+  <div class="pane">
+    <span class="pt"><b>1</b>dev servers</span><span class="pr">3 up, 1 failing, 1 stopped</span>
+    <div id="servers" class="col grow" style="justify-content:space-between"></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>2</b>git</span><span class="pr">~/code</span>
+    <div id="git" class="col grow" style="justify-content:space-between"></div>
+  </div>
+  <div class="pane on">
+    <span class="pt"><b>3</b>log: orbit-api :4000</span><span class="pr">following <span class="spin"></span></span>
+    <div class="log" id="log"></div>
+    <div class="row" style="margin-top:8px;gap:8px"><button class="btn">pause</button><button class="btn">errors only</button><span class="grow"></span><button class="btn"><i data-i="term"></i>open in tmux</button></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>4</b>pull requests and checks</span><span class="pr">4 open</span>
+    <div id="prs" class="col grow" style="justify-content:space-between"></div>
+  </div>
+</div></section>
+
+<!-- ================= 8 FOCUS ================= -->
+<section class="page" data-screen="focus"><div class="g focus">
+  <div class="pane on col fmain">
+    <span class="pt"><b>1</b>deep work</span><span class="pr">block 3 of 4, 25 min</span>
+    <div class="mut">working on</div>
+    <div style="font-size:22px;font-weight:700;margin-top:-14px;text-align:center">refunds: round once, spread the remainder</div>
+    <div class="big" id="ftime" style="--fg:var(--accent)"></div>
+    <div style="width:600px"><div class="bar tall blk" id="fbar" style="--v:29"><i></i></div>
+      <div class="row xs dim" style="justify-content:space-between;margin-top:6px"><span>started 17:15</span><span>break at 17:40</span></div></div>
+    <div class="row" style="gap:14px"><div class="pips"><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div><span class="mut s">2 done today, 50 min of focus</span></div>
+    <div class="row" style="gap:8px"><button class="btn pri" id="fpp" style="min-width:150px;min-height:52px"><i data-i="pause"></i>pause</button><button class="btn" style="min-height:52px">+5 min</button><button class="btn" style="min-height:52px">skip to break</button><button class="btn dng" style="min-height:52px">end</button></div>
+  </div>
+  <div class="colp">
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>2</b>next</span>
+      <div class="row"><span class="dim" style="width:46px">17:40</span><span class="grow">break, 5 min</span></div>
+      <div class="row" style="margin-top:6px"><span class="dim" style="width:46px">17:45</span><span class="grow ell">block 4: refund remainder test</span></div>
+      <div class="row" style="margin-top:6px"><span class="dim" style="width:46px">18:00</span><span class="grow b">design sync</span><span class="acc s">38 min</span></div>
+    </div>
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>3</b>do not disturb</span><span class="pr ok">on until 17:40</span>
+      <div class="set first"><span class="grow">mute laptop notifications</span><button class="tog on" aria-label="toggle"></button></div>
+      <div class="set"><span class="grow">let approvals through</span><button class="tog on" aria-label="toggle"></button></div>
+      <div class="s dim" style="margin-top:4px">6 notifications held back so far</div>
+    </div>
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>4</b>sessions</span><span class="pr">2 working</span>
+      <div class="srow" style="padding:0"><span class="st w spin"></span><span class="grow ell">checkout to app router</span><span class="dim s">6 m</span></div>
+      <div class="srow" style="padding:0"><span class="st w spin"></span><span class="grow ell">offline queue for receipts</span><span class="dim s">14 m</span></div>
+    </div>
+    <div class="pane grow">
+      <span class="pt"><b>5</b>note</span><span class="pr">saved to ~/notes/today.md</span>
+      <div class="note">- remainder goes to the largest line, ties by line order<br>- ask noor: do tax lines get a share?<br>- do not touch the invoice pdf today<span class="cur"></span></div>
+      <div class="row" style="margin-top:auto"><button class="btn"><i data-i="mic"></i>dictate</button><span class="grow"></span><span class="dim s">3 lines</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 9 PLANNER ================= -->
+<section class="page" data-screen="planner"><div class="g plan">
+  <div class="pane" style="grid-row:1/3">
+    <span class="pt"><b>1</b>today</span><span class="pr">mon 21 dec, 8 events</span>
+    <div class="tl" id="agenda"></div>
+  </div>
+  <div class="pane on">
+    <span class="pt"><b>2</b>next meeting</span><span class="pr">starts 18:00</span>
+    <div class="row grow" style="gap:22px;align-items:center">
+      <div class="col" style="gap:8px"><span class="mut s">starts in</span><div class="big" id="pcount" style="--c:15px;--fg:var(--accent)"></div><span class="dim xs">min : sec</span></div>
+      <div class="col grow" style="gap:4px"><div style="font-size:22px;font-weight:700">design sync</div><div class="mut">18:00 to 18:45, room "lumen" on video</div><div class="s">ilya, noor, tessa <span class="dim">and you</span></div><div class="s dim">agenda: checkout empty states, refund copy</div></div>
+    </div>
+    <div class="row" style="gap:8px"><button class="btn pri grow"><i data-i="laptop"></i>join on laptop</button><button class="btn">open notes</button><button class="btn">remind at 17:55</button></div>
+  </div>
+  <div class="pane" style="grid-row:1/3;grid-column:3">
+    <span class="pt"><b>4</b>checklist</span><span class="pr" id="todoc">3 of 8</span>
+    <div class="bar thin blk" id="todob" style="--v:37.5;--c:var(--ok);margin-bottom:6px"><i></i></div>
+    <div id="todos" class="col grow"></div>
+    <button class="btn" style="margin-top:8px"><i data-i="plus"></i>add, or hold mic to say it</button>
+  </div>
+  <div class="pane" style="grid-column:2">
+    <span class="pt"><b>3</b>december 2026</span><span class="pr">week 52</span>
+    <div class="row grow" style="gap:16px;align-items:stretch">
+      <div class="cal" id="cal"></div>
+      <div class="col" style="width:176px;border-left:1px solid var(--surface0);padding-left:14px;gap:9px;justify-content:center">
+        <div><div class="dim xs">tue 22</div><div class="s">sprint review 11:00</div></div>
+        <div><div class="dim xs">wed 23</div><div class="s">release 2.8 freeze</div></div>
+        <div><div class="dim xs">thu 24</div><div class="s">claude week resets 09:30</div></div>
+        <div><div class="dim xs">fri 25</div><div class="s">day off</div></div>
+        <div class="row" style="gap:6px;margin-top:6px"><button class="btn sq" aria-label="previous month"><i data-i="chev" style="transform:scaleX(-1)"></i></button><button class="btn sq" aria-label="next month"><i data-i="chev"></i></button></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 10 MUSIC ================= -->
+<section class="page" data-screen="music"><div class="g music">
+  <div class="pane on" style="align-items:center">
+    <span class="pt"><b>1</b>now playing</span><span class="pr">tonearm</span>
+    <div class="art" id="art2" style="width:296px;height:296px;margin-top:6px"></div>
+    <div style="font-size:24px;font-weight:700;margin-top:16px;text-align:center">Night Bus to Nowhere</div>
+    <div class="mut l">Halden Row</div>
+    <div class="dim s">Sodium Lights, 2024</div>
+    <div class="chartw" style="width:100%;height:56px;flex:none;margin-top:auto;border:0;background:none"><div class="chart" id="cava" style="gap:3px;--c:var(--accent-soft)"></div></div>
+    <div class="row" style="width:100%;margin-top:10px"><span class="mp-t b">2:14</span><div class="bar mp-b" style="--v:55"><i></i></div><span class="dim">4:05</span></div>
+    <div class="ctrl" style="margin-top:14px;width:100%"><button class="btn" aria-label="like"><i data-i="heart"></i></button><button class="btn" aria-label="previous"><i data-i="prev"></i></button><button class="btn pri mp-pp" style="min-width:110px" aria-label="pause"><i data-i="pause"></i></button><button class="btn" aria-label="next"><i data-i="next"></i></button><button class="btn on" aria-label="repeat"><i data-i="restart"></i></button></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>2</b>queue</span><span class="pr">late shift, 41 tracks</span>
+    <div id="queue" class="col grow"></div>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="btn grow on">late shift</button><button class="btn grow">rain code</button><button class="btn grow">no words</button></div>
+  </div>
+  <div class="colp">
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>3</b>mixer</span><span class="pr">per app</span>
+      <div id="mixer"></div>
+    </div>
+    <div class="pane" style="flex:none">
+      <span class="pt"><b>4</b>output</span>
+      <button class="od on"><i data-i="laptop"></i><span class="grow">laptop speakers</span><span class="acc s">in use</span></button>
+      <button class="od"><i data-i="phones"></i><span class="grow">aria buds</span><span class="dim s">bluetooth, 80%</span></button>
+      <button class="od" style="margin-bottom:0"><i data-i="monitor"></i><span class="grow">desk monitor</span><span class="dim s">hdmi</span></button>
+    </div>
+    <div class="pane grow">
+      <span class="pt"><b>5</b>microphone</span><span class="pr">usb condenser</span>
+      <div class="row" style="gap:10px"><button class="btn dng" id="micbtn" style="min-height:56px;min-width:150px"><i data-i="micoff"></i><span>muted</span></button><div class="col grow" style="gap:6px"><div class="meter" id="meter"></div><div class="row xs dim" style="justify-content:space-between"><span>input level</span><span>gain 70%</span></div></div></div>
+      <div class="set first" style="margin-top:10px"><span class="grow">mute when the deck sleeps</span><button class="tog on" aria-label="toggle"></button></div>
+      <div class="s dim" style="margin-top:auto">Discord is asking for the mic. It stays muted until you unmute here.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 11 FEEDS ================= -->
+<section class="page" data-screen="feeds"><div class="g feeds">
+  <div class="pane">
+    <span class="pt"><b>1</b>laptop notifications</span><span class="pr">6 held by do not disturb</span>
+    <div id="notifs" class="col grow" style="justify-content:space-between"></div>
+    <div class="row" style="margin-top:6px;gap:8px"><button class="btn grow">dismiss all</button><button class="btn">mute for 1 h</button></div>
+  </div>
+  <div class="colp">
+    <div class="pane grow">
+      <span class="pt"><b>2</b>webhooks</span><span class="pr">POST halcyon:7411/push</span>
+      <div class="hooks" id="hooks"></div>
+    </div>
+    <div class="pane" style="flex:none;height:216px">
+      <span class="pt"><b>3</b>events</span><span class="pr">today</span>
+      <div id="events" class="col grow" style="justify-content:space-between"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 12 AMBIENT ================= -->
+<section class="page amb" data-screen="ambient" id="amb">
+  <div class="drift">
+    <div class="big" id="aclock"></div>
+    <div style="font-size:18px;letter-spacing:.08em">mon 21 dec <span style="opacity:.6">· 24° clear · moon ◐ 61%</span></div>
+  </div>
+  <div class="inf"><span><span class="spin"></span> 2 sessions working</span><span>claude 62%, resets 19:07</span><span>next 18:00 design sync</span><button class="btn" id="wakebtn">show how an approval wakes it</button></div>
+</section>
+
+<!-- ================= 13 OVERVIEW ================= -->
+<section class="page" data-screen="overview"><div class="g over">
+  <div class="pane">
+    <span class="pt"><b>1</b>pages</span><span class="pr">tap to open, hold and drag to reorder</span>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <div class="pane">
+    <span class="pt"><b>2</b>settings</span><span class="pr">codedeck 0.4</span>
+    <div class="sgh" style="margin-top:0">theme</div>
+    <div class="set first"><span class="grow">follow laptop theme</span><button class="tog on" id="followtog" aria-label="follow laptop theme"></button></div>
+    <div class="s dim" id="synced">synced from halcyon, wallpaper dusk-peony.jpg</div>
+    <div class="pal" id="pal"></div>
+    <div class="sgh">pages</div>
+    <div class="set first"><span class="grow">switch page on events</span><span class="dim s">approvals, calls</span><button class="tog on" aria-label="toggle"></button></div>
+    <div class="set"><span class="grow">page order</span><span class="dim s">13 shown, 6 more to add</span></div>
+    <div class="sgh">night</div>
+    <div class="set first"><span class="grow">ambient clock 23:00 to 07:00</span><button class="tog on" aria-label="toggle"></button></div>
+    <div class="set"><span class="grow">wake for approvals</span><button class="tog on" aria-label="toggle"></button></div>
+    <div class="sgh">sounds</div>
+    <div class="set first"><span class="grow">approval chime</span><button class="tog on" aria-label="toggle"></button></div>
+    <div class="set"><span class="grow">key click</span><button class="tog" aria-label="toggle"></button></div>
+    <div class="sgh">paired laptop</div>
+    <div class="set first"><span class="led ok pulse"></span><span class="grow">halcyon <span class="dim s">100.84.12.7, tailnet</span></span><button class="btn dng">unpair</button></div>
+  </div>
+</div></section>
+
+</div></main>
+
+<footer class="bot"><span class="mode" id="mode">NORMAL</span><nav id="tabs"></nav><span class="hint"><kbd>←</kbd><kbd>→</kbd></span></footer>
+
+<div class="banner" id="banner"><div class="in shadowbox"><span class="st a">!</span><div class="col grow" style="min-width:0"><span class="s mut">orbit-api wants to run <b class="ac2">Bash</b></span><span class="ell b">npx prisma migrate deploy --schema prisma/schema.prisma</span></div><button class="btn" data-ap="deny">deny</button><button class="btn" data-ap="open">details</button><button class="btn pri" data-ap="allow">allow</button></div></div>
+<div class="modal" id="modal"><div class="apcard shadowbox" id="apmodal"></div></div>
+<div class="toast" id="toast"></div>
+</div></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- icon set: one hand-drawn family, square caps, 24 grid ---------- */
+const P={
+play:'M7 5v14l12-7z',pause:'M8 5v14M16 5v14',next:'M5 5v14l10-7zM19 5v14',prev:'M19 5v14L9 12zM5 5v14',
+vol:'M4 9h4l5-4v14l-5-4H4zM17 9c1.5 1.7 1.5 4.3 0 6M19.5 6.5c3 3.2 3 7.8 0 11',
+mute:'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',
+mic:'M9 3h6v10H9zM5 11c0 4 3 6 7 6s7-2 7-6M12 17v4M8 21h8',
+micoff:'M9 3h6v10H9zM5 11c0 4 3 6 7 6s7-2 7-6M12 17v4M8 21h8M3 3l18 18',
+send:'M4 12h15M12 5l7 7-7 7',stop:'M6 6h12v12H6z',
+bat:'M3 8h16v8H3zM19 10.5h2v3h-2zM5.5 10.5h8v3h-8z',
+cpu:'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4',
+mem:'M3 8h18v8H3zM7 8v8M11 8v8M15 8v8M6 16v3M18 16v3',
+temp:'M10 3h4v11l2 2v3l-2 2h-4l-2-2v-3l2-2zM12 9v8',
+wifi:'M3 9c5-5 13-5 18 0M6.5 12.5c3.2-3 7.8-3 11 0M10 16c1.2-1 2.8-1 4 0M12 19.5v.5',
+sun:'M9 9h6v6H9zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+cloud:'M6 18h12l3-3v-2l-3-3h-2l-1-3-3-2h-2L7 7 6 10H5l-2 3v2z',
+pcloud:'M8 2v2M2.5 8h2M4 4l1.4 1.4M12.6 5.4L14 4M5.5 10.5a3 3 0 0 1 5.5-3.3M8 21h10l3-2.5v-2L18 14h-2l-1-2-3-1-3 1.5-1 2.5-2 1.5v2z',
+rain:'M6 15h12l3-2.5v-2L18 8h-2l-1-2-3-1-3 1.5L8 9l-3 1.5-1 2zM8 18l-1 3M12 18l-1 3M16 18l-1 3',
+moon:'M19 14A8 8 0 0 1 10 5a8 8 0 1 0 9 9z',
+bell:'M6 17v-6c0-4 2-6 6-6s6 2 6 6v6l2 2H4zM10 22h4',
+lock:'M6 11h12v9H6zM9 11V7c0-2 1-3 3-3s3 1 3 3v4M12 14v3',
+shot:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z',
+dnd:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM7 12h10',
+folder:'M3 6h7l2 2h9v11H3z',
+globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-3.5 3-3.5 15 0 18M12 3c3.5 3 3.5 15 0 18',
+code:'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
+term:'M3 4h18v16H3zM7 9l3 3-3 3M12 15h5',
+chat:'M4 4h16v12h-9l-5 4v-4H4zM8 9h8M8 12h5',
+headset:'M4 14v-2a8 8 0 0 1 16 0v2M4 13h4v6H4zM16 13h4v6h-4zM20 19c0 2-2 2.5-6 2.5',
+rec:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+cone:'M10 4h4l4 13H6zM4 20h16M8.6 9h6.8M7 14h10',
+mail:'M3 5h18v14H3zM3 6l9 7 9-7',
+note:'M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+notes:'M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8',
+db:'M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0',
+cal:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+check:'M4 12l5 5L20 6',x:'M5 5l14 14M19 5L5 19',chev:'M9 5l7 7-7 7',
+branch:'M7 6v12M17 6v3c0 4-10 2-10 7M5 2h4v4H5zM15 2h4v4h-4zM5 18h4v4H5z',
+pr:'M6 6v12M18 18V9l-3-3h-3M14 3l-3 3 3 3M4 2h4v4H4zM4 18h4v4H4zM16 18h4v4h-4z',
+ext:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',
+restart:'M19 12a7 7 0 1 1-2-5M17 3v5h-5',
+grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+timer:'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10v4l3 2M9 3h6',
+kbd:'M2 6h20v12H2zM6 10h1M10 10h1M14 10h1M18 10h1M7 14h10',
+clip:'M6 5h12v16H6zM9 3h6v4H9zM9 12h6M9 16h6',
+laptop:'M5 5h14v10H5zM2 19h20',
+plus:'M12 5v14M5 12h14',minus:'M5 12h14',
+spark:'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',
+heart:'M12 20l-8-8V7l3-3h3l2 2 2-2h3l3 3v5z',
+phones:'M4 14v-2a8 8 0 0 1 16 0v2M4 13h4v7H4zM16 13h4v7h-4z',
+monitor:'M3 4h18v12H3zM8 20h8M12 16v4',
+down:'M12 4v16M5 13l7 7 7-7',up:'M12 20V4M5 11l7-7 7 7',
+zap:'M13 2L5 13h6l-1 9 9-12h-6z',
+server:'M3 4h18v7H3zM3 13h18v7H3zM7 7.5h1M7 16.5h1',
+layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+bulb:'M9 17h6M10 21h4M8 13c-4-4-1-10 4-10s8 6 4 10z'
+};
+const I=(n,cls,st)=>`<svg class="ic ${cls||''}" style="${st||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- block-cell numerals ---------- */
+const F={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001001001',8:'111101111101111',9:'111101111001111',':':'01010','%':'101001010100101'};
+function big(el,str){if(!el||el.dataset.v===str)return;el.dataset.v=str;el.innerHTML=[...str].map(ch=>{const f=F[ch];return `<span class="bd" style="--w:${f.length/5}">`+[...f].map(b=>b==='1'?'<i class="on"></i>':'<i></i>').join('')+'</span>'}).join('')}
+const pad=n=>String(n).padStart(2,'0');
+const spark=a=>{const lo=Math.min(...a),m=Math.max(...a)-lo||1;return a.map(v=>'▁▂▃▄▅▆▇█'[Math.min(7,Math.floor((v-lo)/m*7.99))]).join('')};
+const cols=(el,a,scale,cls)=>{el.innerHTML=a.map((v,i)=>`<i style="height:${Math.max(1.5,Math.min(100,v/scale*100)).toFixed(1)}%"${cls&&cls(i)?` class="${cls(i)}"`:''}></i>`).join('')};
+const bar=(v,c,cl)=>`<div class="bar ${cl||''}" style="--v:${v}${c?`;--c:var(--${c})`:''}"><i></i></div>`;
+function thumb(spec,cls){return `<div class="th ${cls||''}">`+spec.map(([x,y,w,h,c])=>`<i class="${c||''}" style="left:${x/12*100}%;top:${y/8*100}%;width:calc(${w/12*100}% - 2px);height:calc(${h/8*100}% - 2px)"></i>`).join('')+'</div>'}
+
+/* ---------- pixel cover art, drawn from the palette ---------- */
+function art(el,cell){const n=16,c=[];let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const hts=[];for(let x=0;x<n;x++)hts.push(2+Math.floor(r()*5));
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let k=y<5?'crust':y<9?'mantle':'surface0';
+    const dx=x-11,dy=y-4;if(dx*dx+dy*dy<=7.5)k='accent';if(dx*dx+dy*dy<=7.5&&dx-dy>2)k='accent-soft';
+    if((y===2&&x===3)||(y===6&&x===5)||(y===1&&x===7)||(y===3&&x===14))k='overlay1';
+    if(y>=13-hts[x]&&y<13){k=x%3===0?'surface2':'surface1';if((x+y)%3===0&&r()>.35)k='accent-2'}
+    if(y>=13)k='crust';if(y===14&&x%4<2)k='accent-soft';if(y===13)k='overlay0';
+    c.push(`<i style="background:var(--${k})"></i>`)}
+  el.style.cssText+=`;width:${n*cell+2}px;height:${n*cell+2}px;grid-template-columns:repeat(${n},${cell}px);grid-auto-rows:${cell}px`;el.innerHTML=c.join('')}
+art($('#art1'),8);art($('#art2'),20);
+
+/* ---------- static lists ---------- */
+$('#hours').innerHTML=[['18','pcloud',23,10],['19','cloud',22,20],['20','rain',21,60],['21','rain',20,70],['22','cloud',19,30],['23','moon',19,5]].map(h=>`<div><span class="s mut">${h[0]}:00</span>${I(h[1])}<b>${h[2]}°</b><span class="rp"><i style="width:${h[3]}%"></i></span><span class="xs dim">${h[3]}% rain</span></div>`).join('');
+$('#hsess').innerHTML=`<div class="srow need"><span class="st a">!</span><span class="grow ell b">fix partial refund rounding</span><span class="tag">orbit-api</span><span class="dim s">tmux 2:1</span><button class="btn pri" data-ap="open">review</button></div>
+<div class="srow" data-go="sessions"><span class="st w spin"></span><span class="grow ell">checkout to app router</span><span class="tag">lumen-web</span><span class="dim s">vs code</span><span class="acc s" style="width:64px;text-align:right">6 m</span></div>
+<div class="srow" data-go="sessions"><span class="st w spin"></span><span class="grow ell">offline queue for receipts</span><span class="tag">atlas-mobile</span><span class="dim s">kitty</span><span class="acc s" style="width:64px;text-align:right">14 m</span></div>`;
+
+const SE=[['a','!','fix partial refund rounding','orbit-api','tmux 2:1','needs approval','42 s','warn'],['w','','checkout to app router','lumen-web','vs code','working','6 m','acc'],['w','','offline queue for receipts','atlas-mobile','kitty','working','14 m','acc'],['q','?','csv import: dedupe rules','pocket-ledger','tmux 3:2','waiting for you','3 m','ac2'],['d','✓','flaky e2e on login','lumen-web','tmux 2:3','done','28 m','ok'],['e','·','bump expo sdk','atlas-mobile','kitty','ended','2 h','dim'],['e','·','write release notes 2.8','orbit-api','vs code','ended','yesterday','dim']];
+$('#slist').innerHTML=SE.map((s,i)=>`<div class="sl${i?'':' sel'}${s[0]==='e'?' end':''}"><span class="st ${s[0]}${s[0]==='w'?' spin':''}">${s[1]}</span><div class="col grow" style="gap:3px"><div class="row"><span class="t ell grow">${s[2]}</span><span class="xs dim">${s[6]}</span></div><div class="row s"><span class="mut">${s[3]}</span><span class="dim grow">${s[4]}</span><span class="${s[7]}">${s[5]}</span></div></div></div>`).join('');
+
+function apCard(modal){return `<div class="ah"><span class="blink">!</span><span class="grow">permission request</span><span class="s">1 of 2, waiting <span class="apw">00:42</span></span></div>
+<div class="ab">
+<div class="row"><div class="col grow"><span class="b" style="font-size:20px">fix partial refund rounding</span><span class="mut">orbit-api, tmux 2:1, opus, ~/code/orbit-api</span></div>${modal?`<button class="btn sq" data-ap="close" aria-label="close">${I('x')}</button>`:''}</div>
+<div class="row s"><span class="mut">claude wants to run</span><span class="tag" style="border-color:var(--accent-2);color:var(--accent-2);font-weight:700">Bash</span></div>
+<div class="cmd"><span class="p">$ </span>npx prisma migrate deploy \\
+    --schema prisma/schema.prisma</div>
+<div class="kv" style="font-size:14.5px;gap:7px 14px"><span>why</span><span>Apply migration <b>20261221_refund_remainder</b> to the dev database so the new test can run.</span><span>touches</span><span>database orbit_dev (writes), localhost:5432</span><span>rule</span><span class="warn">not in your allow list yet</span></div>
+<div class="hr" style="margin:2px 0"></div>
+<div class="tool" style="border-color:var(--surface1)"><span class="dim">then</span><span class="tn">Edit</span><span class="grow ell">src/routes/refunds.js</span><span class="ok">+2</span><span class="dan">−1</span></div>
+<div class="diff" style="margin-top:-12px;font-size:13.5px;line-height:23px"><div class="h">@@ src/routes/refunds.js  POST /refunds</div><div class="r"><span class="ln">88</span>-   const amount = roundRefund(order.lines, rate)</div><div class="a"><span class="ln">88</span>+   const parts = roundRefund(order.lines, rate)</div><div class="a"><span class="ln">89</span>+   const amount = sum(parts)</div></div>
+<div class="apbtns"><button class="btn dng" data-ap="deny"><kbd>d</kbd>deny</button><button class="btn" data-ap="always"><kbd>a</kbd><span style="text-align:left;line-height:1.2">always allow<br><span class="xs mut">npx prisma migrate *</span></span></button><button class="btn pri" data-ap="allow"><kbd>y</kbd>allow</button></div>
+<div class="s dim" style="text-align:center">or hold the mic and tell claude what to do instead</div>
+</div>`}
+$('#apmain').innerHTML=apCard(0);$('#apmodal').innerHTML=apCard(1);
+
+const PG=[[0,0,12,2.6,'f'],[0,2.6,5,2.6,'f'],[5,2.6,7,2.6,'f'],[0,5.2,12,2.8,'f']];
+$('#where').innerHTML=[
+ ['banner','Drops over the page you are on. Allow or deny right there.',thumb([...PG,[2,.5,8,1.6,'w']])],
+ ['full card','Opens when you tap details, or by itself if the deck is idle.',thumb([...PG,[2.5,1,7,6.4,'w']])],
+ ['in the session','Stays in the conversation until you answer.',thumb([[0,0,3.6,8,'f'],[3.6,0,8.4,6.4,'f'],[4,4.6,7.6,1.4,'w'],[3.6,6.4,8.4,1.6]])],
+ ['ambient clock','The dim clock wakes, shows the card, then sleeps again.',thumb([[3.5,1,5,1.6,'a'],[2.5,3.4,7,3.8,'w']],'ngt')]
+].map(w=>`<div>${w[2]}<div class="whl"><b>${w[0]}</b> <span class="mut">${w[1]}</span></div></div>`).join('');
+$$('#where .th').forEach(t=>t.style.height='88px');
+
+big($('#u5'),'62%');cols($('#c5'),[.2,.5,.9,.6,.3,.8,1,.7,.4,.9,.6,.5,.75,0,0,0,0,0,0,0],1,i=>i>12?'lo':i===12?'hi':'');
+const D7=[['tue',7.4],['wed',8.1],['thu',8.9],['fri',9.6],['sat',4.0],['sun',4.1],['mon',4.82]];
+cols($('#c7'),D7.map(d=>d[1]),10.5,i=>i===6?'hi':'');
+$('#c7a').innerHTML=D7.map((d,i)=>`<span style="flex:1;text-align:center" class="${i===6?'acc b':''}">${d[0]} ${d[1].toFixed(1)}</span>`).join('');
+cols($('#c24'),[0,0,0,0,0,0,0,.05,.12,.38,.52,.61,.33,.2,.48,.71,.58,.26,0,0,0,0,0,0],.78,i=>i>17?'lo':i===17?'hi':'');
+$('#uproj').innerHTML=[['orbit-api',100,'2.21M'],['lumen-web',61,'1.34M'],['atlas-mobile',37,'0.82M'],['pocket-ledger',14,'0.31M'],['dotfiles',6,'0.14M']].map((p,i)=>`<div class="hb"><span class="ell">${p[0]}</span>${bar(p[1],i?'accent-2':'')}<span class="v">${p[2]}</span></div>`).join('');
+$('#accts').innerHTML=[['claude1','personal, max',62,41],['claude2','work, max',18,12],['claude3','spare, pro',0,3]].map((a,i)=>`<div class="acct${i?'':' cur2'}"><div class="col grow" style="gap:5px"><div class="row"><b>${a[0]}</b><span class="s mut">${a[1]}</span></div><div class="row s" style="gap:8px"><span class="dim" style="width:34px">5 h</span>${bar(a[2],'','thin')}<span style="width:32px;text-align:right">${a[2]}%</span></div><div class="row s" style="gap:8px"><span class="dim" style="width:34px">week</span>${bar(a[3],'accent-2','thin')}<span style="width:32px;text-align:right">${a[3]}%</span></div></div>${i?'<button class="btn">switch</button>':'<span class="acc s b" style="width:74px;text-align:center">in use</span>'}</div>`).join('');
+
+/* launch */
+const K=[['app','globe','Chrome','open'],['app','code','VS Code','open focus'],['app','term','Terminal','open'],['app','folder','Files',''],['app','chat','WhatsApp','open',3],['app','headset','Discord',''],['app','rec','OBS',''],['app','cone','VLC',''],['app','mail','Mail','open'],['app','note','Tonearm','open'],['app','notes','Notes',''],['app','db','DB Studio',''],
+['fold',['rec','mic','monitor','chat'],'stream/'],['fold',['code','term','db','globe'],'work/'],['lnk','ext','localhost:3000'],['lnk','pr','orbit-api CI'],['lnk','notes','api docs'],['lnk','layers','orbit-api<br>workspace'],
+['mac',['super','shift','s'],'area screenshot'],['mac',['ctrl','shift','v'],'paste plain'],['mac',['prefix','c'],'new claude pane'],['mac',['super','→'],'next desktop'],['mac',['$'],'kill port 3000'],['mac',['$'],'pull all repos']];
+$('#keys').innerHTML=K.map((k,i)=>{const n=`<span class="kn">${pad(i+1)}</span>`;
+ if(k[0]==='app')return `<button class="key ${k[3]}" data-key="${k[2]}">${n}<span class="led"></span>${k[4]?`<span class="bdg">${k[4]}</span>`:''}${I(k[1])}<span class="lb">${k[2]}</span></button>`;
+ if(k[0]==='fold')return `<button class="key fold" data-key="${k[2]}">${n}<span class="mini">${k[1].map(x=>I(x)).join('')}</span><span class="lb">${k[2]}</span></button>`;
+ if(k[0]==='lnk')return `<button class="key lnk" data-key="${k[2].replace('<br>',' ')}">${n}${I(k[1])}<span class="lb">${k[2]}</span></button>`;
+ return `<button class="key mac" data-key="${k[2]}">${n}<span class="row" style="gap:3px;height:28px">${k[1].map(x=>`<kbd>${x}</kbd>`).join('')}</span><span class="lb">${k[2]}</span></button>`}).join('');
+$('#ctl').innerHTML=[['shot','screenshot',''],['lock','lock',''],['mute','mute','red'],['micoff','mic off','red on'],['dnd','dnd','on'],['moon','night light','']].map(c=>`<button class="${c[2]}" data-ctl="${c[1]}">${I(c[0])}<span>${c[1]}</span></button>`).join('');
+$('#wins').innerHTML=[['code','VS Code','orbit-api, money.js',1],['term','kitty','tmux, 3 panes'],['globe','Chrome','localhost:3000, 14 tabs'],['chat','WhatsApp','3 unread'],['note','Tonearm','playing'],['mail','Mail','inbox 12']].map(w=>`<div class="win">${I(w[0],w[3]?'acc':'dim')}<span class="${w[3]?'acc b':''}" style="width:84px">${w[1]}</span><span class="grow ell mut">${w[2]}</span>${w[3]?'<span class="acc xs">focused</span>':''}</div>`).join('');
+
+/* system */
+$('#cores').innerHTML=Array.from({length:8},(_,i)=>`<div><span>c${i}</span><div class="bar thin blk" style="--v:20"><i></i></div></div>`).join('');
+$('#procs').innerHTML=[['globe','chrome','4821',14.2,'2.1G','3:12:40'],['spark','claude','20114',9.8,'612M','0:18:02'],['server','node, orbit-api','18220',6.1,'420M','1:02:11'],['code','code','3310',4.4,'1.4G','5:40:09'],['term','kitty','2990',1.2,'180M','6:01:55']].map(p=>`<div class="prow">${I(p[0],'dim')}<span class="ell b">${p[1]}</span><span class="mut">${p[2]}</span><span>${p[3].toFixed(1)}%</span>${bar(p[3]*5,'','thin')}<span>${p[4]}</span><span class="dim">${p[5]}</span><button class="end" data-end="${p[1]}">end</button></div>`).join('');
+
+/* dev */
+$('#servers').innerHTML=[['ok','orbit-api',':4000','running','4%',1],['ok','lumen-web',':3000','running','11%'],['ok','atlas-mobile metro',':8081','running','2%'],['danger','pocket-ledger',':5173','crashed',''],['overlay0','docs',':4321','stopped','']].map(s=>{const up=s[3]==='running';return `<div class="sv${s[5]?' sel':''}"><span class="led${up?' pulse':''}" style="color:var(--${s[0]})"></span><span class="b ell">${s[1]}</span><span class="ac2">${s[2]}</span><span class="s" style="color:var(--${s[0]==='overlay0'?'overlay1':s[0]})">${s[3]}</span><span class="s dim">${s[4]}</span><span class="acts">${up?`<button class="btn" aria-label="restart">${I('restart')}</button><button class="btn" aria-label="stop">${I('stop')}</button><button class="btn" aria-label="open in browser">${I('ext')}</button>`:`<button class="btn on" style="width:auto;padding:0 12px" aria-label="start">${I('play')}start</button>`}</span></div>`}).join('');
+const LOG=[['','GET /orders/8841 200 12ms'],['','POST /refunds 201 48ms'],['warn','WARN slow query refunds.findMany 412ms'],['','GET /health 200 1ms'],['','POST /refunds 201 51ms'],['dan','ERROR refund total mismatch order=8841 diff=0.01'],['','GET /orders/8842 200 9ms'],['acc','[watch] src/lib/money.js changed, restarting'],['ok','listening on :4000, ready in 380ms'],['','GET /health 200 1ms'],['','POST /refunds 201 44ms'],['ok','refund ok order=8841 parts=3 total=100.01'],['','GET /orders/8843 200 11ms'],['','GET /health 200 1ms']];
+let logi=0;const logEl=$('#log');function logLine(sec){const l=LOG[logi++%LOG.length];const d=document.createElement('div');d.innerHTML=`<span class="t">${sec}</span><span class="${l[0]}">${l[1]}</span>`;logEl.appendChild(d);while(logEl.children.length>13)logEl.firstChild.remove()}
+$('#git').innerHTML=[['orbit-api','fix/refund-rounding','+3 ~2','▲2 ▼0','4 m'],['lumen-web','feat/checkout-router','~14 −3','▲5 ▼1','22 m'],['atlas-mobile','feat/offline-receipts','+6 ~4','▲0 ▼0','1 h'],['pocket-ledger','main','clean','▲0 ▼2','3 d'],['dotfiles','main','~1','▲1 ▼0','6 d']].map(g=>`<div class="gt"><span class="b ell">${g[0]}</span><span class="ell acc">${I('branch','dim','width:14px;height:14px')} ${g[1]}</span><span class="${g[2]==='clean'?'ok':'warn'}">${g[2]}</span><span class="mut">${g[3]}</span><span class="dim s" style="text-align:right">${g[4]}</span></div>`).join('');
+const CK={ok:'<span class="ok b">✓</span>',danger:'<span class="dan b">✗</span>',run:'<span class="acc spin"></span>'};
+$('#prs').innerHTML=[['#482','fix partial refund rounding','orbit-api',[['ok','lint'],['ok','unit'],['run','e2e'],['ok','build']],'draft','mut'],['#479','checkout on the app router','lumen-web',[['ok','lint'],['ok','unit'],['danger','e2e'],['ok','build']],'changes requested','dan'],['#131','offline receipt queue','atlas-mobile',[['ok','lint'],['ok','unit'],['ok','build']],'approved, ready','ok'],['#77','csv import dedupe','pocket-ledger',[['ok','lint'],['run','unit']],'waiting on noor','warn']].map(p=>`<div class="pr2"><div class="row"><span class="ac2 b">${p[0]}</span><span class="grow ell b">${p[1]}</span></div><button class="btn sq" style="grid-row:1/3;grid-column:2" aria-label="open on laptop">${I('ext')}</button><div class="row s" style="gap:0">${p[3].map(c=>`<span class="ck">${CK[c[0]]}${c[1]}</span>`).join('')}<span class="grow"></span><span class="dim" style="margin-right:10px">${p[2]}</span><span class="${p[5]}">${p[4]}</span></div></div>`).join('');
+
+/* planner */
+(function(){const el=$('#agenda'),H=(el.clientHeight||650)/13,y=t=>(t-9)*H;let h='';
+ for(let i=9;i<22;i++)h+=`<div class="hrl" style="top:${y(i)}px">${pad(i)}:00</div>`;
+ [[9.5,.4,'standup','team',1],[10,2,'deep work: refunds','2 focus blocks',1],[13,.5,'lunch','',1],[14,.75,'1:1 with noor','room lumen',1],[16,.5,'review window','#479, #131',1],[18,.75,'design sync','ilya, noor, tessa',2],[19.5,.5,'run','',0],[21,.5,'deploy window','lumen-web to prod',0]].forEach(e=>{h+=`<div class="ev${e[4]===1?' past':e[4]===2?' nx':''}" style="top:${y(e[0])+1}px;height:${e[1]*H-2}px"><b>${e[2]}</b>${e[3]&&e[1]>=.5?` <span class="mut s">${e[3]}</span>`:''}</div>`});
+ h+=`<div class="now" id="nowl" style="top:${y(17.37)}px"></div>`;el.innerHTML=h})();
+(function(){let h=['mo','tu','we','th','fr','sa','su'].map(d=>`<span class="dh">${d}</span>`).join('');const ev=[8,11,15,21,22,23,24,25,29];
+ h+='<span class="o">30</span>';for(let d=1;d<=31;d++)h+=`<span class="${d===21?'td ':''}${ev.includes(d)?'evd':''}">${d}</span>`;
+ h+='<span class="o">1</span><span class="o">2</span><span class="o">3</span>';$('#cal').innerHTML=h})();
+const TD=[[1,'reply to tessa about the copy'],[1,'merge #131'],[1,'renew the domain'],[0,'write the refund remainder test'],[0,"review ilya's PR #479"],[0,'prep notes for design sync'],[0,'book the train for the 27th'],[0,'water the plants']];
+function todos(){$('#todos').innerHTML=TD.map((t,i)=>`<button class="todo${t[0]?' done':''}" data-td="${i}"><span class="bx">[${t[0]?'x':' '}]</span><span class="tx grow ell">${t[1]}</span></button>`).join('')+`<div class="sgh" style="margin-top:14px">tomorrow</div><div class="s mut" style="line-height:26px">[ ] sprint review slides<br>[ ] rotate the staging api key<br>[ ] call the landlord</div>`;const n=TD.filter(t=>t[0]).length;$('#todoc').textContent=`${n} of ${TD.length}`;$('#todob').style.setProperty('--v',n/TD.length*100)}
+todos();
+
+/* music */
+$('#queue').innerHTML=[['Night Bus to Nowhere','Halden Row','4:05'],['Paper Lanterns','Oda Vey','3:42'],['Low Tide Arithmetic','The Quiet Index','5:10'],['Marigold Static','Pello','2:58'],['Second Monitor','Halden Row','3:31'],['Terminal Velocity (slow)','Juno Arkwright','4:44'],['Tin Roof, 3 a.m.','Oda Vey','3:09'],['Soft Reset','Kestrel and Co','3:55'],['Greenhouse','Pello','4:12'],['Commit Late','The Quiet Index','2:47']].map((t,i)=>`<div class="qr${i?'':' np'}"><span class="${i?'dim':'acc'}" style="text-align:center">${i?pad(i+1):'<span class="msp" style="width:20px;margin:auto"><span class="chart" id="eq" style="gap:2px"></span></span>'}</span><div class="col" style="min-width:0"><span class="ell${i?'':' b'}">${t[0]}</span><span class="s mut ell">${t[1]}</span></div><span class="dim s" style="text-align:right">${t[2]}</span></div>`).join('');
+$('#mixer').innerHTML=[['note','tonearm',64],['globe','chrome',40],['headset','discord',80],['cone','vlc',0],['bell','system',25]].map(m=>`<div class="mx">${I(m[0],'dim')}<span>${m[1]}</span>${bar(m[2],m[2]?'':'overlay0','tall')}<b style="text-align:right" class="${m[2]?'':'dim'}">${m[2]}</b><button class="btn${m[2]?'':' dng'}" aria-label="mute ${m[1]}">${I(m[2]?'vol':'mute')}</button></div>`).join('');
+$('#meter').innerHTML='<i></i>'.repeat(26);
+
+/* feeds */
+$('#notifs').innerHTML=[['chat','WhatsApp','17:20','Noor','can we move the 1:1 to thursday?'],['pr','Forge','17:16','tessa-b requested changes on #479','"the empty cart state still flashes on load"'],['mail','Mail','17:05','Invoice 2026-118 is ready','billing@harborhost.example'],['headset','Discord','16:58','#build-log','ilya: staging is green again'],['cal','Calendar','16:45','design sync moved to 18:00','it was 17:30'],['bat','System','16:30','Battery at 80%','charge limit reached, charging paused'],['code','VS Code','16:12','Extension host restarted','atlas-mobile window']].map(n=>`<div class="nt"><span class="ai">${I(n[0])}</span><div class="row" style="min-width:0;gap:8px"><b class="ell">${n[3]}</b><span class="dim xs" style="white-space:nowrap">${n[1]}, ${n[2]}</span></div><span class="acts"><button class="btn" data-nt="open">${I('laptop')}open</button><button class="btn sq" data-nt="x" aria-label="dismiss">${I('x')}</button></span><span class="mut s ell" style="grid-column:2">${n[4]}</span></div>`).join('');
+$('#hooks').innerHTML=[['ok','deploy','finished','lumen-web to prod, took 2 m 14 s','17:09','ooooxooooooo'],['danger','ci','failed','orbit-api #482, e2e 2 of 118 failed','17:18','oooooxoooxox'],['danger','server','down','pocket-ledger staging, for 4 min','17:18','oooooooooxxx'],['','queue depth','128','jobs waiting, orbit-api workers','',[2,3,3,2,4,5,4,4,6,5,7,6,8,7,9,8,7,8]],['','error rate','0.4%','lumen-web, last hour','',[6,7,5,4,4,3,3,2,3,2,2,1,2,1,1,2,1,1]],['warn','certificate','9 days','api.orbit.example, expires 30 dec','',90]].map(h=>`<div class="hk" style="${h[0]?`--c:var(--${h[0]})`:''}"><div class="row s mut" style="gap:7px">${h[0]?`<span class="led${h[0]==='danger'?' pulse':''}" style="color:var(--c)"></span>`:''}<span class="grow">${h[1]}</span><span class="${/▁|▂/.test(h[4])?'sparkt':'dim xs'}">${h[4]}</span></div><div class="hv">${h[2]}</div><div class="s mut" style="line-height:1.35">${h[3]}</div>${typeof h[5]==='string'?`<div class="hist">${[...h[5]].map(c=>`<i class="${c}"></i>`).join('')}</div><div class="xs dim">last 12 runs</div>`:Array.isArray(h[5])?`<div class="chartw" style="height:46px;flex:none;margin-top:auto"><div class="chart">${h[5].map(v=>`<i style="height:${v*10}%"></i>`).join('')}</div></div><div class="xs dim">last hour</div>`:`<div style="margin-top:auto">${bar(h[5],'warn')}</div><div class="xs dim">81 of 90 days used</div>`}</div>`).join('');
+$('#events').innerHTML=[['17:18:40','danger','ci failed: orbit-api #482, e2e','forge'],['17:18:02','danger','server down: pocket-ledger staging','uptime'],['17:09:51','ok','deploy finished: lumen-web prod','pipeline'],['16:54:10','ok','backup done: vault, 12.4 G','cron'],['16:40:33','warn','disk /mnt/vault at 87%','halcyon']].map(e=>`<div class="ev2"><span class="dim">${e[0]}</span><span class="led" style="color:var(--${e[1]})"></span><span class="ell">${e[2]}</span><span class="dim s">${e[3]}</span></div>`).join('');
+
+/* overview tiles */
+const kg=[];for(let r=0;r<4;r++)for(let c=0;c<6;c++)kg.push([c*1.4,r*2,1.4,2,r===0&&c===1?'a':'']);
+const tg=[];for(let r=0;r<4;r++)for(let c=0;c<5;c++)tg.push([c*1.6,r*2,1.6,2,r===0&&c===0?'a':'']);
+const TH={home:[[0,0,7,3,'a'],[7,0,5,3],[0,3,5,2.5],[5,3,4,2.5],[9,3,3,2.5],[0,5.5,8,2.5],[8,5.5,4,2.5]],sessions:[[0,0,4,8],[4,0,8,6.5],[4,6.5,8,1.5,'a']],approval:[[0,0,6,8,'w'],[6,0,3.5,5.5],[6,5.5,3.5,2.5],[9.5,0,2.5,8]],usage:[[0,0,4,3.5,'a'],[0,3.5,4,4.5],[4,0,2.5,1.5],[6.5,0,2.5,1.5],[4,1.5,5,3.2],[4,4.7,5,3.3],[9,0,3,2],[9,2,3,2.5],[9,4.5,3,3.5]],launch:[...kg,[8.4,0,3.6,3],[8.4,3,3.6,3],[8.4,6,3.6,2]],system:[[0,0,6,2.8,'a'],[6,0,3,2.8],[9,0,3,2.8],[0,2.8,6,2.4],[6,2.8,3,2.4],[9,2.8,3,2.4],[0,5.2,9,2.8],[9,5.2,3,2.8]],dev:[[0,0,6,3.7],[6,0,6,3.7],[0,3.7,6,4.3,'a'],[6,3.7,6,4.3]],focus:[[0,0,8,8,'a'],[8,0,4,1.8],[8,1.8,4,2],[8,3.8,4,1.8],[8,5.6,4,2.4]],planner:[[0,0,4,8],[4,0,4.7,3,'a'],[4,3,4.7,5],[8.7,0,3.3,8]],music:[[0,0,4.4,8,'a'],[4.4,0,3.8,8],[8.2,0,3.8,3],[8.2,3,3.8,2.2],[8.2,5.2,3.8,2.8]],feeds:[[0,0,6,8],[6,0,6,5.4,'a'],[6,5.4,6,2.6]],ambient:[[3,2.7,6,2.6,'a']],overview:[...tg,[8,0,4,8]]};
+const EX=[['clipboard','send text and links both ways',[[0,0,12,2,'a'],[0,2,12,2],[0,4,12,2],[0,6,12,2]]],['workspaces','open a whole project at once',[[0,0,4,4],[4,0,4,4,'a'],[8,0,4,4],[0,4,4,4],[4,4,4,4],[8,4,4,4]]],['tailnet','devices, exit node, ping',[[0,0,5,8],[5,0,7,4,'a'],[5,4,7,4]]],['world clocks','teammates and hourly sky',[[0,0,3,4],[3,0,3,4,'a'],[6,0,3,4],[9,0,3,4],[0,4,12,4]]],['markets, hn','rates and front page',[[0,0,4,3],[4,0,4,3],[8,0,4,3],[0,3,12,5]]],['lights','home controls',[[0,0,4,4,'a'],[4,0,4,4],[8,0,4,4],[0,4,6,4],[6,4,6,4]]]];
+const S=[['home','home'],['sessions','sessions'],['approval','approval'],['usage','usage'],['launch','launch'],['system','system'],['dev','dev'],['focus','focus'],['planner','planner'],['music','music'],['feeds','feeds'],['ambient','ambient'],['overview','pages']];
+$('#tiles').innerHTML=S.map((s,i)=>`<button class="tile" data-go="${s[0]}">${thumb(TH[s[0]],s[0]==='ambient'?'ngt':'')}<span class="tn"><span class="n">${i+1}</span><span class="grow ell">${s[0]==='overview'?'pages':s[0]}</span><span class="dim">⠿</span></span></button>`).join('')+EX.map(e=>`<button class="tile add" data-add="${e[0]}">${thumb(e[2])}<span class="tn"><span class="n">+</span><span class="grow ell">${e[0]}</span></span></button>`).join('')+`<button class="tile add" data-add="blank page" style="align-items:center;justify-content:center;gap:8px">${I('plus','','width:28px;height:28px')}<span class="s">blank page</span></button>`;
+
+/* static icon placeholders */
+$$('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=I(e.dataset.i,e.className,e.getAttribute('style')||'');e.replaceWith(t.content)});
+
+/* ---------- themes ---------- */
+const TH2=[['wallpaper','wallpaper'],['mocha','mocha'],['tide','tide'],['sodium','sodium'],['paper','paper, light']];
+const WP={wallpaper:'dusk-peony.jpg',mocha:'default desktop theme',tide:'kelp-forest.jpg',sodium:'night-crossing.jpg',paper:'washi-light.jpg'};
+$('#themes').innerHTML=TH2.map(t=>`<button data-theme="${t[0]}" data-set="${t[0]}"><span class="sw" style="background:var(--accent)"></span><span class="sw" style="background:var(--accent-2);margin-left:-4px"></span>${t[1]}</button>`).join('');
+$('#pal').innerHTML=TH2.map(t=>`<button data-theme="${t[0]}" data-set="${t[0]}"><span class="sws"><i style="background:var(--surface1)"></i><i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--text)"></i></span>${t[0]}</button>`).join('');
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+function setTheme(n,quiet){document.documentElement.dataset.theme=n;$$('[data-set]').forEach(b=>b.classList.toggle('on',b.dataset.set===n));$('#synced').textContent=n==='mocha'?'synced from halcyon, default desktop theme':`synced from halcyon, wallpaper ${WP[n]}`;
+  if(!quiet){const f=$('#frame');f.classList.remove('sync');void f.offsetWidth;f.classList.add('sync');toast(`theme follows halcyon: ${n}`)}}
+
+/* ---------- navigation ---------- */
+const frame=$('#frame'),track=$('#track');let cur=0;
+$('#tabs').innerHTML=S.map((s,i)=>`<button data-go="${s[0]}"><span class="n">${i+1}</span>${s[1]}${s[0]==='sessions'?'<span class="dot" id="tabdot"></span>':''}</button>`).join('');
+$('#jump').innerHTML='<span style="margin-right:4px">screens</span>'+S.map((s,i)=>`<button data-go="${s[0]}">${i+1} ${s[0]}</button>`).join('');
+function go(i,keep){i=Math.max(0,Math.min(S.length-1,i));cur=i;const id=S[i][0];track.style.transform=`translateX(${-i*1280}px)`;frame.dataset.screen=id;
+  $$('#tabs button,#jump button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));$$('.tile').forEach(b=>b.classList.toggle('cur3',b.dataset.go===id));
+  $('#crumb').textContent='~/'+id;const pg=$$('.page')[i];$$('.page').forEach(p=>p.classList.remove('enter'));void pg.offsetWidth;pg.classList.add('enter');
+  $('#amb').classList.remove('awake');
+  if(!keep)history.replaceState(null,'','#'+id);
+  if(id==='launch'&&!RM)setTimeout(()=>demoPress(),900);
+  if(id==='sessions'){const c=$('#conv');c.scrollTop=c.scrollHeight}}
+const idx=id=>S.findIndex(s=>s[0]===id);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='Escape'){if($('#modal').classList.contains('show'))closeSheet();else document.body.classList.toggle('bare'),fit()}});
+let sx=null,sy=0;const view=$('#view');
+view.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+window.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1))});
+
+/* ---------- approvals ---------- */
+const mode=$('#mode');
+function setMode(){const a=$('#modal').classList.contains('show')||$('#banner').classList.contains('show');mode.textContent=a?'APPROVE':'NORMAL';mode.classList.toggle('ap',a)}
+function showBanner(){$('#needchip').classList.remove('gone');$('#banner').classList.add('show');setMode()}
+function openSheet(){$('#banner').classList.remove('show');$('#modal').classList.add('show');setMode()}
+function closeSheet(){$('#modal').classList.remove('show');$('#banner').classList.remove('show');$('#amb').classList.remove('awake');setMode()}
+function resolve(k){closeSheet();$('#needchip').classList.add('gone');const d=$('#tabdot');if(d)d.style.display='none';
+  const m={allow:'allowed, sent to tmux 2:1',deny:'denied, claude was told',always:'always allowing npx prisma migrate *'}[k];toast(m);
+  const ia=$('#inap');if(ia)ia.outerHTML=`<div class="tool"><span class="sg ${k==='deny'?'dan':'ok'}">${k==='deny'?'✗':'✓'}</span><span class="tn">Bash</span><span class="grow ell">npx prisma migrate deploy --schema prisma/schema.prisma</span><span class="dim">${k==='deny'?'denied':'allowed'} from the deck</span></div>`}
+function simulate(){if(S[cur][0]==='ambient'){$('#amb').classList.add('awake');setTimeout(openSheet,RM?0:450)}else showBanner()}
+
+/* ---------- one click handler ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go],[data-ap],.sl,.tool.exp');if(!t)return;
+  if(t.dataset.ap){const k=t.dataset.ap;k==='open'?openSheet():k==='close'?closeSheet():resolve(k);return}
+  if(t.dataset.go){go(idx(t.dataset.go));return}
+  if(t.dataset.set){setTheme(t.dataset.set);return}
+  if(t.id==='simbtn'||t.id==='wakebtn'){simulate();return}
+  if(t.id==='needchip'){openSheet();return}
+  if(t.id==='barebtn'||t.id==='logo'){document.body.classList.toggle('bare');fit();return}
+  if(t.dataset.key){press(t);return}
+  if(t.dataset.ctl){t.classList.toggle('on');toast(`${t.dataset.ctl}: ${t.classList.contains('on')?'on':t.dataset.ctl==='screenshot'?'saved to ~/Pictures':t.dataset.ctl==='lock'?'halcyon locked':'off'}`);if(/screenshot|lock/.test(t.dataset.ctl))setTimeout(()=>t.classList.remove('on'),400);return}
+  if(t.dataset.end){const r=t.closest('.prow');if(r.classList.contains('cf')){r.classList.remove('cf');r.classList.add('gone');t.textContent='ended';toast(`ended ${t.dataset.end}`)}else if(!r.classList.contains('gone')){$$('.prow.cf').forEach(x=>{x.classList.remove('cf');x.querySelector('.end').textContent='end'});r.classList.add('cf');t.textContent='confirm'}return}
+  if(t.dataset.td){const x=TD[+t.dataset.td];x[0]=x[0]?0:1;todos();return}
+  if(t.dataset.nt){const r=t.closest('.nt');if(t.dataset.nt==='open')toast('opened on halcyon');r.style.opacity=.3;return}
+  if(t.dataset.add){toast(`added page: ${t.dataset.add}`);return}
+  if(t.classList.contains('tog')){t.classList.toggle('on');return}
+  if(t.classList.contains('opt')){$$('#opts .opt').forEach(o=>o.classList.remove('on'));t.classList.add('on');$('#ansbtn').textContent='send answer '+t.querySelector('.rb').textContent.replace(/\D/g,'');return}
+  if(t.id==='ansbtn'){toast('answer sent to tmux 3:2');return}
+  if(t.id==='difft'){const s=$('#diff').classList.toggle('shut');$('#diffc').textContent=s?'▸ show diff':'▾ hide diff';return}
+  if(t.classList.contains('sl')){$$('.sl').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');return}
+  if(t.classList.contains('mp-pp')){playing=!playing;$$('.mp-pp').forEach(b=>b.innerHTML=I(playing?'pause':'play'));return}
+  if(t.id==='fpp'){focusOn=!focusOn;t.innerHTML=I(focusOn?'pause':'play')+(focusOn?'pause':'resume');return}
+  if(t.id==='micbtn'){micOn=!micOn;t.classList.toggle('dng',!micOn);t.classList.toggle('on',micOn);t.innerHTML=I(micOn?'mic':'micoff')+`<span>${micOn?'live':'muted'}</span>`;return}
+  if(t.parentElement.classList.contains('filt')||t.parentElement.classList.contains('ktabs')){[...t.parentElement.querySelectorAll('button')].forEach(b=>b.classList.remove('on'));t.classList.add('on');return}
+  if(t.dataset.toggle!==undefined||t.classList.contains('od')){if(t.classList.contains('od'))$$('.od').forEach(o=>o.classList.remove('on'));t.classList.toggle('on')}
+});
+function press(k){k.classList.add('pressed');setTimeout(()=>k.classList.remove('pressed'),260);const n=k.dataset.key;
+  if(k.querySelector('.led')){$$('.key.focus').forEach(x=>x.classList.remove('focus'));k.classList.add('open','focus')}
+  const verb=k.classList.contains('mac')?'ran':k.classList.contains('fold')?'opened folder':k.querySelector('.led')?'focused':'opened';
+  $('#lastkey').textContent=`last: ${verb} ${n}, ${clock().slice(0,5)}`;toast(`${verb} ${n} on halcyon`)}
+let holdP=0;function demoPress(hold){const k=$('.key[data-key="Terminal"]');if(!k)return;if(hold)holdP=1;k.classList.add('pressed');if(!hold)setTimeout(()=>holdP||k.classList.remove('pressed'),700)}
+
+/* ---------- live data ---------- */
+const T0=17*3600+22*60+4,L0=Date.now();
+const now=()=>T0+Math.floor((Date.now()-L0)/1000);
+const clock=()=>{const t=now()%86400;return `${pad(Math.floor(t/3600))}:${pad(Math.floor(t/60)%60)}:${pad(t%60)}`};
+let playing=true,focusOn=true,micOn=false,mp=134,frem=17*60+42,apw=42,lint=4;
+const ser={ccpu:{n:60,b:23,v:23,vol:9,sc:100},cmem:{n:30,b:59,v:59,vol:.35,sc:100},cgpu:{n:30,b:11,v:11,vol:4,sc:60},cdn:{n:30,b:3.4,v:3.4,vol:1.6,sc:12},cup:{n:30,b:.6,v:.6,vol:.4,sc:3},cping:{n:30,b:18,v:18,vol:5,sc:80}};
+let seed=42;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function step(s){s.v+=(s.b-s.v)*.18+(rnd()-.5)*2*s.vol;if(rnd()>.93)s.v+=s.vol*4;s.v=Math.max(s.sc*.02,Math.min(s.sc*.97,s.v));(s.a=s.a||[]).push(s.v);if(s.a.length>s.n)s.a.shift()}
+Object.values(ser).forEach(s=>{for(let i=0;i<s.n;i++)step(s)});
+function sys(){for(const k in ser){step(ser[k]);cols($('#'+k),ser[k].a,ser[k].sc)}
+  const c=ser.ccpu.v;$('#scpu').textContent=Math.round(c)+'%';$('#hcpu').textContent=Math.round(c)+'%';$('#hcpub').style.setProperty('--v',c);
+  {const a=ser.ccpu.a.slice(-16);cols($('#hcpus'),a,Math.max(...a)*1.05)}const tp=Math.round(48+c*.25);$('#stmp').textContent=tp+'°';$('#htmp').textContent=tp+'°';$('#htmpb').style.setProperty('--v',tp);
+  {const a=ser.ccpu.a.slice(-16).map(v=>20+v*.5);cols($('#htmps'),a,Math.max(...a)*1.05)}
+  $('#smem').textContent=(ser.cmem.v*.16).toFixed(1)+'G';$('#sgpu').textContent=Math.round(ser.cgpu.v)+'%';$('#sdn').textContent=ser.cdn.v.toFixed(1);$('#sup').textContent=ser.cup.v.toFixed(1);$('#sping').textContent=Math.round(ser.cping.v);
+  $$('#cores .bar').forEach((b,i)=>b.style.setProperty('--v',Math.max(3,Math.min(100,c*(.4+rnd()*1.6)))))}
+function tick(){const c=clock();big($('#hclock'),c.slice(0,5));big($('#hsec'),c.slice(6));big($('#aclock'),c.slice(0,5));$('#ttime').textContent=c.slice(0,5);
+  const t=now();$('#daypct').textContent=Math.round(t/864)+'%';$('#daybar').style.setProperty('--v',t/864);
+  const left=Math.max(0,18*3600-t);big($('#pcount'),`${pad(Math.floor(left/60))}:${pad(left%60)}`);$('#hnext').textContent=`in ${Math.ceil(left/60)} min`;
+  if(focusOn&&frem>0)frem--;big($('#ftime'),`${pad(Math.floor(frem/60))}:${pad(frem%60)}`);$('#fbar').style.setProperty('--v',(1500-frem)/15);
+  if(playing){mp=mp>=245?0:mp+1;$$('.mp-t').forEach(e=>e.textContent=`${Math.floor(mp/60)}:${pad(mp%60)}`);$$('.mp-b').forEach(e=>e.style.setProperty('--v',mp/2.45));cols($('#eq'),[rnd()*8+2,rnd()*8+2,rnd()*8+2,rnd()*8+2],10)}
+  apw++;$$('.apw').forEach(e=>e.textContent=`${pad(Math.floor(apw/60))}:${pad(apw%60)}`);
+  lint=lint>=38?1:lint+1;$('#lintt').textContent=`running ${lint} s`;$('#cd3n').textContent=3-(t%3);
+  $$('#meter i').forEach((m,i)=>{const lv=micOn?6+Math.floor(rnd()*16):0;m.className=i<lv?(i>19?'l h':'l'):''});
+  sys();if(t%2===0)logLine(c)}
+for(let i=0;i<13;i++){const t=now()-26+i*2;logLine(`${pad(Math.floor(t/3600))}:${pad(Math.floor(t/60)%60)}:${pad(t%60)}`)}
+tick();setInterval(tick,1000);
+let cv=Array(36).fill(3);const cava=()=>{cv=cv.map((v,i)=>playing?Math.max(1,Math.min(10,v*.55+(rnd()*9*(1-Math.abs(i-12)/40))*.6)):Math.max(.3,v*.7));cols($('#cava'),cv,10)};cava();if(!RM)setInterval(cava,160);
+const SP='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';let spi=0;const spin=()=>{const ch=SP[spi++%10];$$('.spin').forEach(e=>e.textContent=ch)};spin();if(!RM)setInterval(spin,90);
+
+/* ---------- fit and boot ---------- */
+function fit(){const st=$('#strip'),sh=document.body.classList.contains('bare')?0:st.offsetHeight;const s=Math.min(1,innerWidth/1280,(innerHeight-sh)/800);const stage=$('#stage');stage.style.transform=s<1?`scale(${s})`:'';stage.style.marginBottom=s<1?`${-(800*(1-s))}px`:''}
+addEventListener('resize',fit);
+function boot(){const h=location.hash.slice(1);const m=h.match(/^([a-z]*)(?:@([a-z]+))?(?:!([a-z]+))?$/)||[];
+  setTheme(TH2.some(t=>t[0]===m[2])?m[2]:'wallpaper',true);go(Math.max(0,idx(m[1]||'home')),true);
+  if(m[3]==='banner')showBanner();if(m[3]==='sheet')openSheet();if(m[3]==='wake'){$('#amb').classList.add('awake');openSheet()}if(m[3]==='press')setTimeout(()=>demoPress(1),950);if(m[3]==='bare')document.body.classList.add('bare');
+  fit();requestAnimationFrame(()=>track.classList.remove('snap'))}
+addEventListener('hashchange',()=>{const id=location.hash.slice(1).split(/[@!]/)[0];if(idx(id)>=0&&idx(id)!==cur)go(idx(id),true)});
+boot();
+})();
+</script>
+</body>
+</html>

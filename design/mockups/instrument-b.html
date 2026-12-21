@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en" data-theme="wallpaper">
+<head>
+<meta charset="utf-8">
+<title>CodeDeck · Instrument</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme=wallpaper]{--crust:#171014;--mantle:#20161c;--base:#281c22;--surface0:#3d2f37;--surface1:#47343e;--surface2:#53444c;--overlay0:#685760;--overlay1:#7d6c75;--subtext0:#a8949e;--subtext1:#bda7b2;--text:#e8cfdc;--accent:#f39fcf;--accent-soft:#eeb3d3;--accent-2:#e1a263;--ok:#a6d39a;--warn:#ecc27a;--danger:#f0808f}
+[data-theme=mocha]{--crust:#11111b;--mantle:#181825;--base:#1e1e2e;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--overlay0:#6c7086;--overlay1:#7f849c;--subtext0:#a6adc8;--subtext1:#bac2de;--text:#cdd6f4;--accent:#cba6f7;--accent-soft:#b4befe;--accent-2:#89b4fa;--ok:#a6e3a1;--warn:#f9e2af;--danger:#f38ba8}
+[data-theme=scope]{--crust:#070d0b;--mantle:#0c1512;--base:#111c18;--surface0:#1c2b26;--surface1:#263a33;--surface2:#335046;--overlay0:#4a6a5f;--overlay1:#62857a;--subtext0:#8fb0a4;--subtext1:#a9c7bc;--text:#d3ebe1;--accent:#5fe3b0;--accent-soft:#9aefd0;--accent-2:#f2b95c;--ok:#8fdc6e;--warn:#f2c75c;--danger:#ff7a6b}
+[data-theme=ember]{--crust:#0f0d0b;--mantle:#171411;--base:#1e1a16;--surface0:#2e2822;--surface1:#3a322a;--surface2:#4a4036;--overlay0:#655a4d;--overlay1:#7f7364;--subtext0:#a89b8a;--subtext1:#c2b5a3;--text:#efe4d2;--accent:#ff8a3d;--accent-soft:#ffb27a;--accent-2:#f2d15c;--ok:#9fd67c;--warn:#f5c84b;--danger:#ff6b5a}
+[data-theme=bone]{--crust:#cbc4b3;--mantle:#e4dfd2;--base:#d8d2c3;--surface0:#f3efe6;--surface1:#c2baa8;--surface2:#aea592;--overlay0:#978e7d;--overlay1:#7d7566;--subtext0:#5f584c;--subtext1:#4a443a;--text:#25221c;--accent:#d9480f;--accent-soft:#e8703a;--accent-2:#1f6f78;--ok:#2f8f4e;--warn:#b07400;--danger:#c92a2a}
+
+:root{--line:var(--surface0);--on-acc:var(--crust);--g:55%;--shadow:rgb(0 0 0/.45);--hi:color-mix(in srgb,var(--text) 9%,transparent);--keybed:color-mix(in srgb,var(--crust) 55%,#000);--unlit:color-mix(in srgb,var(--text) 7%,transparent);--lit:var(--accent);
+ --f:'Barlow',system-ui,sans-serif;--fc:'Barlow Semi Condensed','Barlow',sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace}
+[data-theme=bone]{--line:var(--surface1);--on-acc:var(--surface0);--g:0%;--shadow:rgb(60 50 30/.22);--hi:rgb(255 255 255/.55);--keybed:var(--overlay0);--unlit:color-mix(in srgb,var(--text) 9%,transparent)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:color-mix(in srgb,var(--crust) 70%,#000);color:var(--text);font:15px/1.35 var(--f);-webkit-font-smoothing:antialiased;overflow:hidden}
+[data-theme=bone] body{background:var(--overlay1)}[data-theme=bone] .strip>span,[data-theme=bone] .strip b{color:var(--surface0)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mono{font-family:var(--fm);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.row{display:flex;align-items:center;gap:10px}.col{display:flex;flex-direction:column}.grow{flex:1;min-width:0}.sp{flex:1}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{color:var(--subtext0)}.acc{color:var(--accent)}.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-dng{color:var(--danger)}.c-a2{color:var(--accent-2)}
+.lbl{font:600 12px/1 var(--fc);letter-spacing:.16em;text-transform:uppercase;color:var(--subtext0);white-space:nowrap}
+i[data-i]{display:inline-flex;width:20px;height:20px;flex:none}i[data-i] svg{width:100%;height:100%}
+
+/* control strip (outside the device) */
+.strip{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;font:500 12px var(--fm);color:var(--subtext0);white-space:nowrap}
+.strip b{font:700 14px var(--fc);letter-spacing:.22em;color:var(--text)}
+.strip nav,.strip .th{display:flex;gap:3px}
+.strip button{height:28px;padding:0 7px;border-radius:4px;background:var(--mantle);color:var(--subtext1);font:500 11.5px var(--fm);border:1px solid var(--line)}
+.strip button.on{background:var(--accent);color:var(--on-acc);border-color:var(--accent)}
+.strip .th button{display:flex;align-items:center;gap:6px}
+.strip .th button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sw)}
+.stage{display:grid;place-items:start center;padding-top:4px}
+
+/* device */
+.frame{width:1280px;height:800px;position:relative;overflow:hidden;background:var(--base);border-radius:12px;touch-action:pan-y;user-select:none;
+ background-image:repeating-linear-gradient(90deg,color-mix(in srgb,var(--text) 1.6%,transparent) 0 1px,transparent 1px 3px);
+ box-shadow:0 0 0 1px var(--keybed),0 24px 60px rgb(0 0 0/.5)}
+.rail{position:absolute;left:0;right:0;z-index:20;background:var(--mantle);display:flex;align-items:center;transition:opacity .5s}
+.rail.top{top:0;height:36px;padding:0 14px;gap:14px;border-bottom:1px solid var(--keybed);box-shadow:0 1px 0 var(--hi)}
+.rail.bot{bottom:0;height:60px;padding:0 12px;gap:6px;border-top:1px solid var(--keybed);box-shadow:inset 0 1px 0 var(--hi)}
+.screw{width:11px;height:11px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--surface2),var(--surface0));box-shadow:inset 0 0 0 1px var(--keybed);position:relative}
+.screw::after{content:"";position:absolute;left:1px;right:1px;top:5px;height:1px;background:var(--keybed);transform:rotate(var(--r,35deg))}
+.brand{font:700 13px var(--fc);letter-spacing:.3em}.brand span{color:var(--accent)}
+.rail .mono{font-size:12.5px;color:var(--subtext1)}
+.rail .sep{width:1px;height:16px;background:var(--line)}
+.pk{flex:1;height:44px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;
+ background:linear-gradient(color-mix(in srgb,var(--surface0) 92%,#fff),var(--surface0));box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--keybed);transition:transform .07s,box-shadow .07s}
+.pk .led{width:14px;height:4px;border-radius:2px}
+.pk span{font:600 11px/1 var(--fc);letter-spacing:.14em;color:var(--subtext1);text-transform:uppercase}
+.pk.on{transform:translateY(2px);box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--keybed)}.pk.on span{color:var(--text)}
+.pk:active{transform:translateY(3px);box-shadow:0 0 0 var(--keybed)}
+.frame.amb .rail{opacity:0;pointer-events:none}
+
+.track{position:absolute;top:36px;left:0;height:704px;display:flex;transition:transform .5s cubic-bezier(.2,.85,.25,1)}
+.page{flex:0 0 1280px;height:704px;padding:12px;display:grid;gap:10px;position:relative;overflow:hidden;grid-template-columns:repeat(12,minmax(0,1fr))}
+
+/* modules */
+.mod{background:var(--mantle);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;box-shadow:inset 0 1px 0 var(--hi),0 2px 0 color-mix(in srgb,var(--keybed) 60%,transparent)}
+.mod>h3{font:600 12px/1 var(--fc);letter-spacing:.16em;text-transform:uppercase;color:var(--subtext0);height:32px;flex:none;padding:0 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mod>h3 em{font-style:normal;color:var(--subtext1);letter-spacing:.08em}
+.ix{font:500 10.5px var(--fm);letter-spacing:0;padding:2px 4px;border:1px solid var(--overlay0);border-radius:3px;color:var(--subtext1)}
+.bd{flex:1;padding:12px;min-height:0;min-width:0}
+.well{background:var(--crust);border-radius:6px;box-shadow:inset 0 2px 5px var(--shadow),inset 0 0 0 1px color-mix(in srgb,var(--crust) 75%,#000),0 1px 0 var(--hi)}
+.grat{background-image:linear-gradient(var(--unlit) 1px,transparent 1px),linear-gradient(90deg,var(--unlit) 1px,transparent 1px);background-size:100% 25%,10% 100%}
+
+/* LEDs */
+.led{width:8px;height:8px;border-radius:50%;background:var(--overlay0);flex:none;color:var(--accent);box-shadow:inset 0 1px 1px var(--shadow)}
+.led.on{background:currentColor;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 28%,transparent),0 0 9px color-mix(in srgb,currentColor var(--g),transparent)}
+.led.ok{color:var(--ok)}.led.warn{color:var(--warn)}.led.dng{color:var(--danger)}.led.a2{color:var(--accent-2)}
+.led.blink{animation:blink 1s steps(2,jump-none) infinite}.led.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}@keyframes pulse{50%{opacity:.35}}
+.chase{display:inline-flex;gap:3px}.chase i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite}.chase i:nth-child(2){animation-delay:.2s}.chase i:nth-child(3){animation-delay:.4s}
+
+/* keys */
+.key{min-height:44px;padding:0 14px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;white-space:nowrap;
+ font:600 13px/1 var(--fc);letter-spacing:.12em;text-transform:uppercase;color:var(--text);
+ background:linear-gradient(color-mix(in srgb,var(--surface0) 92%,#fff),var(--surface0));
+ box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px color-mix(in srgb,var(--surface1) 60%,transparent),0 3px 0 var(--keybed),0 5px 8px var(--shadow);transition:transform .07s,box-shadow .07s}
+.key:active,.key.down{transform:translateY(3px);box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px color-mix(in srgb,var(--surface1) 60%,transparent),0 0 0 var(--keybed),0 1px 2px var(--shadow)}
+.key.sq{width:44px;padding:0}
+.key.pri{background:linear-gradient(var(--accent-soft),var(--accent));color:var(--on-acc)}
+.key.go{background:linear-gradient(color-mix(in srgb,var(--ok) 85%,#fff),var(--ok));color:var(--on-acc)}
+.key.no{color:var(--danger)}
+.key kbd{font:500 11px var(--fm);letter-spacing:0;padding:2px 5px;border-radius:3px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.chip{font:500 12px/1 var(--fm);padding:5px 7px;border-radius:4px;background:var(--crust);color:var(--subtext1);white-space:nowrap;box-shadow:inset 0 1px 2px var(--shadow)}
+
+/* segmented numerals */
+.seg{display:inline-flex;align-items:flex-end;gap:calc(var(--h)*.075);transform:skewX(-5deg);color:var(--lit);flex:none}
+.seg svg{height:var(--h);display:block}.seg polygon,.seg rect{fill:var(--unlit)}.seg .o{fill:currentColor}
+.seg.glow{filter:drop-shadow(0 0 7px color-mix(in srgb,currentColor var(--g),transparent))}
+.seg .bl{animation:blink 1s steps(2,jump-none) infinite}
+
+/* bar meters */
+.bar{display:flex;gap:2px;height:14px;flex:1;min-width:0}
+.bar i{flex:1;border-radius:1.5px;background:var(--unlit)}
+.bar i.o{background:var(--accent);box-shadow:0 0 6px color-mix(in srgb,var(--accent) var(--g),transparent)}
+.bar i.o.w{background:var(--warn);box-shadow:none}.bar i.o.d{background:var(--danger);box-shadow:none}
+.bar.a2 i.o{background:var(--accent-2);box-shadow:none}.bar.okc i.o{background:var(--ok);box-shadow:none}
+.col>.bar{flex:none}
+.vbar{flex-direction:column-reverse;height:auto;width:8px;flex:none}
+.tk{display:block}.tk line{stroke:var(--unlit);stroke-width:3;stroke-linecap:butt}.tk line.o{stroke:var(--accent)}.tk line.o.w{stroke:var(--warn)}.tk line.o.d{stroke:var(--danger)}
+.tr{width:100%;height:100%;display:block}.tr .ln{fill:none;stroke:var(--c,var(--accent));stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.tr .ar{fill:color-mix(in srgb,var(--c,var(--accent)) 14%,transparent)}
+
+/* knob, fader, switch */
+.kw{position:relative;display:grid;place-items:center;flex:none}.kw>svg{position:absolute;inset:0}
+.knob{width:var(--d);height:var(--d);border-radius:50%;position:relative;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--surface0) 82%,#fff),var(--surface0) 65%);box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px color-mix(in srgb,var(--surface1) 70%,transparent),0 4px 0 var(--keybed),0 9px 14px var(--shadow)}
+.knob::after{content:"";position:absolute;left:50%;top:8%;width:4px;height:26%;margin-left:-2px;border-radius:2px;background:var(--accent);transform-origin:50% 161.5%;transform:rotate(calc(-135deg + var(--v)*2.7deg));transition:transform .2s}
+.sw{width:60px;height:32px;border-radius:6px;background:var(--crust);box-shadow:inset 0 2px 4px var(--shadow),0 1px 0 var(--hi);position:relative;flex:none}
+.sw::before{content:"";position:absolute;inset:-8px}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:24px;border-radius:4px;background:linear-gradient(color-mix(in srgb,var(--surface1) 90%,#fff),var(--surface1));box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keybed);transition:left .15s}
+.sw.on::after{left:30px;background:linear-gradient(var(--accent-soft),var(--accent))}
+.art{border-radius:6px;flex:none;position:relative;overflow:hidden;background:radial-gradient(circle at 28% 26%,var(--accent-soft),transparent 42%),conic-gradient(from 210deg at 62% 66%,var(--accent-2),var(--accent),var(--crust),var(--surface1),var(--accent-2));box-shadow:0 0 0 1px var(--keybed),0 6px 14px var(--shadow)}
+.art::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 62% 66%,transparent 0 7px,color-mix(in srgb,var(--crust) 22%,transparent) 7px 8px)}
+
+/* global approval banner */
+.alert{position:absolute;z-index:30;top:46px;left:50%;width:860px;margin-left:-430px;padding:10px 10px 13px 16px;border-radius:9px;background:var(--mantle);border:1px solid var(--warn);display:flex;align-items:center;gap:14px;
+ box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 14%,transparent),0 18px 40px rgb(0 0 0/.5);transform:translateY(-140px);opacity:0;transition:transform .45s cubic-bezier(.2,1.2,.3,1),opacity .2s;pointer-events:none}
+.alert.show{transform:none;opacity:1;pointer-events:auto}
+.alert code{font:500 14.5px var(--fm)}
+
+/* HOME */
+.greet{font:500 25px/1 var(--f);letter-spacing:-.01em}
+.clockwell{display:flex;align-items:flex-end;justify-content:center;gap:26px;padding:26px 0 24px;flex:1}
+.big{font:500 46px/1 var(--fm);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hr{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;padding:9px 0}
+.hr b{font:500 15px var(--fm)}.hr i[data-i]{width:22px;height:22px;color:var(--subtext1)}
+.cnt{flex:1;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vit{display:grid;grid-template-columns:20px 44px 1fr 62px;align-items:center;gap:10px;height:40px}
+.vit .mono{text-align:right;font-size:15px}
+.tkey{width:52px;height:46px;padding:0}
+
+/* SESSIONS */
+.sitem{display:grid;grid-template-columns:10px 1fr auto;gap:4px 12px;align-items:center;padding:11px 12px;border-radius:7px;min-height:72px;text-align:left;width:100%;border:1px solid transparent}
+.sitem.sel{background:color-mix(in srgb,var(--accent) 9%,var(--mantle));border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.sitem .t{font:600 16px/1.2 var(--f)}.sitem .st{font:600 11.5px var(--fc);letter-spacing:.12em;text-transform:uppercase;text-align:right}
+.sitem .sub{grid-column:2/4;display:flex;gap:8px;align-items:center;font:500 12.5px var(--fm);color:var(--subtext0)}
+.sitem.end{opacity:.55}
+.conv{flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+.msg p{font-size:15.5px;line-height:1.45;max-width:720px}.msg code,.q code{font:500 13.5px var(--fm);padding:1px 5px;border-radius:3px;background:var(--crust);color:var(--accent-soft)}
+[data-theme=bone] .msg code,[data-theme=bone] .q code{color:var(--accent)}
+.msg.user{align-self:flex-end;background:var(--surface0);border-radius:8px 8px 2px 8px;padding:10px 14px;max-width:640px;box-shadow:inset 0 1px 0 var(--hi)}
+.msg ol{margin:6px 0 0 22px;font-size:15.5px;line-height:1.5}
+.tool{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:6px;background:var(--crust);font:500 13.5px var(--fm);box-shadow:inset 0 1px 3px var(--shadow);flex:none}
+.tool b{font:700 11.5px var(--fc);letter-spacing:.14em;text-transform:uppercase;width:44px;color:var(--accent-2)}
+.tool .r{margin-left:auto;color:var(--subtext0);font-size:12.5px;display:flex;align-items:center;gap:8px}
+.diff{margin:-5px 0 0 0;border-radius:0 0 6px 6px;background:var(--crust);padding:8px 12px 10px 66px;font:400 13px/1.55 var(--fm);white-space:pre;overflow:hidden;border-top:1px dashed var(--line);flex:none}
+.diff .a{color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent);display:block}.diff .d{color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,transparent);display:block}.diff .h{color:var(--overlay1);display:block}
+.comp{border-top:1px solid var(--line);padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px;flex:none}
+.sl{display:flex;gap:8px}.sl button{height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--subtext0)}
+.sl button b{font:500 13.5px var(--fm);color:var(--text)}.sl button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.inp{flex:1;height:50px;display:flex;align-items:center;padding:0 16px;font:500 16px var(--fm)}
+.caret{width:9px;height:20px;background:var(--accent);margin-left:2px;animation:blink 1s steps(2,jump-none) infinite}
+
+/* APPROVAL */
+.cmd{padding:18px 20px;font:500 21px/1.4 var(--fm)}.cmd small{display:block;font-size:13px;color:var(--subtext0);margin-top:6px}
+.bkey{height:92px;flex:1;flex-direction:column;gap:9px;font-size:17px;letter-spacing:.16em;border-radius:9px}
+.bkey small{font:500 12px var(--fm);letter-spacing:0;text-transform:none;opacity:.8}
+.opt{width:100%;justify-content:flex-start;text-transform:none;letter-spacing:0;font:500 16px var(--f);height:56px;gap:12px;flex:none}
+.flag{display:flex;align-items:center;gap:7px}
+
+/* USAGE */
+.urow{display:grid;grid-template-columns:118px 1fr 76px 48px;gap:12px;align-items:center;height:34px;font-size:14.5px}
+.urow .mono{text-align:right;font-size:13.5px}
+.acct{display:grid;grid-template-columns:10px 1fr 122px;gap:4px 10px;align-items:center;padding:8px 10px;border-radius:6px;border:1px solid transparent;text-align:left;width:100%}
+.acct.sel{border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.mini{display:grid;grid-template-columns:22px 1fr 30px;gap:6px;align-items:center;font:500 11.5px var(--fm);color:var(--subtext0)}.mini .bar{height:8px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:100%;padding:10px 12px 8px}
+.cols>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;font:500 12px var(--fm);color:var(--subtext0);min-width:0}
+.cols .st{width:100%;display:flex;flex-direction:column-reverse;gap:2px;border-radius:2px;overflow:hidden}
+.cols .st i{display:block;background:var(--accent)}.cols .st i+i{background:var(--accent-2)}.cols .st i+i+i{background:var(--overlay1)}
+.cols .now{color:var(--text)}.cols.th>div{gap:0}.cols.th{gap:3px}
+
+/* LAUNCH */
+.bed{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:12px;padding:14px}
+.lk{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px 13px;text-transform:none;letter-spacing:0;border-radius:10px;min-width:0}
+.lk>span:last-child{width:100%;min-width:0;text-align:left}.lk i[data-i]{width:38px;height:38px}.lk .nm{font:600 17px/1.1 var(--f)}.lk .hint{font:500 11.5px var(--fm);color:var(--subtext0);margin-top:4px}
+.lk .ty{position:absolute;top:13px;right:12px;display:flex;align-items:center;gap:7px;font:600 10.5px var(--fc);letter-spacing:.16em;color:var(--overlay1);text-transform:uppercase}
+.lk.foc{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px var(--accent),0 3px 0 var(--keybed),0 5px 8px var(--shadow)}
+.lk.fold::before{content:"";position:absolute;inset:-5px 8px auto 8px;height:5px;border-radius:5px 5px 0 0;background:var(--surface1)}
+.lk.add{background:none;box-shadow:inset 0 0 0 1.5px var(--overlay0);border-style:dashed;color:var(--subtext0);align-items:center;justify-content:center;gap:8px}
+.lk.down,.lk:active{background:linear-gradient(var(--surface0),color-mix(in srgb,var(--surface0) 85%,var(--accent)))}
+.tabs{display:flex;gap:2px;padding:3px;border-radius:6px;background:var(--crust);margin-left:6px}
+.tabs button{height:26px;padding:0 12px;border-radius:4px;font:600 11.5px var(--fc);letter-spacing:.14em;color:var(--subtext0)}
+.tabs button.on{background:var(--surface0);color:var(--text);box-shadow:inset 0 1px 0 var(--hi)}
+.ck{flex-direction:column;gap:7px;height:74px;font-size:11.5px;padding:0;min-width:0}.ck i[data-i]{width:22px;height:22px}.ck .led{position:absolute;top:8px;right:8px;width:6px;height:6px}
+
+/* SYSTEM */
+.stat{font:500 24px/1 var(--fm);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.stat small{font-size:12.5px;color:var(--subtext0);letter-spacing:0;margin-left:3px}
+.proc{display:grid;grid-template-columns:1fr 54px 70px 64px;gap:8px;align-items:center;height:50px;border-bottom:1px solid var(--line);font-size:14.5px}
+.proc .mono{text-align:right;font-size:13.5px}.proc .key{min-height:40px;height:40px;padding:0;font-size:11.5px}
+.proc.hd{height:28px;font:600 11px var(--fc);letter-spacing:.14em;color:var(--overlay1);text-transform:uppercase}.proc.hd span+span{text-align:right}
+.proc.gone{opacity:.3;text-decoration:line-through}
+.cores{display:flex;gap:3px;height:100%}.cores .vbar{flex:1;width:auto;gap:2px}
+
+/* DEV */
+.srv{display:grid;grid-template-columns:10px 1fr 66px 44px 44px 44px;gap:8px;align-items:center;height:60px;padding:0 10px;border-radius:7px;border:1px solid transparent}
+.srv.sel{border-color:var(--line);background:color-mix(in srgb,var(--text) 3%,transparent)}
+.srv .t{font:600 16px/1.2 var(--f)}.srv .s{font:500 12px var(--fm);color:var(--subtext0)}
+.log .el{white-space:pre;flex:none}
+.log{flex:1;padding:10px 12px;font:400 12.5px/1.6 var(--fm);overflow:hidden;white-space:pre;color:var(--subtext1);display:flex;flex-direction:column;justify-content:flex-end}
+.git{display:grid;grid-template-columns:132px 1fr 108px 74px 64px;gap:10px;align-items:center;height:45px;border-bottom:1px solid var(--line);font-size:15px}
+.git.hd{height:26px;font:600 11px var(--fc);letter-spacing:.14em;color:var(--overlay1);text-transform:uppercase}
+.git .mono{font-size:13px}
+.pr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pr:last-child,.git:last-child,.proc:last-child{border-bottom:0}
+.pr .t{font:600 16px/1.2 var(--f)}.ci{display:flex;gap:14px;font:500 12px var(--fm);color:var(--subtext0)}.ci span{display:flex;align-items:center;gap:6px}
+
+/* FOCUS / PLANNER */
+.nx{display:grid;grid-template-columns:54px 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.nx:last-child{border:0}
+.nx b{font:500 14px var(--fm)}.nx .t{font:600 15.5px/1.2 var(--f)}.nx .s{grid-column:2;font-size:13px;color:var(--subtext0)}
+.note{font:500 17px/1.5 var(--f);padding:14px 16px;flex:1}
+.tl{position:relative;height:594px}.tl .h{position:absolute;left:0;right:0;border-top:1px solid var(--line);font:500 11.5px var(--fm);color:var(--overlay1);padding-top:3px}
+.ev{position:absolute;left:52px;right:0;border-radius:5px;padding:6px 10px;background:var(--surface0);border-left:3px solid var(--overlay1);font:600 14.5px/1.15 var(--f);overflow:hidden;box-shadow:inset 0 1px 0 var(--hi)}
+.ev small{display:block;font:500 11.5px var(--fm);color:var(--subtext0);margin-top:3px}
+.ev.nx1{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface0))}.ev.fo{border-color:var(--accent-2)}.ev.past{opacity:.6}.ev.sh{padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}.ev.sh small{margin:0;white-space:nowrap}
+.nowl{position:absolute;left:44px;right:0;height:2px;background:var(--danger);z-index:2}.nowl::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--danger)}
+.chk{display:flex;align-items:center;gap:12px;height:46px;border-bottom:1px solid var(--line);font-size:15.5px;width:100%;text-align:left}.chk:last-child{border:0}
+.chk .bx{width:24px;height:24px;border-radius:4px;background:var(--crust);box-shadow:inset 0 2px 3px var(--shadow);display:grid;place-items:center;color:var(--on-acc);flex:none}
+.chk .bx svg{width:16px;height:16px;opacity:0}.chk.on .bx{background:var(--accent)}.chk.on .bx svg{opacity:1}.chk.on span{color:var(--overlay1);text-decoration:line-through}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal span{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:5px;font:500 14px var(--fm)}
+.cal .dw{height:24px;font:600 11px var(--fc);letter-spacing:.14em;color:var(--overlay1)}
+.cal .td{background:var(--accent);color:var(--on-acc);font-weight:700}.cal .e::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--accent-2)}.cal .td.e::after{background:var(--on-acc)}
+.cal .we{color:var(--overlay1)}
+
+/* MUSIC */
+.qi{display:grid;grid-template-columns:26px 44px 1fr auto;gap:12px;align-items:center;height:60px;border-bottom:1px solid var(--line);width:100%;text-align:left}.qi:last-child{border:0}
+.qi .art{width:44px;height:44px;border-radius:4px}.qi .t{font:600 15.5px/1.2 var(--f)}.qi .s{font-size:13px;color:var(--subtext0)}
+.fd{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.fd .trk{height:304px;display:flex;gap:9px;align-items:stretch}
+.fd .slot{width:8px;border-radius:4px;background:var(--crust);box-shadow:inset 0 2px 3px var(--shadow);position:relative;margin:0 14px}
+.fd .cap{position:absolute;left:-15px;width:38px;height:20px;border-radius:4px;bottom:calc(var(--v)*1% - 10px);background:linear-gradient(color-mix(in srgb,var(--surface1) 88%,#fff),var(--surface0));box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--keybed),0 5px 6px var(--shadow)}
+.fd .cap::after{content:"";position:absolute;left:5px;right:5px;top:9px;height:2px;background:var(--accent)}
+.fd .vbar{width:6px}
+.ok2{flex:1;flex-direction:column;gap:6px;height:62px;font-size:11.5px;padding:0;min-width:0}.ok2.on{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px var(--accent),0 3px 0 var(--keybed)}
+
+/* FEEDS */
+.nt{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;height:95px;padding:0 12px;border-radius:7px;background:color-mix(in srgb,var(--text) 3%,transparent);border:1px solid var(--line);transition:opacity .3s,transform .3s}
+.nt.out{opacity:0;transform:translateX(40px)}
+.nt .ico{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;color:var(--accent-soft)}[data-theme=bone] .nt .ico{color:var(--accent)}
+.nt .ico i{width:24px;height:24px}.nt .t{font:600 16px/1.25 var(--f)}.nt .b{font-size:14px;color:var(--subtext1)}
+.ann{border-radius:7px;padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--crust));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 35%,transparent),inset 0 2px 5px var(--shadow);min-width:0}
+.ann .v{font:700 25px/1 var(--fc);letter-spacing:.1em;text-transform:uppercase}.ann .s{font:500 12px var(--fm);color:var(--subtext1)}
+.ann .lbl{color:var(--subtext1)}
+
+/* AMBIENT */
+#p-ambient{overflow:visible}
+.ambi{position:absolute;inset:-36px 0 -60px 0;background:color-mix(in srgb,var(--crust) 22%,#000);z-index:25;display:grid;place-items:center;--lit:color-mix(in srgb,var(--accent) 52%,#000);--unlit:rgb(255 255 255/.022);color:color-mix(in srgb,var(--accent-soft) 42%,#000)}
+.drift{display:flex;flex-direction:column;align-items:center;gap:30px;animation:drift 90s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(-34px,-18px)}33%{transform:translate(28px,-8px)}66%{transform:translate(12px,20px)}100%{transform:translate(-22px,14px)}}
+.ambi .lbl{color:inherit;font-size:13px}.ambi .inf{display:flex;gap:38px;align-items:center}.ambi .inf span{display:flex;gap:9px;align-items:center}
+.ambi .led.on{box-shadow:none;background:color-mix(in srgb,var(--ok) 50%,#000)}
+
+/* OVERVIEW */
+.tiles{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:10px;padding:12px}
+.tile{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:11px 12px;text-transform:none;letter-spacing:0;border-radius:8px;min-width:0}
+.tile i[data-i]{width:32px;height:32px;color:var(--subtext1)}.tile .nm{font:600 16px/1 var(--f)}
+.tile .n{font:500 11.5px var(--fm);color:var(--overlay1)}.tile .top{display:flex;width:100%;align-items:center;justify-content:space-between}
+.tile.cur{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px var(--accent),0 3px 0 var(--keybed)}
+.tile.pl{background:none;box-shadow:inset 0 0 0 1px var(--overlay0);opacity:.85}.tile.pl i[data-i]{color:var(--overlay1)}
+.set{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--line)}
+.set .t{font:600 15.5px/1.2 var(--f)}.set .s{font-size:13px;color:var(--subtext0)}
+.swt{width:44px;height:44px;border-radius:7px;flex:1;background:var(--sb);box-shadow:inset 0 0 0 1px var(--overlay0);display:flex;align-items:flex-end;padding:5px;gap:3px}
+.swt i{flex:1;height:8px;border-radius:2px}.swt.on{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="strip"><b>INSTRUMENT</b><span>fable</span><nav id="jump"></nav><span class="sp"></span><div class="th" id="themes"></div></header>
+<div class="stage"><div class="frame" id="frame">
+
+<div class="rail top">
+  <i class="screw"></i><div class="brand">CODE<span>DECK</span></div><span class="lbl">CD-1</span><i class="sep"></i>
+  <span class="led on ok"></span><span class="lbl">Link</span><span class="mono">orbit-laptop · 12 ms</span>
+  <span class="sp"></span><span class="lbl" id="ptitle" style="color:var(--text);letter-spacing:.3em">01 · HOME</span><span class="sp"></span>
+  <span class="led on pulse"></span><span class="mono">2 working</span><span class="led on warn"></span><span class="mono">3 need you</span><i class="sep"></i>
+  <span class="lbl">5H</span><span class="mono">62%</span><i class="sep"></i><i data-i="battery" style="width:18px;height:18px;color:var(--subtext1)"></i><span class="mono">84%</span><span class="mono" id="rclk" style="color:var(--text)">18:00</span><i class="screw" style="--r:-20deg"></i>
+</div>
+
+<div class="alert" id="alert">
+  <span class="led on warn blink" style="width:12px;height:12px"></span>
+  <div class="grow"><div class="lbl c-warn" style="margin-bottom:6px">Needs approval · orbit-api · tmux 2:3</div><div class="el"><span class="lbl c-a2" style="margin-right:10px">Bash</span><code>npm run migrate -- --env staging</code></div></div>
+  <button class="key no" data-al="x">Deny</button><button class="key" data-al="r">Review</button><button class="key go" data-al="x">Allow</button>
+</div>
+
+<div class="track" id="track">
+
+<!-- 01 HOME -->
+<section class="page" id="p-home" style="grid-template-rows:214px 198px minmax(0,1fr)">
+  <div class="mod" style="grid-column:1/8;grid-row:1/3">
+    <h3><span class="ix">A1</span>Time<span class="sp"></span><span class="led on ok"></span><em>NTP sync</em></h3>
+    <div class="bd col" style="gap:14px;padding:16px">
+      <div class="row"><div class="greet" id="greet">Good evening, Arin.</div><span class="sp"></span><span class="lbl" id="wk">Week 52 · Day 355</span></div>
+      <div class="well clockwell"><div class="seg glow" id="clk" style="--h:172px"></div><div class="col" style="gap:14px;align-items:flex-start"><span class="lbl">Sec</span><div class="seg glow" id="clks" style="--h:74px"></div></div></div>
+      <div class="row" style="gap:20px"><div><div class="lbl" style="margin-bottom:7px">Date</div><div class="mono" id="date" style="font-size:21px;font-weight:500;white-space:nowrap">MON 21 DEC 2026</div></div>
+        <div class="grow"><div class="row" style="margin-bottom:9px"><span class="lbl">Workday 09:00 – 19:00</span><span class="sp"></span><span class="mono dim" id="wdp" style="font-size:13px">90%</span></div><div class="bar" id="wdbar" data-n="40" data-v="90"></div></div></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:8/13">
+    <h3><span class="ix">A2</span>Weather<span class="sp"></span><em>Home · updated 17:50</em></h3>
+    <div class="bd row" style="gap:14px">
+      <div class="col" style="gap:9px;width:168px;flex:none"><div class="row" style="gap:12px"><i data-i="cloudsun" style="width:44px;height:44px" class="c-a2"></i><span class="big">24°</span></div>
+        <div style="font-weight:600;font-size:15.5px">Partly cloudy</div><div class="mono dim" style="font-size:13px">H 27° · L 16°</div></div>
+      <div class="well row grow" style="gap:0;align-self:stretch" id="hours"></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:8/13">
+    <h3><span class="ix">A3</span>Sessions<span class="sp"></span><em>5 live</em></h3>
+    <div class="bd col" style="gap:10px">
+      <div class="row grow" style="align-items:stretch">
+        <div class="well cnt"><div class="col" style="gap:9px"><span class="led on ok"></span><span class="lbl">Running</span></div><div class="seg" data-seg="5" style="--h:46px;--lit:var(--text)"></div></div>
+        <div class="well cnt"><div class="col" style="gap:9px"><span class="led on pulse"></span><span class="lbl">Working</span></div><div class="seg" data-seg="2" style="--h:46px"></div></div>
+        <div class="well cnt"><div class="col" style="gap:9px"><span class="led on warn blink"></span><span class="lbl">Needs you</span></div><div class="seg" data-seg="3" style="--h:46px;--lit:var(--warn)"></div></div>
+      </div>
+      <div class="row"><div class="grow"><div class="el" style="font-weight:600">Migrate staging database</div><div class="mono dim el" style="font-size:12.5px">orbit-api · wants Bash npm run migrate</div></div><button class="key" data-go="approval">Review</button></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:1/6">
+    <h3><span class="ix">A4</span>Now playing<span class="sp"></span><em>Laptop · headphones</em></h3>
+    <div class="bd row" style="gap:16px;align-items:stretch">
+      <div class="art" style="width:128px;height:128px;align-self:center"></div>
+      <div class="col grow" style="justify-content:space-between;padding:2px 0">
+        <div><div class="el" style="font:600 19px/1.2 var(--f)">Nightdrive to Kestrel</div><div class="dim el">Glass Harbor · Low Coast</div></div>
+        <div><div class="bar a2" data-live="trk" data-n="36" data-v="42" style="height:8px"></div><div class="row mono dim" style="font-size:12.5px;margin-top:6px"><span data-trk="pos">1:48</span><span class="sp"></span><span>4:17</span></div></div>
+        <div class="row" style="gap:8px"><button class="key tkey"><i data-i="prev"></i></button><button class="key pri tkey" style="width:64px" data-pp><i data-i="pause"></i></button><button class="key tkey"><i data-i="next"></i></button></div>
+      </div>
+      <div class="col" style="align-items:center;justify-content:center;gap:8px;width:92px;flex:none"><div class="kw" style="width:92px;height:92px"><svg class="tk" data-v="64" data-n="27" data-r1="88" data-r2="99"></svg><div class="knob" style="--d:58px;--v:64"></div></div><span class="lbl">Vol <span class="mono" style="color:var(--text);letter-spacing:0">64</span></span></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:6/10">
+    <h3><span class="ix">A5</span>Laptop vitals<span class="sp"></span><em>orbit-laptop</em></h3>
+    <div class="bd col" style="justify-content:space-between">
+      <div class="vit"><i data-i="battery" class="dim"></i><span class="lbl">Batt</span><div class="bar okc" data-n="20" data-v="78"></div><span class="mono">78%</span></div>
+      <div class="vit"><i data-i="cpu" class="dim"></i><span class="lbl">CPU</span><div class="bar" data-n="20" data-v="37" data-z data-live="cpu"></div><span class="mono" data-live-t="cpu">37%</span></div>
+      <div class="vit"><i data-i="chip" class="dim"></i><span class="lbl">Mem</span><div class="bar" data-n="20" data-v="58" data-z></div><span class="mono">18.6 G</span></div>
+      <div class="vit"><i data-i="thermo" class="dim"></i><span class="lbl">Temp</span><div class="bar" data-n="20" data-v="61" data-z data-live="tmp"></div><span class="mono" data-live-t="tmp">61°C</span></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:10/13">
+    <h3><span class="ix">A6</span>Claude usage<span class="sp"></span><em>A1</em></h3>
+    <div class="bd col" style="align-items:center;justify-content:space-between;padding-top:8px">
+      <div class="kw" style="width:150px;height:126px"><svg class="tk" data-v="62" data-n="41" data-z style="height:150px;top:0;bottom:auto"></svg><div class="col" style="align-items:center;gap:6px;margin-top:22px"><div class="row" style="gap:5px;align-items:flex-end"><div class="seg glow" data-seg="62" style="--h:46px"></div><span class="lbl">%</span></div></div></div>
+      <div style="text-align:center;margin-top:-6px"><div class="lbl" style="margin-bottom:5px">5-hour window resets in</div><div class="mono" style="font-size:17px;font-weight:500">1 h 45 min</div></div>
+      <div class="mini" style="width:100%;grid-template-columns:34px 1fr 34px"><span>WEEK</span><div class="bar a2" data-n="24" data-v="41"></div><span style="text-align:right;color:var(--text)">41%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SESSIONS -->
+<section class="page" id="p-sessions" style="grid-template-columns:384px minmax(0,1fr);grid-template-rows:minmax(0,1fr)">
+  <div class="mod">
+    <h3><span class="ix">B1</span>Sessions<span class="sp"></span><em>5 live · 2 ended</em></h3>
+    <div class="bd col" style="gap:4px;padding:8px" id="slist"></div>
+    <div style="padding:0 10px 14px"><button class="key" style="width:100%"><i data-i="plus"></i>New session on laptop</button></div>
+  </div>
+  <div class="mod">
+    <div class="row" style="height:58px;padding:0 16px;border-bottom:1px solid var(--line);flex:none">
+      <div class="grow"><div class="el" style="font:600 18px/1.2 var(--f)">Fix tax rounding on invoices</div>
+        <div class="row mono dim" style="font-size:12.5px;gap:8px;margin-top:2px"><span>orbit-api</span><span>·</span><span><span class="c-a2">fix/tax-rounding</span></span><span>·</span><span>tmux 2:1</span><span>·</span><span>opus</span></div></div>
+      <div class="col" style="gap:6px;width:150px"><div class="row"><span class="lbl">Context</span><span class="sp"></span><span class="mono" style="font-size:12.5px">46%</span></div><div class="bar" data-n="20" data-v="46" style="height:8px"></div></div>
+      <div class="chip row" style="gap:8px;height:32px"><span class="chase"><i></i><i></i><i></i></span><span class="lbl acc">Working</span><span data-up="432">07:12</span></div>
+    </div>
+    <div class="conv" id="conv">
+      <div class="msg user"><div class="lbl" style="margin-bottom:6px">You · 17:42 · dictated from deck</div><p>Invoice totals are off by one cent when a discount is applied before tax. Find it, fix it and add a test.</p></div>
+      <div class="msg"><div class="lbl acc" style="margin-bottom:6px">Claude</div><p>The amount is rounded per line in <code>applyTax()</code> and again in <code>invoiceTotal()</code>, so half-cents get rounded twice. I'll keep line amounts in minor units and round once, on the total.</p></div>
+      <div class="tool"><span class="led on ok"></span><b>Read</b><span class="el">src/services/tax.js</span><span class="r">142 lines</span></div>
+      <div class="tool" style="border-radius:6px 6px 0 0"><span class="led on ok"></span><b>Edit</b><span class="el">src/services/tax.js</span><span class="r"><span class="c-ok">+2</span><span class="c-dng">−2</span><i data-i="chevd" style="width:16px;height:16px"></i></span></div>
+      <div class="diff"><span class="h">@@ -38,6 +38,6 @@ function applyTax(line, rate) {</span><span class="d">-  const tax = Math.round(line.amount * rate * 100) / 100</span><span class="d">-  return line.amount + tax</span><span class="a">+  const tax = line.minor * rate</span><span class="a">+  return line.minor + tax        // rounded once, in invoiceTotal()</span></div>
+      <div class="tool"><span class="led on ok"></span><b>Bash</b><span class="el">npm test -- tax</span><span class="r"><span class="c-ok">48 passed</span>1.9 s</span></div>
+      <div class="msg"><p>Tests pass, including the new <code>discount-before-tax</code> case. Running the linter before I commit.</p></div>
+      <div class="tool"><span class="led on pulse"></span><b>Bash</b><span class="el">npm run lint</span><span class="r"><span class="chase"><i></i><i></i><i></i></span><span data-up="7">00:07</span></span></div>
+    </div>
+    <div class="comp">
+      <div class="sl"><button class="on"><b>/compact</b>free up context</button><button><b>/commit</b>stage and commit</button><button><b>/context</b>what is loaded</button><button><b>/cost</b>this session</button></div>
+      <div class="row"><button class="key sq" style="width:50px;height:50px;border-radius:50%"><i data-i="mic"></i></button><div class="well inp">/co<span class="caret"></span></div><button class="key no" style="height:50px"><i data-i="stop"></i>Stop</button><button class="key pri" style="height:50px;width:92px"><i data-i="send"></i>Send</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 APPROVAL -->
+<section class="page" id="p-approval" style="grid-template-columns:minmax(0,1fr) 436px;grid-template-rows:minmax(0,1fr) 196px">
+  <div class="mod" style="grid-row:1/3;border-color:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 12%,transparent)">
+    <h3 style="height:46px"><span class="led on warn blink" style="width:11px;height:11px"></span><span class="c-warn" style="font-size:14px">Permission request</span><span class="sp"></span>
+      <div class="tabs" id="aq"><button class="on">1 · BASH</button><button>2 · EDIT</button></div><span style="margin-left:8px">Waiting</span><span class="mono" data-up="42" style="font-size:14px;color:var(--text);letter-spacing:0">00:42</span></h3>
+    <div class="bd col" style="padding:18px 20px 20px;gap:16px">
+      <div class="row" style="gap:14px"><div class="grow"><div class="el" style="font:600 23px/1.2 var(--f)" id="a-title">Migrate staging database</div><div class="mono dim" style="font-size:13.5px;margin-top:3px">orbit-api · tmux 2:3 · opus · you stepped away 6 min ago</div></div>
+        <div class="chip" style="font-size:13px;padding:9px 12px"><span class="lbl c-a2" id="a-tool">Bash</span></div></div>
+      <div id="a-bash" class="col grow" style="gap:16px">
+        <div><div class="lbl" style="margin-bottom:9px">Exact command</div><div class="well cmd"><span class="dim">$</span> npm run migrate -- --env staging<small>cwd ~/code/orbit-api · runs knex migrate:latest · 1 pending migration</small></div></div>
+        <div><div class="lbl" style="margin-bottom:8px">Why Claude asks</div><p style="font-size:16.5px;line-height:1.45;max-width:660px">The new <b>tax_minor</b> column has to exist on staging before the integration tests can run against it.</p></div>
+        <div><div class="lbl" style="margin-bottom:9px">What it will run · migrations/20261221_add_tax_minor.js</div><div class="well" style="padding:12px 20px;font:400 14.5px/1.6 var(--fm);color:var(--subtext1)"><span class="c-a2">ALTER TABLE</span> invoice_lines <span class="c-a2">ADD COLUMN</span> tax_minor integer <span class="c-a2">NOT NULL DEFAULT</span> 0;<br><span class="c-a2">CREATE INDEX</span> invoice_lines_tax_minor_idx <span class="c-a2">ON</span> invoice_lines (tax_minor);</div></div>
+        <div class="row" style="gap:22px"><span class="flag"><span class="led on warn"></span><span class="lbl">Writes to database</span></span><span class="flag"><span class="led on warn"></span><span class="lbl">Network</span></span><span class="flag"><span class="led"></span><span class="lbl">Deletes files</span></span><span class="flag"><span class="led on dng"></span><span class="lbl">Not on allow list</span></span></div>
+      </div>
+      <div id="a-edit" class="col grow" style="gap:16px;display:none">
+        <div><div class="lbl" style="margin-bottom:9px">Exact change · src/routes/invoices.js <span class="c-ok">+3</span> <span class="c-dng">−1</span></div>
+        <div class="well diff" style="margin:0;padding:14px 18px;font-size:14.5px;border:0;border-radius:6px"><span class="h">@@ -71,5 +71,7 @@ router.post('/invoices', async (req, res) =&gt; {</span>   const lines = req.body.lines.map(toMinor)
+<span class="d">-  const total = lines.reduce(sumWithTax, 0)</span><span class="a">+  const total = invoiceTotal(lines, {</span><span class="a">+    rate: req.account.taxRate, discount: req.body.discount</span><span class="a">+  })</span>   res.status(201).json({ total })</div></div>
+        <div><div class="lbl" style="margin-bottom:8px">Why Claude asks</div><p style="font-size:16.5px;line-height:1.45;max-width:660px">Edits outside <b>src/services</b> are not pre-approved for this session.</p></div>
+      </div>
+      <div class="row" style="gap:14px;margin-top:auto">
+        <button class="key bkey no" data-ans>Deny<small>and tell Claude why</small></button>
+        <button class="key bkey" data-ans>Always allow<small class="mono" id="a-rule">npm run migrate* in orbit-api</small></button>
+        <button class="key bkey go" style="flex:1.3" data-ans>Allow<small>once</small></button>
+      </div>
+    </div>
+  </div>
+  <div class="mod">
+    <h3><span class="led on a2"></span>Question · lumen-web<span class="sp"></span><em>VS Code</em></h3>
+    <div class="bd col q" style="gap:12px;padding:14px">
+      <p style="font:600 17.5px/1.3 var(--f);margin-bottom:4px">Which date library should the booking form use?</p>
+      <button class="key opt"><kbd>1</kbd>date-fns <span class="dim" style="font-size:13px">already in the bundle</span></button>
+      <button class="key opt"><kbd>2</kbd>Day.js <span class="dim" style="font-size:13px">+2.9 kB</span></button>
+      <button class="key opt"><kbd>3</kbd>Native <code>Intl</code> only</button>
+      <button class="key opt"><kbd>4</kbd><i data-i="mic" style="width:18px;height:18px"></i>Something else, dictate</button>
+      <div class="row" style="margin-top:auto"><span class="lbl">Waiting 03:10</span><span class="sp"></span><span class="lbl">2 of 3 in queue</span></div>
+    </div>
+  </div>
+  <div class="mod">
+    <h3><span class="ix">C3</span>How it arrives</h3>
+    <div class="bd col" style="gap:9px;justify-content:space-between">
+      <div class="row"><div class="grow"><div style="font-weight:600">Banner over any page</div><div class="dim" style="font-size:13px">Chime, LED on key 03, wakes Ambient</div></div><button class="key" id="prev-al">Preview</button></div>
+      <div class="lbl">Inline in the session</div>
+      <div class="tool" style="height:48px;padding-right:4px"><span class="led on warn blink"></span><b>Bash</b><span class="el">npm run migrate …</span><span class="r" style="gap:4px"><button class="key no" style="min-height:40px;padding:0 12px">Deny</button><button class="key go" style="min-height:40px;padding:0 12px">Allow</button></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 USAGE -->
+<section class="page" id="p-usage" style="grid-template-rows:236px 216px minmax(0,1fr)">
+  <div class="mod" style="grid-column:1/5">
+    <h3><span class="ix">D1</span>Five-hour window<span class="sp"></span><span class="led on ok"></span><em>A1 Personal</em></h3>
+    <div class="bd row" style="gap:16px">
+      <div class="kw" style="width:164px;height:164px"><svg class="tk" data-v="62" data-n="45" data-z></svg><div class="col" style="align-items:center;gap:9px"><div class="seg glow" data-seg="62" style="--h:52px"></div><span class="lbl">% used</span></div></div>
+      <div class="col grow" style="gap:12px">
+        <div><div class="lbl" style="margin-bottom:6px">Resets at</div><div class="row" style="align-items:baseline;gap:10px"><span class="stat" style="font-size:30px">19:45</span><span class="mono dim" style="font-size:13px">in 1 h 45 min</span></div></div>
+        <div><div class="bar a2" data-n="30" data-v="65" style="height:10px"></div><div class="row mono dim" style="font-size:11.5px;margin-top:5px"><span>14:45</span><span class="sp"></span><span>65% elapsed</span><span class="sp"></span><span>19:45</span></div></div>
+        <div class="row mono" style="font-size:13px;gap:12px;white-space:nowrap"><span><span class="dim">msgs</span> 148</span><span><span class="dim">tools</span> 912</span><span class="c-ok">on pace</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:5/9">
+    <h3><span class="ix">D2</span>Weekly limit<span class="sp"></span><em>resets Thu 09:30</em></h3>
+    <div class="bd col" style="gap:11px">
+      <div class="row" style="gap:14px"><div class="row" style="align-items:flex-end;gap:5px"><div class="seg" data-seg="41" style="--h:42px"></div><span class="lbl">%</span></div><div class="col grow" style="gap:6px"><div class="row"><span class="lbl">All models</span><span class="sp"></span><span class="mono dim" style="font-size:12px">day 5 of 7</span></div><div class="bar" data-n="28" data-v="41" data-z></div></div></div>
+      <div class="row" style="gap:14px"><div class="row" style="align-items:flex-end;gap:5px"><div class="seg" data-seg="77" style="--h:42px;--lit:var(--warn)"></div><span class="lbl">%</span></div><div class="col grow" style="gap:6px"><div class="row"><span class="lbl">Opus only</span><span class="sp"></span><span class="mono dim" style="font-size:12px">day 5 of 7</span></div><div class="bar" data-n="28" data-v="77" data-z></div></div></div>
+      <div class="well row" style="padding:0 14px;flex:1;gap:12px"><span class="led on warn blink"></span><div class="grow"><div class="lbl c-warn" style="margin-bottom:5px">Forecast · Opus</div><div style="font-size:14.5px">At this pace you run out in <b>1 d 5 h</b>, 14 h before the reset.</div></div></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:9/13">
+    <h3><span class="ix">D3</span>Accounts<span class="sp"></span><em>3 signed in</em></h3>
+    <div class="bd col" style="gap:4px;padding:8px;justify-content:space-between" id="accts"></div>
+  </div>
+  <div class="mod" style="grid-column:1/4">
+    <h3><span class="ix">D4</span>Tokens</h3>
+    <div class="bd col" style="gap:10px">
+      <div class="well grow col" style="padding:10px 14px;justify-content:center;gap:5px"><div class="row"><span class="lbl">Today</span><span class="sp"></span><span class="mono dim" style="font-size:12px">cache hit 71%</span></div><div class="row" style="align-items:baseline"><span class="stat" style="font-size:32px">4.82<small>M</small></span><span class="sp"></span><span class="mono dim" style="font-size:12px">in 3.90 · out 0.92</span></div></div>
+      <div class="well grow col" style="padding:10px 14px;justify-content:center;gap:5px"><div class="row"><span class="lbl">This week</span><span class="sp"></span><span class="mono c-ok" style="font-size:12px">−8% vs last</span></div><div class="row" style="align-items:baseline"><span class="stat" style="font-size:32px">31.6<small>M</small></span><span class="sp"></span><span class="mono dim" style="font-size:12px">avg 4.5 / day</span></div></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:4/9">
+    <h3><span class="ix">D5</span>Last 7 days<span class="sp"></span><span class="led on"></span><em>Opus</em><span class="led on a2"></span><em>Sonnet</em><span class="led" style="background:var(--overlay1)"></span><em>Haiku</em></h3>
+    <div class="bd" style="padding:10px"><div class="well grat cols" id="d7"></div></div>
+  </div>
+  <div class="mod" style="grid-column:9/13">
+    <h3><span class="ix">D6</span>Today by hour<span class="sp"></span><em>peak 16:00 · 0.71 M</em></h3>
+    <div class="bd" style="padding:10px"><div class="well grat cols th" id="hod"></div></div>
+  </div>
+  <div class="mod" style="grid-column:1/7">
+    <h3><span class="ix">D7</span>By model · this week</h3>
+    <div class="bd col" style="justify-content:space-around;padding:6px 14px">
+      <div class="urow"><span style="font-weight:600">Opus</span><div class="bar" data-n="40" data-v="58"></div><span class="mono">18.3 M</span><span class="mono dim">58%</span></div>
+      <div class="urow"><span style="font-weight:600">Sonnet</span><div class="bar a2" data-n="40" data-v="36"></div><span class="mono">11.4 M</span><span class="mono dim">36%</span></div>
+      <div class="urow"><span style="font-weight:600">Haiku</span><div class="bar a2" data-n="40" data-v="6" style="filter:grayscale(1)"></div><span class="mono">1.9 M</span><span class="mono dim">6%</span></div>
+      <div class="urow"><span class="dim">Subagents</span><div class="bar okc" data-n="40" data-v="22"></div><span class="mono">6.9 M</span><span class="mono dim">22%</span></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:7/13">
+    <h3><span class="ix">D8</span>By project · this week</h3>
+    <div class="bd col" style="justify-content:space-around;padding:6px 14px">
+      <div class="urow"><span class="mono" style="text-align:left">orbit-api</span><div class="bar" data-n="40" data-v="46"></div><span class="mono">14.5 M</span><span class="mono dim">46%</span></div>
+      <div class="urow"><span class="mono" style="text-align:left">lumen-web</span><div class="bar" data-n="40" data-v="27"></div><span class="mono">8.5 M</span><span class="mono dim">27%</span></div>
+      <div class="urow"><span class="mono" style="text-align:left">atlas-mobile</span><div class="bar" data-n="40" data-v="17"></div><span class="mono">5.4 M</span><span class="mono dim">17%</span></div>
+      <div class="urow"><span class="mono" style="text-align:left">pocket-ledger</span><div class="bar" data-n="40" data-v="10"></div><span class="mono">3.2 M</span><span class="mono dim">10%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 LAUNCH -->
+<section class="page" id="p-launch" style="grid-template-columns:minmax(0,1fr) 322px;grid-template-rows:minmax(0,1fr)">
+  <div class="mod">
+    <h3 style="height:44px"><span class="ix">E1</span>Keys<div class="tabs" id="ltabs"><button class="on">APPS</button><button>DEV</button><button>MEDIA</button><button>MACROS</button></div><span class="sp"></span><span class="led on ok"></span><em>open</em><span class="led on"></span><em>focused</em><span style="margin-left:10px" class="mono">1 / 4</span></h3>
+    <div class="bed well" id="bed" style="margin:10px;border-radius:8px"></div>
+  </div>
+  <div class="col" style="gap:10px;min-height:0">
+    <div class="mod">
+      <h3><span class="ix">E2</span>Laptop<span class="sp"></span><span class="led on ok"></span><em>sent</em></h3>
+      <div class="bd col" style="gap:5px"><div class="lbl">Focused now</div><div style="font:600 17px/1.2 var(--f)" id="lfoc">Terminal · orbit-api</div><div class="mono dim el" style="font-size:12.5px" id="lsent">focus kitty · 18:04:12 · 9 ms</div></div>
+    </div>
+    <div class="mod" style="flex:1">
+      <h3><span class="ix">E3</span>Controls</h3>
+      <div class="bd col" style="align-items:center;justify-content:space-between;gap:10px">
+        <div class="row" style="gap:18px;width:100%;justify-content:center"><div class="kw" style="width:170px;height:170px"><svg class="tk" data-v="64" data-n="31" data-r1="86" data-r2="99"></svg><div class="knob" style="--d:112px;--v:64"></div></div>
+          <div class="col" style="gap:10px"><span class="lbl">Volume</span><div class="seg glow" data-seg="64" style="--h:46px"></div><span class="mono dim" style="font-size:12px">headphones</span></div></div>
+        <div class="col" style="gap:12px;width:100%"><div class="mini" style="grid-template-columns:64px 1fr 30px;font-size:12px"><span>SCREEN</span><div class="bar a2" data-n="24" data-v="70"></div><span style="text-align:right;color:var(--text)">70</span></div><div class="mini" style="grid-template-columns:64px 1fr 30px;font-size:12px"><span>MIC GAIN</span><div class="bar okc" data-n="24" data-v="62"></div><span style="text-align:right;color:var(--text)">62</span></div><div class="mini" style="grid-template-columns:64px 1fr 30px;font-size:12px"><span>KEYS</span><div class="bar a2" data-n="24" data-v="30"></div><span style="text-align:right;color:var(--text)">30</span></div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%">
+          <button class="key ck" data-tg><span class="led"></span><i data-i="mute"></i>Mute</button>
+          <button class="key ck" data-tg><span class="led on ok"></span><i data-i="mic"></i>Mic</button>
+          <button class="key ck" data-tg><span class="led on"></span><i data-i="dnd"></i>DND</button>
+          <button class="key ck"><i data-i="shot"></i>Shot</button>
+          <button class="key ck"><i data-i="lock"></i>Lock</button>
+          <button class="key ck"><i data-i="power"></i>Sleep</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 SYSTEM -->
+<section class="page" id="p-system" style="grid-template-rows:228px 222px minmax(0,1fr)">
+  <div class="mod" style="grid-column:1/6">
+    <h3><span class="ix">F1</span>CPU<span class="sp"></span><em>8 cores · 16 threads · 4.2 GHz</em></h3>
+    <div class="bd row" style="gap:10px;align-items:stretch;padding:10px">
+      <div class="col" style="width:82px;justify-content:space-between;flex:none"><span class="stat" data-live-t="cpu2">37<small>%</small></span><div><div class="lbl" style="margin-bottom:5px">Load</div><div class="mono" style="font-size:12.5px">2.41 1.98</div></div><div><div class="lbl" style="margin-bottom:5px">Temp</div><div class="mono" style="font-size:14px">61°C</div></div></div>
+      <div class="well grat grow"><svg class="tr" data-tr="cpu" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+      <div class="well cores" id="cores" style="width:126px;padding:8px;flex:none"></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:6/9">
+    <h3><span class="ix">F2</span>GPU<span class="sp"></span><em>54°C</em></h3>
+    <div class="bd col" style="gap:9px;padding:10px">
+      <div class="row" style="align-items:baseline"><span class="stat" data-live-t="gpu">22<small>%</small></span><span class="sp"></span><span class="mono dim" style="font-size:12.5px">28 W</span></div>
+      <div class="well grat grow" style="--c:var(--accent-2)"><svg class="tr" data-tr="gpu" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+      <div class="mini" style="grid-template-columns:44px 1fr 76px"><span>VRAM</span><div class="bar a2" data-n="20" data-v="26"></div><span style="text-align:right;color:var(--text)">2.1 / 8 G</span></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:9/13;grid-row:1/4">
+    <h3><span class="ix">F6</span>Heaviest processes<span class="sp"></span><em>214 total</em></h3>
+    <div class="bd col" style="padding:4px 12px" id="procs"></div>
+  </div>
+  <div class="mod" style="grid-column:1/4">
+    <h3><span class="ix">F3</span>Memory<span class="sp"></span><em>32 GB</em></h3>
+    <div class="bd col" style="gap:9px;padding:10px">
+      <div class="row" style="align-items:baseline"><span class="stat">18.6<small>GB</small></span><span class="sp"></span><span class="mono dim" style="font-size:12.5px">58%</span></div>
+      <div class="well grat grow"><svg class="tr" data-tr="mem" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+      <div class="mini" style="grid-template-columns:44px 1fr 76px"><span>SWAP</span><div class="bar a2" data-n="20" data-v="6"></div><span style="text-align:right;color:var(--text)">0.3 / 8 G</span></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:4/9">
+    <h3><span class="ix">F4</span>Network<span class="sp"></span><em>wlan0 · tailnet up</em></h3>
+    <div class="bd row" style="gap:10px;align-items:stretch;padding:10px">
+      <div class="col" style="width:116px;justify-content:space-between;flex:none"><div><div class="lbl" style="margin-bottom:6px"><span class="acc">▼</span> Down</div><span class="stat" data-live-t="dn">4.2<small>MB/s</small></span></div><div><div class="lbl" style="margin-bottom:6px"><span class="c-a2">▲</span> Up</div><span class="stat" data-live-t="up">0.6<small>MB/s</small></span></div><div class="mono dim" style="font-size:12px">day 6.4 / 0.9 G</div></div>
+      <div class="well grat grow" style="position:relative"><svg class="tr" data-tr="dn" viewBox="0 0 300 100" preserveAspectRatio="none"></svg><svg class="tr" data-tr="up" viewBox="0 0 300 100" preserveAspectRatio="none" style="position:absolute;inset:0;--c:var(--accent-2)"></svg></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:1/6">
+    <h3><span class="ix">F5</span>Disks<span class="sp"></span><em>r 12 MB/s · w 3 MB/s</em></h3>
+    <div class="bd col" style="justify-content:space-around;padding:6px 12px">
+      <div class="urow" style="grid-template-columns:104px 1fr 104px 40px"><span class="mono" style="text-align:left">/ nvme0</span><div class="bar" data-n="36" data-v="71" data-z></div><span class="mono">182 / 256 G</span><span class="mono dim">71%</span></div>
+      <div class="urow" style="grid-template-columns:104px 1fr 104px 40px"><span class="mono" style="text-align:left">/home</span><div class="bar" data-n="36" data-v="48" data-z></div><span class="mono">246 / 512 G</span><span class="mono dim">48%</span></div>
+      <div class="urow" style="grid-template-columns:104px 1fr 104px 40px"><span class="mono" style="text-align:left">/mnt/vault</span><div class="bar" data-n="36" data-v="92" data-z></div><span class="mono">920 G / 1 T</span><span class="mono c-dng">92%</span></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:6/9">
+    <h3><span class="ix">F7</span>Ping<span class="sp"></span><em>loss 0%</em></h3>
+    <div class="bd col" style="gap:9px;padding:10px">
+      <div class="row" style="align-items:baseline"><span class="stat" data-live-t="ping">12<small>ms</small></span><span class="sp"></span><span class="mono dim" style="font-size:12.5px">1.1.1.1 · 38 ms</span></div>
+      <div class="well grat grow" style="--c:var(--ok)"><svg class="tr" data-tr="ping" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 DEV -->
+<section class="page" id="p-dev" style="grid-template-columns:510px minmax(0,1fr);grid-template-rows:296px minmax(0,1fr)">
+  <div class="mod" style="grid-column:1;grid-row:1/3">
+    <h3><span class="ix">G1</span>Dev servers<span class="sp"></span><em>3 of 4 up</em></h3>
+    <div class="bd col" style="gap:4px;padding:8px">
+      <div id="srvs" class="col" style="gap:4px"></div>
+      <div class="row" style="padding:8px 4px 2px"><span class="lbl">Log · orbit-api</span><span class="sp"></span><span class="led on ok pulse"></span><span class="lbl">Tail</span></div>
+      <div class="well log" id="log"></div>
+    </div>
+  </div>
+  <div class="mod">
+    <h3><span class="ix">G2</span>Git<span class="sp"></span><em>fetched 2 min ago</em></h3>
+    <div class="bd col" style="padding:4px 14px" id="git"></div>
+  </div>
+  <div class="mod">
+    <h3><span class="ix">G3</span>Pull requests &amp; CI<span class="sp"></span><em>3 open</em></h3>
+    <div class="bd col" style="padding:2px 14px;justify-content:space-around" id="prs"></div>
+  </div>
+</section>
+
+<!-- 08 FOCUS -->
+<section class="page" id="p-focus" style="grid-template-columns:300px minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr) 208px">
+  <div class="mod" style="grid-column:1;grid-row:1">
+    <h3><span class="ix">H1</span>Next up</h3>
+    <div class="bd col" style="padding:4px 14px">
+      <div class="nx"><b class="acc">18:30</b><span class="t">Sprint review</span><span class="s">Noor, Tomas, Eun-ji · 45 min</span></div>
+      <div class="nx"><b>19:30</b><span class="t">Ship orbit-api v2.15</span><span class="s">after review sign-off</span></div>
+      <div class="nx"><b>21:00</b><span class="t">Backup window</span><span class="s">pocket-ledger · automatic</span></div>
+      <div class="well" style="margin-top:auto;margin-bottom:10px;padding:12px 14px"><div class="lbl" style="margin-bottom:7px">Today</div><div class="row"><span class="stat">3<small>blocks</small></span><span class="sp"></span><span class="stat">2:05<small>h</small></span></div></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:2;grid-row:1/3">
+    <h3><span class="ix">H2</span>Deep work<span class="sp"></span><span class="led on"></span><span class="led on"></span><span class="led on pulse"></span><span class="led"></span><em style="margin-left:4px">block 3 of 4</em></h3>
+    <div class="bd col" style="align-items:center;justify-content:space-between;padding:14px 14px 20px">
+      <div class="kw" style="width:468px;height:468px"><svg class="tk" id="fring" data-v="75" data-n="100" data-sweep="360" data-r1="90" data-r2="98" style="--sw:2"></svg>
+        <div class="col" style="align-items:center;gap:20px"><span class="lbl">Fix tax rounding · orbit-api</span><div class="seg glow" id="ftime" style="--h:118px"></div><span class="lbl">of 25:00 · break 5 min next</span></div></div>
+      <div class="row" style="gap:12px"><button class="key" style="width:132px;height:54px" id="fpp"><i data-i="pause"></i>Pause</button><button class="key" style="width:132px;height:54px">+ 5 min</button><button class="key" style="width:132px;height:54px"><i data-i="next"></i>Skip</button></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:3;grid-row:1">
+    <h3><span class="ix">H3</span>Sessions<span class="sp"></span><em>still running</em></h3>
+    <div class="bd col" style="padding:6px 8px;gap:2px">
+      <button class="sitem" data-go="sessions"><span class="led on pulse"></span><span class="t el">Fix tax rounding on invoices</span><span class="st acc">Working</span><span class="sub">orbit-api · tmux 2:1</span></button>
+      <button class="sitem" data-go="sessions"><span class="led on pulse"></span><span class="t el">Offline queue for receipts</span><span class="st acc">Working</span><span class="sub">atlas-mobile · kitty</span></button>
+      <div class="well" style="margin:auto 4px 6px;padding:11px 12px"><div class="mini" style="grid-template-columns:54px 1fr 34px;font-size:12px"><span>5H USE</span><div class="bar" data-n="20" data-v="62" data-z></div><span style="text-align:right;color:var(--text)">62%</span></div></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:1;grid-row:2">
+    <h3><span class="ix">H4</span>Do not disturb<span class="sp"></span><span class="led on"></span><em>on</em></h3>
+    <div class="bd col" style="gap:10px;justify-content:space-between">
+      <div class="row"><div class="grow"><div style="font:600 16px/1.2 var(--f)">Holding 6 notifications</div><div class="dim" style="font-size:13px">until 18:25 · laptop and deck</div></div><button class="sw on" data-sw></button></div>
+      <div class="row"><div class="grow"><div style="font:600 16px/1.2 var(--f)">Approvals come through</div><div class="dim" style="font-size:13px">sessions never wait on you</div></div><button class="sw on" data-sw></button></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:3;grid-row:2">
+    <h3><span class="ix">H5</span>Note<span class="sp"></span><em>synced</em></h3>
+    <div class="bd" style="padding:10px"><div class="well note" style="height:100%">Round once, on the total.<br><span class="dim">Don't touch the migration until Noor confirms the staging snapshot.</span></div></div>
+  </div>
+</section>
+
+<!-- 09 PLANNER -->
+<section class="page" id="p-planner" style="grid-template-columns:392px minmax(0,1fr) 372px;grid-template-rows:222px minmax(0,1fr)">
+  <div class="mod" style="grid-column:1;grid-row:1/3">
+    <h3><span class="ix">J1</span>Today<span class="sp"></span><em>6 events · 2 left</em></h3>
+    <div class="bd" style="padding:14px 14px 0"><div class="tl" id="tl"></div></div>
+  </div>
+  <div class="mod" style="grid-column:2;grid-row:1">
+    <h3><span class="ix">J2</span>Next meeting<span class="sp"></span><span class="led on pulse"></span><em>starts 18:30</em></h3>
+    <div class="bd row" style="gap:18px;padding:14px 16px">
+      <div class="well col" style="padding:16px 18px;gap:10px;align-items:center"><div class="seg glow" id="mcount" style="--h:70px"></div><span class="lbl">min : sec to go</span></div>
+      <div class="col grow" style="gap:6px;align-self:stretch;justify-content:space-between"><div><div style="font:600 22px/1.15 var(--f)">Sprint review</div><div class="dim" style="font-size:14px;margin-top:4px">18:30 – 19:15 · video call<br>Noor, Tomas and Eun-ji</div></div>
+        <div class="row"><button class="key pri"><i data-i="ext"></i>Join on laptop</button><button class="key">Snooze</button></div></div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:3;grid-row:1/3">
+    <h3><span class="ix">J4</span><span id="mname">December 2026</span><span class="sp"></span><em id="mwk">week 52</em></h3>
+    <div class="bd col" style="gap:8px;padding:10px 12px">
+      <div class="cal" id="cal"></div>
+      <div class="lbl" style="margin-top:8px">This week</div>
+      <div class="col" style="padding:0 2px">
+        <div class="nx"><b class="acc">MON</b><span class="t">Sprint review 18:30</span><span class="s">today · 45 min</span></div>
+        <div class="nx"><b>TUE</b><span class="t">orbit-api v2.15 release</span><span class="s">tag and changelog</span></div>
+        <div class="nx"><b>THU</b><span class="t">Weekly usage resets 09:30</span><span class="s">all three accounts</span></div>
+        <div class="nx"><b>FRI</b><span class="t">Day off</span><span class="s">deck switches to Ambient</span></div>
+        <div class="nx"><b>SAT</b><span class="t">Clean up /mnt/vault</span><span class="s">disk at 92%</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mod" style="grid-column:2;grid-row:2">
+    <h3><span class="ix">J3</span>Checklist<span class="sp"></span><div class="bar" data-n="7" data-v="43" id="ckbar" style="width:110px;flex:none;height:8px"></div><em id="ckn">3 / 7</em></h3>
+    <div class="bd col" style="padding:2px 16px;justify-content:space-around" id="chk"></div>
+  </div>
+</section>
+
+<!-- 10 MUSIC -->
+<section class="page" id="p-music" style="grid-template-columns:420px minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr)">
+  <div class="mod">
+    <h3><span class="ix">K1</span>Now playing<span class="sp"></span><span class="led on ok"></span><em>player on laptop</em></h3>
+    <div class="bd col" style="align-items:center;gap:14px;padding:18px 20px 20px">
+      <div class="art" style="width:372px;height:372px"></div>
+      <div style="text-align:center;width:100%"><div class="el" style="font:600 25px/1.2 var(--f)">Nightdrive to Kestrel</div><div class="dim el" style="font-size:16px">Glass Harbor · Low Coast (2024)</div></div>
+      <div style="width:100%"><div class="bar a2" data-live="trk" data-n="60" data-v="42" style="height:10px"></div><div class="row mono dim" style="font-size:13px;margin-top:7px"><span data-trk="pos">1:48</span><span class="sp"></span><span class="lbl">FLAC · 48 kHz</span><span class="sp"></span><span>4:17</span></div></div>
+      <div class="row" style="gap:10px;margin-top:auto"><button class="key sq" style="width:58px;height:58px"><i data-i="shuffle"></i></button><button class="key" style="width:72px;height:58px"><i data-i="prev" style="width:24px;height:24px"></i></button><button class="key pri" style="width:96px;height:58px" data-pp><i data-i="pause" style="width:26px;height:26px"></i></button><button class="key" style="width:72px;height:58px"><i data-i="next" style="width:24px;height:24px"></i></button><button class="key sq" style="width:58px;height:58px"><i data-i="heart"></i></button></div>
+    </div>
+  </div>
+  <div class="mod">
+    <h3><span class="ix">K2</span>Queue<span class="sp"></span><em>7 tracks · 28 min</em></h3>
+    <div class="bd col" style="padding:4px 16px;justify-content:space-around" id="queue"></div>
+  </div>
+  <div class="mod">
+    <h3><span class="ix">K3</span>Mixer<span class="sp"></span><em>per app</em></h3>
+    <div class="bd col" style="gap:12px;padding:14px 10px 16px">
+      <div class="row" style="gap:0;align-items:flex-start" id="mixer"></div>
+      <div style="padding:0 6px"><div class="lbl" style="margin-bottom:9px">Output</div><div class="row" id="outs"><button class="key ok2"><i data-i="speaker"></i>Speakers</button><button class="key ok2 on"><i data-i="phones"></i>Phones</button><button class="key ok2"><i data-i="monitor"></i>Monitor</button></div></div>
+      <div class="row" style="padding:0 6px;margin-top:auto"><div class="grow"><div class="lbl" style="margin-bottom:6px">Microphone</div><div class="mono" style="font-size:13.5px" id="mict">live · desk mic · 62%</div></div><button class="key" style="width:150px;height:54px" id="mic"><span class="led on ok"></span><i data-i="mic"></i>Mic live</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 FEEDS -->
+<section class="page" id="p-feeds" style="grid-template-columns:minmax(0,1fr) 492px;grid-template-rows:minmax(0,1fr)">
+  <div class="mod">
+    <h3 style="height:44px"><span class="ix">L1</span>Laptop notifications<span class="sp"></span><em>6 held by do not disturb</em><button class="key" style="min-height:32px;height:32px;margin-left:8px;font-size:11.5px" id="clr">Clear all</button></h3>
+    <div class="bd col" style="gap:8px;padding:10px" id="notes"></div>
+  </div>
+  <div class="mod">
+    <h3 style="height:44px"><span class="ix">L2</span>Annunciator · webhooks<span class="sp"></span><span class="led on dng blink"></span><em>2 alarms</em></h3>
+    <div class="bd" style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:10px;padding:10px" id="anns"></div>
+  </div>
+</section>
+
+<!-- 12 AMBIENT -->
+<section class="page" id="p-ambient">
+  <div class="ambi" data-go="home"><div class="drift">
+    <span class="lbl" id="adate" style="letter-spacing:.4em">MONDAY 21 DECEMBER</span>
+    <div class="seg" id="aclk" style="--h:210px"></div>
+    <div class="inf lbl"><span><i data-i="moon"></i>Waxing gibbous</span><span><i data-i="battery"></i>Deck held at 80%</span><span><span class="led on"></span>2 sessions working</span><span><i data-i="shield"></i>Wakes for approvals</span></div>
+    <span class="lbl" style="opacity:.55;letter-spacing:.3em">Night 23:00 – 07:00 · tap to wake</span>
+  </div></div>
+</section>
+
+<!-- 13 OVERVIEW -->
+<section class="page" id="p-overview" style="grid-template-columns:minmax(0,1fr) 404px;grid-template-rows:minmax(0,1fr)">
+  <div class="mod">
+    <h3><span class="ix">N1</span>Pages<span class="sp"></span><em>tap to open · hold and drag to reorder</em></h3>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <div class="mod">
+    <h3><span class="ix">N2</span>Settings</h3>
+    <div class="bd col" style="padding:2px 14px 12px">
+      <div class="set"><div class="grow"><div class="t">Follow laptop theme</div><div class="s" id="thnow">Wallpaper · synced 18:02</div></div><button class="sw on" data-sw></button></div>
+      <div class="row" style="gap:8px;padding:10px 0;border-bottom:1px solid var(--line)" id="swts"></div>
+      <div class="set"><div class="grow"><div class="t">Switch pages on events</div><div class="s">"Approval in 3…" with Stay / Go now</div></div><button class="sw on" data-sw></button></div>
+      <div class="set"><div class="grow"><div class="t">Night mode</div><div class="s">Ambient clock 23:00 – 07:00, dim 12%</div></div><button class="sw on" data-sw></button></div>
+      <div class="set"><div class="grow"><div class="t">Sounds</div><div class="s">Approval chime on · key click off</div></div><button class="sw on" data-sw></button></div>
+      <div class="set"><div class="grow"><div class="t">Page order</div><div class="s">13 pages · 6 planned</div></div><button class="key">Edit</button></div>
+      <div class="lbl" style="margin:14px 0 8px">Paired laptop</div>
+      <div class="well row" style="padding:14px;gap:12px"><i data-i="laptop" style="width:30px;height:30px" class="acc"></i><div class="grow"><div style="font:600 16px/1.2 var(--f)">orbit-laptop</div><div class="mono dim" style="font-size:12.5px">192.168.1.24 · 12 ms</div></div><button class="key no">Unpair</button></div>
+      <div class="set" style="margin-top:8px"><div class="grow"><div class="t">Battery care</div><div class="s">Hold this deck at 80% while docked</div></div><button class="sw on" data-sw></button></div>
+      <div class="set" style="border:0"><div class="grow"><div class="t">CodeDeck 0.4.2</div><div class="s">Deck and laptop service match</div></div><span class="led on ok"></span><span class="lbl">Up to date</span></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="rail bot" id="pkeys"></div>
+</div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C='M12 4a8 8 0 1 0 .01 0';
+const IC={home:'M4 11l8-7 8 7v9h-5v-6h-6v6H4z',sessions:'M4 5h16v11H10l-4 4v-4H4z',shield:'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4',gauge:'M4 17a8 8 0 1 1 16 0 M12 17l4-6',grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+cpu:'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',chip:'M4 8h16v8H4z M8 16v3 M12 16v3 M16 16v3 M8 11h8',branch:'M7 3v18 M17 3v6a5 5 0 0 1-5 5H7',timer:'M12 9v4l3 2 M12 6a7.500 7.500 0 1 0 .01 0 M10 2h4',
+calendar:'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4',music:'M9 18V5l10-2v13 M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z M19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',bell:'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z M10 22h4',moon:'M19 14A8 8 0 0 1 10 5a7 7 0 1 0 9 9z',layout:'M4 4h16v16H4z M4 9h16 M9 9v11',
+play:'M7 4l13 8-13 8z',pause:'M7 4h3v16H7z M14 4h3v16h-3z',next:'M5 4l10 8-10 8z M18 4v16',prev:'M19 4L9 12l10 8z M6 4v16',stop:'M6 6h12v12H6z',mic:'M9 4h6v9H9z M5 11a7 7 0 0 0 14 0 M12 18v3',send:'M4 12l16-8-6 16-3-7z',
+mute:'M4 9h4l5-4v14l-5-4H4z M16 9l5 6 M21 9l-5 6',lock:'M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3',shot:'M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M9 9h6v6H9z',dnd:C+' M8 12h8',power:'M12 3v8 M7 6a8 8 0 1 0 10 0',
+chrome:C+' M12 9a3 3 0 1 0 .01 0 M12 9h7.400 M9.400 13.500L5.700 7.200 M14.600 13.500L11 19.900',code:'M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16',terminal:'M3 5h18v14H3z M7 10l3 2-3 2 M12 15h5',folder:'M3 6h6l2 3h10v10H3z',
+whatsapp:'M12 4a8 8 0 0 0-6.900 12L4 20l4.200-1A8 8 0 1 0 12 4z M9.500 9.500c0 3 2 5 5 5',discord:'M6 7c4-2 8-2 12 0l2 9c-1.500 1.500-3 2-4.500 2l-1-2h-5l-1 2C7 18 5.500 17.500 4 16z M9.500 12.500h.01 M14.500 12.500h.01',obs:C+' M12 9.500a2.500 2.500 0 1 0 .01 0',vlc:'M10 4h4l4 13H6z M4 20h16 M8.500 11h7',
+globe:C+' M4 12h16 M12 4c-3 2.500-3 13.500 0 16 M12 4c3 2.500 3 13.500 0 16',pen:'M4 20l1-4L16 5l3 3L8 19z',mail:'M3 6h18v12H3z M3 6l9 7 9-7',bolt:'M13 3L5 13h6l-1 8 8-10h-6z',keys:'M3 7h18v10H3z M7 11h.01 M11 11h.01 M15 11h.01 M8 14h8',
+x:'M6 6l12 12 M18 6L6 18',check:'M5 12l5 5 9-10',chevd:'M5 9l7 7 7-7',restart:'M19 12a7 7 0 1 1-2-5 M19 4v4h-4',ext:'M10 5H5v14h14v-5 M13 4h7v7 M20 4l-9 9',plus:'M12 5v14 M5 12h14',
+sun:'M12 8a4 4 0 1 0 .01 0 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2',cloud:'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.500-1.500A4.500 4.500 0 0 1 17 18z',cloudsun:'M8 20a3.500 3.500 0 0 1 0-7 4.500 4.500 0 0 1 8.500-1A4 4 0 0 1 17 20z M5 6l1.500 1.500 M11 2v3 M17 6l-1.500 1.500',rain:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.500-1.500A4.500 4.500 0 0 1 17 15z M8 18l-1 3 M12 18l-1 3 M16 18l-1 3',
+battery:'M3 8h16v8H3z M21 10v4 M6 11v2 M9 11v2 M12 11v2',thermo:'M10 4h4v9a4 4 0 1 1-4 0z',clip:'M7 5h10v15H7z M10 3h4v4h-4z',laptop:'M5 5h14v10H5z M2 19h20',phones:'M5 14v-2a7 7 0 0 1 14 0v2 M5 14h3v6H5z M16 14h3v6h-3z',speaker:'M7 3h10v18H7z M12 13a3 3 0 1 0 .01 0 M12 7h.01',monitor:'M3 5h18v11H3z M9 20h6 M12 16v4',
+layers:'M12 4l9 5-9 5-9-5z M3 14l9 5 9-5',net:'M12 3v6 M5 21v-6h14v6 M9 3h6v6H9z',chart:'M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-8',shuffle:'M3 7h4l10 10h4 M3 17h4l3-3 M14 10l3-3h4 M19 5l2 2-2 2 M19 15l2 2-2 2',heart:'M12 20l-8-8a4.500 4.500 0 0 1 8-5 4.500 4.500 0 0 1 8 5z',pr:'M6 4a2 2 0 1 0 .01 0 M6 8v8 M6 16a2 2 0 1 0 .01 0 M18 16a2 2 0 1 0 .01 0 M18 16V9l-4-3h-2',lamp:'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.500V15h8v-1.500A6 6 0 0 0 12 3z',drag:'M9 6h.01 M15 6h.01 M9 12h.01 M15 12h.01 M9 18h.01 M15 18h.01'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"><path d="${IC[n]||''}"/></svg>`;
+const I=(n,st='')=>`<i data-i="${n}" style="${st}">${ic(n)}</i>`;
+
+/* seven-segment numerals */
+const SG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g',' ':''};
+const Hs=y=>`9,${y} 13,${y-5} 43,${y-5} 47,${y} 43,${y+5} 13,${y+5}`,Vs=(x,y)=>`${x},${y} ${x+5},${y+4} ${x+5},${y+37} ${x},${y+41} ${x-5},${y+37} ${x-5},${y+4}`;
+const PL={a:Hs(6),g:Hs(50),d:Hs(94),f:Vs(7,8),b:Vs(49,8),e:Vs(7,51),c:Vs(49,51)};
+function seg(el,s){s=String(s);if(el._s===s)return;el._s=s;el.innerHTML=[...s].map(ch=>ch===':'?`<svg viewBox="0 0 16 100"><rect class="o bl" x="3" y="28" width="10" height="10"/><rect class="o bl" x="3" y="62" width="10" height="10"/></svg>`:ch==='.'?`<svg viewBox="0 0 14 100"><rect class="o" x="2" y="89" width="10" height="10"/></svg>`:`<svg viewBox="0 0 56 100">${Object.keys(PL).map(k=>`<polygon ${(SG[ch]||'').includes(k)?'class="o"':''} points="${PL[k]}"/>`).join('')}</svg>`).join('')}
+function bar(el,v){if(v!=null)el.dataset.v=v;const n=+el.dataset.n,on=Math.round(el.dataset.v/100*n),z='z'in el.dataset;if(el.children.length!==n)el.innerHTML='<i></i>'.repeat(n);[...el.children].forEach((c,i)=>c.className=(i<on?'o':'')+(z&&i>=n*.9?' d':z&&i>=n*.72?' w':''))}
+function ticks(el,v){if(v!=null)el.dataset.v=v;const d=el.dataset,n=+d.n,sw=+(d.sweep||270),r1=+(d.r1||84),r2=+(d.r2||98),st=sw===360?-90:135,z='z'in d,on=d.v/100*n;let h='';
+ for(let i=0;i<n;i++){const a=(st+sw*i/(sw===360?n:n-1))*Math.PI/180,c=Math.cos(a),s=Math.sin(a);h+=`<line class="${i<on?'o':''}${z&&i>=n*.9?' d':z&&i>=n*.72?' w':''}" x1="${(100+c*r1).toFixed(1)}" y1="${(100+s*r1).toFixed(1)}" x2="${(100+c*r2).toFixed(1)}" y2="${(100+s*r2).toFixed(1)}"/>`}
+ el.setAttribute('viewBox','0 0 200 200');el.innerHTML=h}
+const pad=n=>String(n).padStart(2,'0'),mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+
+/* data */
+const PAGES=[['home','Home','home'],['sessions','Sessions','sessions'],['approval','Approval','shield'],['usage','Usage','gauge'],['launch','Launch','grid'],['system','System','cpu'],['dev','Dev','branch'],['focus','Focus','timer'],['planner','Planner','calendar'],['music','Audio','music'],['feeds','Feeds','bell'],['ambient','Ambient','moon'],['overview','Pages','layout']];
+const THEMES=[['wallpaper','Wallpaper'],['mocha','Mocha'],['scope','Scope'],['ember','Ember'],['bone','Bone']];
+const TH={wallpaper:['#281c22','#f39fcf','#e1a263'],mocha:['#1e1e2e','#cba6f7','#89b4fa'],scope:['#111c18','#5fe3b0','#f2b95c'],ember:['#1e1a16','#ff8a3d','#f2d15c'],bone:['#d8d2c3','#d9480f','#1f6f78']};
+
+$('#hours').innerHTML=[['19','cloudsun',23,10],['20','cloud',22,10],['21','cloud',20,20],['22','rain',19,60],['23','rain',18,70],['00','moon',17,20]].map(h=>`<div class="hr"><span class="lbl">${h[0]}:00</span>${I(h[1])}<b>${h[2]}°</b><span class="mono dim" style="font-size:11.5px">${h[3]}%</span></div>`).join('');
+
+const SES=[['Fix tax rounding on invoices','orbit-api','tmux 2:1','Working','acc','on pulse','07:12',1],['Migrate staging database','orbit-api','tmux 2:3','Needs approval','c-warn','on warn blink','00:42'],['Booking form date picker','lumen-web','VS Code','Asked you','c-a2','on a2','03:10'],['Offline queue for receipts','atlas-mobile','kitty','Working','acc','on pulse','21:40'],['CSV export for budgets','pocket-ledger','tmux 1:2','Waiting for you','c-ok','on ok','12 min'],['Upgrade lint config','lumen-web','kitty','Ended','dim','','16:20'],['Explain auth middleware','orbit-api','VS Code','Ended','dim','','Sun']];
+$('#slist').innerHTML=SES.map(s=>`<button class="sitem${s[7]?' sel':''}${s[3]==='Ended'?' end':''}"><span class="led ${s[5]}"></span><span class="t el">${s[0]}</span><span class="st ${s[4]}">${s[3]}</span><span class="sub"><span>${s[1]}</span><span class="chip" style="padding:3px 6px;font-size:11.5px">${s[2]}</span><span style="margin-left:auto">${s[6]}</span></span></button>`).join('');
+
+$('#accts').innerHTML=[['A1 Personal','Max 20×',62,41,1],['A2 Studio','Max 5×',8,77],['A3 Spare','Pro',0,12]].map(a=>`<button class="acct${a[4]?' sel':''}"><span class="led ${a[4]?'on ok':''}"></span><div><div style="font:600 15.5px/1.2 var(--f)">${a[0]}</div><div class="mono dim" style="font-size:12px">${a[1]}${a[4]?' · active':''}</div></div><div class="col" style="gap:5px"><div class="mini"><span>5H</span><div class="bar" data-n="12" data-v="${a[2]}" data-z></div><span style="text-align:right">${a[2]}%</span></div><div class="mini"><span>WK</span><div class="bar" data-n="12" data-v="${a[3]}" data-z></div><span style="text-align:right">${a[3]}%</span></div></div></button>`).join('');
+$('#d7').innerHTML=[['TUE',3.1,.5,.4],['WED',5.4,.6,.3],['THU',4.2,.55,.4],['FRI',6.8,.65,.3],['SAT',2.2,.3,.6],['SUN',5.1,.6,.34],['MON',4.82,.58,.36]].map((d,i)=>`<div class="${i===6?'now':''}"><span>${d[1].toFixed(1)}</span><div class="st" style="height:${d[1]/6.8*74}%"><i style="flex:${d[2]}"></i><i style="flex:${d[3]}"></i><i style="flex:${Math.max(.04,1-d[2]-d[3])}"></i></div><span class="lbl" style="font-size:11px;color:inherit">${d[0]}</span></div>`).join('');
+$('#hod').innerHTML=[0,0,0,0,0,0,0,2,8,30,52,61,38,12,44,66,100,74,41,0,0,0,0,0].map((v,i)=>`<div><div class="st" style="height:${Math.max(v*.82,1.5)}%"><i style="flex:1;${i===18?'':'opacity:'+(i<19?'.75':'.2')}"></i></div><span style="height:16px;font-size:11px;margin-top:4px">${i%6===0?pad(i):''}</span></div>`).join('');
+
+const LK=[['chrome','Chrome','','App','ok'],['code','VS Code','','App','ok'],['terminal','Terminal','kitty','App','foc'],['folder','Files','','App',''],['whatsapp','WhatsApp','2 unread','App','ok'],['discord','Discord','','App',''],
+['obs','OBS','','App',''],['vlc','VLC','','App',''],['music','Music','playing','App','ok'],['pen','Design','','App',''],['bolt','Requests','','App',''],['mail','Mail','','App',''],
+['keys','Copy path','Ctrl Shift C','Macro',''],['keys','Tile left','Super ←','Macro',''],['terminal','New tmux win','Ctrl B  C','Macro',''],['clip','Paste plain','Ctrl Shift V','Macro',''],['folder','Projects','6 keys','Folder','fold'],['globe','Links','8 keys','Folder','fold'],
+['layers','orbit-api','kitty · code','Space',''],['layers','lumen-web','code · browser','Space',''],['pr','Pull requests','3 open','Link',''],['globe','Local :4000','orbit-api','Link',''],['chart','CI board','','Link','']];
+$('#bed').innerHTML=LK.map(k=>`<button class="key lk${k[4]==='foc'?' foc down':''}${k[4]==='fold'?' fold':''}" data-lk="${k[1]}"><span class="ty">${k[3]}${k[3]==='App'?`<span class="led ${k[4]==='ok'?'on ok':k[4]==='foc'?'on':''}"></span>`:''}</span>${I(k[0])}<span><div class="nm el">${k[1]}</div><div class="hint el">${k[2]||'&nbsp;'}</div></span></button>`).join('')+`<button class="key lk add">${I('plus','width:22px;height:22px')}<span class="lbl">Add key</span></button>`;
+
+const PR=[['node · orbit-api',18.4,'412 M'],['chrome',12.1,'2.31 G'],['code',9.7,'1.84 G'],['claude · tmux 2:1',7.9,'388 M'],['kitty',3.2,'142 M'],['postgres',2.8,'264 M'],['obs',2.1,'512 M'],['gnome-shell',1.2,'301 M'],['pipewire',1.4,'38 M'],['tailscaled',.3,'44 M'],['syncthing',.2,'96 M'],['dockerd',.1,'188 M']];
+$('#procs').innerHTML=`<div class="proc hd"><span>Process</span><span>CPU %</span><span>Memory</span><span></span></div>`+PR.map(p=>`<div class="proc"><span class="el" style="font-weight:600">${p[0]}</span><span class="mono ${p[1]>15?'c-warn':''}">${p[1].toFixed(1)}</span><span class="mono dim">${p[2]}</span><button class="key no" data-end>End</button></div>`).join('');
+$('#cores').innerHTML='<div class="bar vbar" data-n="12" data-v="30" data-z></div>'.repeat(8);
+
+$('#srvs').innerHTML=[['orbit-api','npm run dev','4000','up 2 h 14 m','on ok',1],['lumen-web','next dev','3000','up 47 m','on ok'],['atlas-mobile','expo start','8081','rebuilding…','on warn blink'],['pocket-ledger','vite','5173','stopped','']].map(s=>`<div class="srv${s[5]?' sel':''}"><span class="led ${s[4]}"></span><div class="grow"><div class="t el">${s[0]}</div><div class="s el">${s[1]} · ${s[3]}</div></div><span class="chip" style="text-align:center">:${s[2]}</span><button class="key sq ${s[4]?'no':''}">${I(s[4]?'stop':'play')}</button><button class="key sq">${I('restart')}</button><button class="key sq">${I('ext')}</button></div>`).join('');
+const LOG=['<span class="dim">18:03:41</span> GET  /invoices/8841            <span class="c-ok">200</span>  12 ms','<span class="dim">18:03:44</span> POST /invoices                 <span class="c-ok">201</span>  48 ms','<span class="dim">18:03:44</span> <span class="c-a2">tax</span>  rounded once total=118.47','<span class="dim">18:03:52</span> GET  /health                   <span class="c-ok">200</span>   2 ms','<span class="dim">18:03:58</span> <span class="c-warn">warn</span> slow query invoices_by_acct 212 ms','<span class="dim">18:04:02</span> [nodemon] restarting: src/services/tax.js','<span class="dim">18:04:03</span> <span class="c-ok">ready</span> listening on :4000','<span class="dim">18:04:07</span> GET  /invoices?acct=204        <span class="c-ok">200</span>  31 ms','<span class="dim">18:04:09</span> POST /invoices/8842/send       <span class="c-dng">422</span>   9 ms','<span class="dim">18:04:12</span> GET  /health                   <span class="c-ok">200</span>   2 ms','<span class="dim">18:04:15</span> GET  /accounts/204/summary     <span class="c-ok">200</span>  27 ms','<span class="dim">18:04:19</span> <span class="c-a2">job</span>  send-receipts queued=3','<span class="dim">18:04:21</span> GET  /invoices/8842            <span class="c-ok">200</span>  11 ms'];
+let logN=LOG.length;const logR=()=>$('#log').innerHTML=LOG.slice(-14).map(l=>`<div class="el">${l}</div>`).join('');logR();
+$('#git').innerHTML=`<div class="git hd"><span>Project</span><span>Branch</span><span>Changes</span><span>Sync</span><span></span></div>`+[['orbit-api','fix/tax-rounding','<span class="c-warn">3M</span> <span class="c-ok">1A</span>','↑2 ↓0'],['lumen-web','feat/booking-dates','<span class="c-warn">5M</span> <span class="dim">2?</span>','↑0 ↓3'],['atlas-mobile','feat/offline-queue','<span class="c-warn">1M</span>','↑1 ↓0'],['pocket-ledger','main','<span class="c-ok">clean</span>','↑0 ↓0'],['dotfiles','main','<span class="c-dng">1D</span> <span class="dim">4?</span>','↑0 ↓0']].map(g=>`<div class="git"><span class="el" style="font-weight:600">${g[0]}</span><span class="mono c-a2 el">${g[1]}</span><span class="mono">${g[2]}</span><span class="mono dim">${g[3]}</span><button class="key" style="min-height:36px;height:36px;font-size:11.5px;padding:0">Open</button></div>`).join('');
+const ci=(a)=>a.map(c=>`<span><span class="led ${c[1]}"></span>${c[0]}</span>`).join('');
+$('#prs').innerHTML=[['#482','Fix tax rounding on invoices','orbit-api · you · 1 approval',[['lint','on ok'],['unit','on ok'],['build','on ok'],['e2e','on pulse']],'Running','acc'],['#127','Booking form date picker','lumen-web · you · changes requested',[['lint','on ok'],['unit','on ok'],['build','on ok'],['e2e','on dng']],'CI failed','c-dng'],['#61','Offline queue for receipts','atlas-mobile · Noor Haddad · wants your review',[['lint','on ok'],['unit','on ok'],['build','on ok'],['e2e','on ok']],'Review','c-warn']].map(p=>`<div class="pr"><div class="el"><span class="mono dim" style="margin-right:8px">${p[0]}</span><span class="t">${p[1]}</span></div><span class="lbl ${p[5]}" style="align-self:center">${p[4]}</span><div class="dim el" style="font-size:13px">${p[2]}</div><div class="ci">${ci(p[3])}</div></div>`).join('');
+
+/* planner */
+const EV=[[9.5,.5,'Standup','09:30','past'],[10,2,'Deep work · tax rounding','10:00 – 12:00 · focus','past fo'],[13,.75,'Lunch','13:00','past'],[14.5,.75,'Design sync · Noor','14:30 – 15:15','past'],[16,.5,'1:1 · Tomas','16:00','past'],[18.5,.75,'Sprint review','18:30 – 19:15 · video','nx1']];
+const HH=54;$('#tl').innerHTML=[...Array(12)].map((_,i)=>`<div class="h" style="top:${i*HH}px">${pad(i+9)}:00</div>`).join('')+EV.map(e=>`<div class="ev ${e[4]}${e[1]<1?' sh':''}" style="top:${(e[0]-9)*HH+2}px;height:${Math.max(e[1]*HH-4,24)}px">${e[2]}<small>${e[3]}</small></div>`).join('')+'<div class="nowl" id="nowl"></div>';
+const CK=[['Reproduce the one-cent rounding bug',1],['Write failing test for discount before tax',1],['Fix applyTax and invoiceTotal',1],['Run migration on staging',0],['Reply to Noor on the date picker',0],['Tag v2.15 and write changelog',0],['Renew the staging certificate',0]];
+$('#chk').innerHTML=CK.map(c=>`<button class="chk${c[1]?' on':''}"><span class="bx">${ic('check')}</span><span>${c[0]}</span></button>`).join('');
+const now0=new Date(),MN=['January','February','March','April','May','June','July','August','September','October','November','December'],DN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+(()=>{const y=now0.getFullYear(),m=now0.getMonth(),f=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),E=[3,8,12,17,now0.getDate(),22,24,29];let h=['M','T','W','T','F','S','S'].map(d=>`<span class="dw">${d}</span>`).join('')+'<span></span>'.repeat(f);for(let d=1;d<=n;d++){const wd=(f+d-1)%7;h+=`<span class="${d===now0.getDate()?'td ':''}${E.includes(d)?'e ':''}${wd>4?'we':''}">${d}</span>`}$('#cal').innerHTML=h;$('#mname').textContent=MN[m]+' '+y})();
+
+/* music */
+$('#queue').innerHTML=[['Paper Lanterns','Ilo Marsh','3:52'],['Low Tide Arithmetic','Venn & the Diagrams','4:41'],['Saltwater Static','Odda','3:08'],['Hours After','Mirel Kova','5:16'],['Copper Sky','The Lumen Set','3:47'],['Small Machines','Tessel','4:02'],['Slow Signal','Glass Harbor','3:29']].map((q,i)=>`<button class="qi"><span class="mono dim" style="text-align:right">${pad(i+1)}</span><span class="art" style="filter:hue-rotate(${i*47}deg)"></span><span class="grow"><div class="t el">${q[0]}</div><div class="s el">${q[1]}</div></span><span class="mono dim" style="font-size:13px">${q[2]}</span></button>`).join('');
+$('#mixer').innerHTML=[['Master',64,'vol'],['Music',80,'music'],['Chrome',45,'chrome'],['Discord',70,'discord'],['VLC',0,'vlc']].map(f=>`<div class="fd"><span class="mono" style="font-size:14px;font-weight:500">${f[1]||'—'}</span><div class="trk"><div class="slot" style="--v:${f[1]}"><div class="cap"></div></div><div class="bar vbar" data-n="16" data-v="${f[1]?50:0}" data-z data-vu="${f[1]}"></div></div><button class="key sq" style="width:48px" data-tg>${I(f[1]?f[2]==='vol'?'speaker':f[2]:'mute')}</button><span class="lbl" style="font-size:11.5px;letter-spacing:.12em">${f[0]}</span></div>`).join('');
+
+/* feeds */
+$('#notes').innerHTML=[['whatsapp','WhatsApp','Noor Haddad','Snapshot of staging is done, you can migrate whenever.','2 min'],['mail','Mail','Invoice #8841 was paid','pocket-ledger · payment of 118.47 received from Kestrel Studio','9 min'],['discord','Discord','#orbit-dev · Tomas Lind','can you look at the e2e failure on 127 before review?','14 min'],['calendar','Calendar','Sprint review in 30 minutes','18:30 · video call · 3 guests','26 min'],['code','VS Code','Extension host restarted','lumen-web · the TypeScript server took 4.2 s to respond','41 min'],['laptop','System','Updates are ready','12 packages · restart not required','1 h']].map(n=>`<div class="nt"><span class="ico well">${I(n[0])}</span><div class="grow" style="min-width:0"><div class="row" style="gap:8px;margin-bottom:3px"><span class="lbl">${n[1]}</span><span class="mono dim" style="font-size:12px">${n[4]} ago</span></div><div class="t el">${n[2]}</div><div class="b el">${n[3]}</div></div><div class="row" style="gap:8px"><button class="key">${I('ext','width:18px;height:18px')}Open on laptop</button><button class="key sq" data-dis>${I('x')}</button></div></div>`).join('');
+$('#anns').innerHTML=[['Deploy · orbit-api','Finished','v2.14.1 · 2 min ago','ok',''],['CI · lumen-web','Failed','3 e2e tests · #127','danger','blink'],['Uptime · atlas-staging','Down','4 min · 502 from edge','danger','blink'],['Backup · pocket-ledger','OK','03:00 · 412 MB','ok',''],['Queue depth','128 jobs','rising · limit 200','warn',''],['API p95','212 ms','target 250 ms','ok',''],['Sign-ups today','37','+6 vs yesterday','accent',''],['Certificate','21 days','staging.orbit · renew','warn','']].map(a=>`<div class="ann" style="--sc:var(--${a[3]})"><div class="row"><span class="led on ${a[4]}" style="color:var(--sc)"></span><span class="lbl el">${a[0]}</span></div><div class="v el">${a[1]}</div><div class="s el">${a[2]}</div></div>`).join('');
+
+/* overview */
+const PLAN=[['clip','Clipboard'],['layers','Workspaces'],['net','Tailnet'],['globe','World clocks'],['chart','Markets & HN'],['lamp','Home control']];
+$('#tiles').innerHTML=PAGES.map((p,i)=>`<button class="key tile" data-go="${p[0]}"><span class="top"><span class="n">${pad(i+1)}</span>${I('drag','width:16px;height:16px;color:var(--overlay1)')}</span>${I(p[2])}<span class="nm">${p[1]==='Pages'?'Pages & settings':p[1]==='Audio'?'Music & audio':p[1]}</span></button>`).join('')+PLAN.map(p=>`<button class="key tile pl"><span class="top"><span class="lbl" style="font-size:10.5px">Planned</span>${I('plus','width:16px;height:16px;color:var(--overlay1)')}</span>${I(p[0])}<span class="nm dim">${p[1]}</span></button>`).join('')+`<button class="key tile pl" style="align-items:center;justify-content:center;gap:8px;border:1px dashed var(--overlay0);box-shadow:none">${I('plus')}<span class="lbl">New page</span></button>`;
+$('#swts').innerHTML=THEMES.map(t=>`<button class="swt" data-th="${t[0]}" style="--sb:${TH[t[0]][0]}" title="${t[1]}"><i style="background:${TH[t[0]][1]}"></i><i style="background:${TH[t[0]][2]}"></i></button>`).join('');
+
+/* chrome: rails, strip */
+$('#pkeys').innerHTML='<i class="screw" style="--r:70deg"></i>'+PAGES.map((p,i)=>`<button class="pk" data-go="${p[0]}"><i class="led"></i><span>${pad(i+1)} ${p[1]}</span></button>`).join('')+'<i class="screw" style="--r:10deg"></i>';
+$('#jump').innerHTML=PAGES.map((p,i)=>`<button data-go="${p[0]}">${p[1]}</button>`).join('');
+$('#themes').innerHTML=THEMES.map(t=>`<button data-th="${t[0]}" style="--sw:${TH[t[0]][1]}">${t[1]}</button>`).join('');
+$$('i[data-i]:empty').forEach(e=>e.innerHTML=ic(e.dataset.i));
+$$('[data-seg]').forEach(e=>seg(e,e.dataset.seg));$$('.bar').forEach(e=>bar(e));$$('svg.tk').forEach(e=>ticks(e));
+
+/* navigation + theme */
+let cur=0,theme='wallpaper';const track=$('#track'),frame=$('#frame');
+function setHash(){history.replaceState(null,'','#'+PAGES[cur][0]+(theme!=='wallpaper'?':'+theme:''))}
+function go(i,instant){cur=Math.max(0,Math.min(PAGES.length-1,i));track.style.transition=instant||RM?'none':'';track.style.transform=`translateX(${-cur*1280}px)`;
+ frame.classList.toggle('amb',PAGES[cur][0]==='ambient');$('#ptitle').textContent=pad(cur+1)+' · '+PAGES[cur][1].toUpperCase();
+ $$('.pk').forEach((k,j)=>{k.classList.toggle('on',j===cur);k.firstChild.className='led'+(j===cur?' on':j===2&&pending?' on warn blink':'')});
+ $$('#jump button').forEach((k,j)=>k.classList.toggle('on',j===cur));$$('.tile[data-go]').forEach((k,j)=>k.classList.toggle('cur',j===cur));if(PAGES[cur][0]==='approval')hideAl();setHash()}
+function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===t));$('#thnow').textContent=THEMES.find(x=>x[0]===t)[1]+' · synced '+pad(new Date().getHours())+':'+pad(new Date().getMinutes());setHash()}
+let pending=true;const al=$('#alert');
+function showAl(inst){if(inst)al.style.transition='none';al.classList.add('show')}function hideAl(){al.classList.remove('show')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-th],[data-al],[data-sw],[data-tg],[data-end],[data-dis],[data-lk],[data-ans],.chk,.tabs button,#outs button,.acct,.sl button');if(!t)return;const d=t.dataset;
+ if(d.go)go(PAGES.findIndex(p=>p[0]===d.go));else if(d.th)setTheme(d.th);
+ else if(d.al){hideAl();if(d.al==='r')go(2);else{pending=false;go(cur)}}
+ else if('sw'in d)t.classList.toggle('on');else if('tg'in d){const l=$('.led',t);l?l.classList.toggle('on'):t.classList.toggle('down')}
+ else if('end'in d){t.parentNode.classList.add('gone');t.textContent='Sent'}
+ else if('dis'in d){const n=t.closest('.nt');n.classList.add('out');setTimeout(()=>n.remove(),300)}
+ else if(d.lk){$$('.lk.foc').forEach(k=>k.classList.remove('foc','down'));t.classList.add('foc','down');const n=new Date();$('#lfoc').textContent=d.lk;$('#lsent').textContent='open '+d.lk.toLowerCase()+' · '+[n.getHours(),n.getMinutes(),n.getSeconds()].map(pad).join(':')+' · '+(6+Math.floor(Math.random()*9))+' ms'}
+ else if('ans'in d){pending=false;setTimeout(()=>go(0),350)}
+ else if(t.classList.contains('chk')){t.classList.toggle('on');const n=$$('.chk.on').length;$('#ckn').textContent=n+' / 7';bar($('#ckbar'),n/7*100)}
+ else if(t.closest('#aq')){const e2=t.textContent.includes('EDIT');$('#a-bash').style.display=e2?'none':'';$('#a-edit').style.display=e2?'':'none';$('#a-tool').textContent=e2?'Edit':'Bash';$('#a-title').textContent=e2?'Fix tax rounding on invoices':'Migrate staging database';$('#a-rule').textContent=e2?'edits in src/routes':'npm run migrate* in orbit-api';$$('button',t.parentNode).forEach(b=>b.classList.toggle('on',b===t))}
+ else{const g=t.classList.contains('acct')?'sel':'on';$$(t.tagName.toLowerCase()+'.'+t.className.split(' ')[0],t.parentNode).concat($$('button',t.parentNode)).forEach(b=>b.classList.remove(g));t.classList.add(g)}});
+$('#clr').onclick=()=>$$('.nt').forEach((n,i)=>setTimeout(()=>n.classList.add('out'),i*60));
+$('#prev-al').onclick=()=>{pending=true;go(0);setTimeout(showAl,600)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let sx=null,sy;frame.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1))});
+function fit(){const s=Math.min(1,innerWidth/1300,(innerHeight-52)/808);$('.stage').style.cssText=s<1?`transform:scale(${s});transform-origin:top center`:''}fit();addEventListener('resize',fit);
+
+/* live */
+const S={},mk=(k,b,v,lo=2,hi=98)=>{S[k]={b,v,lo,hi,d:[...Array(60)].map((_,i)=>b+Math.sin(i/5+b)*v*.6+(Math.random()-.5)*v)}};
+mk('cpu',37,22);mk('gpu',22,14);mk('mem',58,3,50,66);mk('dn',42,40);mk('up',10,8);mk('ping',22,10);
+function step(k){const s=S[k],l=s.d[s.d.length-1];let n=l+(s.b-l)*.25+(Math.random()-.5)*s.v;n=Math.max(s.lo,Math.min(s.hi,n));s.d.push(n);s.d.shift();return n}
+function draw(k){const el=$(`[data-tr=${k}]`),d=S[k].d,p=d.map((v,i)=>`${(i/(d.length-1)*300).toFixed(1)},${(100-v).toFixed(1)}`).join(' L');el.innerHTML=`<path class="ar" d="M0,100 L${p} L300,100z"/><path class="ln" d="M${p}"/>`}
+let trk=108,play=true,foc=18*60+42,meet=24*60+10;
+function tick(first){const n=new Date(),h=n.getHours(),m=n.getMinutes();
+ seg($('#clk'),pad(h)+':'+pad(m));seg($('#clks'),pad(n.getSeconds()));seg($('#aclk'),pad(h)+':'+pad(m));$('#rclk').textContent=pad(h)+':'+pad(m);
+ if(first){$('#greet').textContent='Good '+(h<5?'night':h<12?'morning':h<17?'afternoon':'evening')+', Arin.';const doy=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),wk=Math.ceil((doy+((new Date(n.getFullYear(),0,1).getDay()+6)%7))/7);
+  $('#date').textContent=DN[n.getDay()]+' '+pad(n.getDate())+' '+MN[n.getMonth()].slice(0,3).toUpperCase()+' '+n.getFullYear();$('#wk').textContent='Week '+wk+' · Day '+doy;$('#mwk').textContent='week '+wk;
+  $('#adate').textContent=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][n.getDay()]+' '+n.getDate()+' '+MN[n.getMonth()].toUpperCase()}
+ const wd=Math.max(0,Math.min(100,(h+m/60-9)*10));bar($('#wdbar'),wd);$('#wdp').textContent=Math.round(wd)+'%';$('#nowl').style.top=Math.max(0,Math.min(11,h+m/60-9))*HH+'px';
+ if(!first){$$('[data-up]').forEach(e=>e.textContent=mmss(++e.dataset.up));if(play)trk=trk>=257?0:trk+1;if(fp){foc=foc>0?foc-1:1500}meet=meet>0?meet-1:0;
+  ['cpu','gpu','mem','dn','up','ping'].forEach(k=>{step(k);draw(k)});
+  const c=Math.round(S.cpu.d[59]);$$('[data-live=cpu]').forEach(e=>bar(e,c));$$('[data-live-t=cpu]').forEach(e=>e.textContent=c+'%');$('[data-live-t=cpu2]').innerHTML=c+'<small>%</small>';
+  const t=58+Math.round(c/8);$$('[data-live=tmp]').forEach(e=>bar(e,t));$$('[data-live-t=tmp]').forEach(e=>e.textContent=t+'°C');
+  $('[data-live-t=gpu]').innerHTML=Math.round(S.gpu.d[59])+'<small>%</small>';$('[data-live-t=dn]').innerHTML=(S.dn.d[59]/10).toFixed(1)+'<small>MB/s</small>';$('[data-live-t=up]').innerHTML=(S.up.d[59]/16).toFixed(1)+'<small>MB/s</small>';$('[data-live-t=ping]').innerHTML=Math.round(S.ping.d[59]/2+2)+'<small>ms</small>';
+  $$('#cores .bar').forEach(e=>bar(e,Math.max(4,Math.min(100,c+(Math.random()-.5)*60))));
+  if(n.getSeconds()%3===0){const nn=new Date();LOG.push(`<span class="dim">${[nn.getHours(),nn.getMinutes(),nn.getSeconds()].map(pad).join(':')}</span> ${LOG[logN++%13].replace(/^<span class="dim">[^<]+<\/span> /,'')}`);logR()}}
+ $$('[data-live=trk]').forEach(e=>bar(e,trk/257*100));$$('[data-trk=pos]').forEach(e=>e.textContent=Math.floor(trk/60)+':'+pad(trk%60));
+ seg($('#ftime'),mmss(foc));ticks($('#fring'),100-foc/15);seg($('#mcount'),mmss(meet))}
+let fp=true;$('#fpp').onclick=function(){fp=!fp;this.innerHTML=I(fp?'pause':'play')+(fp?'Pause':'Resume')};
+$$('[data-pp]').forEach(b=>b.onclick=()=>{play=!play;$$('[data-pp] i').forEach(i=>i.innerHTML=ic(play?'pause':'play'))});
+$('#mic').onclick=function(){const on=$('.led',this).classList.toggle('on');this.lastChild.textContent=on?'Mic live':'Mic muted';$('#mict').textContent=on?'live · desk mic · 62%':'muted on laptop and deck'};
+['cpu','gpu','mem','dn','up','ping'].forEach(draw);$$('#cores .bar').forEach((e,i)=>bar(e,[42,61,18,35,77,24,30,12][i]));$$('[data-vu]').forEach((e,i)=>bar(e,[58,70,30,44,0][i]));
+tick(true);setInterval(tick,1000);
+if(!RM)setInterval(()=>{if(PAGES[cur][0]==='music'&&play)$$('[data-vu]').forEach(e=>{const v=+e.dataset.vu;bar(e,v?Math.max(6,v*(.45+Math.random()*.6)):0)})},160);
+
+/* boot from hash: #screen[:theme][:alert] */
+const hp=location.hash.slice(1).split(':'),hi=PAGES.findIndex(p=>p[0]===hp[0]);
+const ht=hp.find(x=>TH[x]);setTheme(ht||'wallpaper');go(hi<0?0:hi,true);$('#conv').scrollTop=1e5;
+if(hp.includes('alert'))showAl(true);else setTimeout(()=>{if(pending&&PAGES[cur][0]!=='approval')showAl()},9000);
+addEventListener('hashchange',()=>{const p=location.hash.slice(1).split(':'),i=PAGES.findIndex(x=>x[0]===p[0]);if(i>=0&&i!==cur)go(i)});
+</script>
+</body>
+</html>

@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="wallpaper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeDeck · Editorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- palettes ---------- */
+:root, [data-theme="wallpaper"] {
+  --crust:#171014; --mantle:#20161c; --base:#281c22; --surface0:#3d2f37; --surface1:#47343e; --surface2:#53444c;
+  --overlay0:#685760; --overlay1:#7d6c75; --subtext0:#a8949e; --subtext1:#bda7b2; --text:#e8cfdc;
+  --accent:#f39fcf; --accent-soft:#eeb3d3; --accent-2:#e1a263;
+  --ok:#a9d39e; --warn:#e8c27e; --danger:#f2878f;
+  --scheme: dark;
+}
+[data-theme="mocha"] {
+  --crust:#11111b; --mantle:#181825; --base:#1e1e2e; --surface0:#313244; --surface1:#45475a; --surface2:#585b70;
+  --overlay0:#6c7086; --overlay1:#7f849c; --subtext0:#a6adc8; --subtext1:#bac2de; --text:#cdd6f4;
+  --accent:#cba6f7; --accent-soft:#b4befe; --accent-2:#89b4fa;
+  --ok:#a6e3a1; --warn:#f9e2af; --danger:#f38ba8;
+}
+[data-theme="verdigris"] {
+  --crust:#0b1312; --mantle:#101b1a; --base:#142120; --surface0:#1f3230; --surface1:#29403d; --surface2:#354f4b;
+  --overlay0:#4d6a66; --overlay1:#66837e; --subtext0:#91aaa5; --subtext1:#adc4bf; --text:#dcece7;
+  --accent:#6fd3bf; --accent-soft:#a6e4d7; --accent-2:#e7b765;
+  --ok:#8fd694; --warn:#e9c46a; --danger:#f0897a;
+}
+[data-theme="newsprint"] {
+  --crust:#e6e0d4; --mantle:#efeae0; --base:#f7f3ec; --surface0:#ece6db; --surface1:#ddd6c9; --surface2:#cbc3b5;
+  --overlay0:#a39b8e; --overlay1:#867e72; --subtext0:#655e55; --subtext1:#4a443d; --text:#1c1916;
+  --accent:#bf3a26; --accent-soft:#e3998a; --accent-2:#2c5a86;
+  --ok:#3b7a47; --warn:#a86d12; --danger:#b3261e;
+}
+
+:root {
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: "Inter Tight", "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --rule: color-mix(in oklab, var(--text) 17%, transparent);
+  --rule-soft: color-mix(in oklab, var(--text) 9%, transparent);
+  --ink: var(--text);
+  --tint: color-mix(in oklab, var(--accent) 12%, transparent);
+  --ease: cubic-bezier(.2,.7,.1,1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--crust);
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column; align-items: center;
+  min-height: 100vh;
+  transition: background .5s var(--ease);
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.num, .tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- control strip (outside the frame) ---------- */
+.strip {
+  width: 1280px; display: flex; align-items: center; gap: 20px;
+  padding: 14px 2px 12px; font-size: 13px; color: var(--subtext0);
+}
+.strip .style-name { font-family: var(--serif); font-size: 22px; font-style: italic; color: var(--text); letter-spacing: -.01em; }
+.strip .style-name b { font-style: normal; font-weight: 600; }
+.strip label { text-transform: uppercase; letter-spacing: .14em; font-size: 10.5px; font-weight: 600; }
+.strip select {
+  font: 500 13px var(--sans); color: var(--text); background: var(--mantle);
+  border: 1px solid var(--rule); border-radius: 2px; padding: 7px 10px; height: 34px;
+}
+.strip .sp { flex: 1; }
+.swatches { display: flex; gap: 6px; }
+.swatch {
+  height: 34px; padding: 0 12px 0 8px; border: 1px solid var(--rule); border-radius: 2px;
+  display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--subtext1);
+}
+.swatch i { width: 16px; height: 16px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px var(--rule); }
+.swatch[aria-pressed="true"] { border-color: var(--text); color: var(--text); }
+.strip .hint { font-size: 12px; color: var(--overlay1); }
+
+/* ---------- device frame ---------- */
+.frame {
+  width: 1280px; height: 800px; position: relative; overflow: hidden;
+  background: var(--base); color: var(--text);
+  box-shadow: 0 0 0 1px var(--rule-soft), 0 30px 80px -30px rgba(0,0,0,.55);
+  transition: background .5s var(--ease), color .5s var(--ease);
+  user-select: none; -webkit-user-select: none; touch-action: pan-y;
+}
+
+/* masthead */
+.mast {
+  position: absolute; inset: 0 0 auto 0; height: 58px; z-index: 20;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 48px; background: var(--base);
+  transition: opacity .6s var(--ease), background .5s;
+}
+.mast::after {
+  content: ""; position: absolute; left: 48px; right: 48px; bottom: 0; height: 4px;
+  border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule);
+}
+.mast-l { display: flex; align-items: baseline; gap: 12px; }
+.mast-no { font-family: var(--serif); font-size: 24px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; color: var(--accent); }
+.mast-sec { font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--subtext1); }
+.brand { font-family: var(--serif); font-size: 25px; font-weight: 600; letter-spacing: -.01em; }
+.brand em { font-weight: 400; color: var(--subtext1); }
+.mast-r { display: flex; justify-content: flex-end; align-items: center; gap: 22px; font-size: 13.5px; color: var(--subtext1); }
+.mast-r .m-item { display: inline-flex; align-items: center; gap: 7px; }
+.mast-r .m-item svg.i { width: 18px; height: 18px; }
+.mast-r .needs { color: var(--accent); font-weight: 600; height: 44px; }
+.mast-r .m-time { font-family: var(--serif); font-size: 21px; color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
+.pulse { animation: pulse 1.8s var(--ease) infinite; }
+@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+
+/* folio / pager */
+.folio {
+  position: absolute; inset: auto 0 0 0; height: 50px; z-index: 20;
+  display: grid; grid-template-columns: 220px 1fr 220px; align-items: center;
+  padding: 0 48px; background: var(--base); transition: opacity .6s var(--ease), background .5s;
+}
+.folio::before { content: ""; position: absolute; left: 48px; right: 48px; top: 0; border-top: 1px solid var(--rule); }
+.folio-l, .folio-r { font-size: 12px; color: var(--subtext0); letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+.folio-r { justify-content: flex-end; font-family: var(--serif); font-style: italic; font-size: 15px; }
+.folio-nav { display: flex; justify-content: center; align-items: stretch; height: 50px; }
+.folio-nav button {
+  min-width: 40px; height: 50px; padding: 0 7px; position: relative;
+  font-family: var(--serif); font-size: 15px; color: var(--overlay1);
+  font-variant-numeric: tabular-nums lining-nums; transition: color .3s;
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+}
+.folio-nav button .nm { max-width: 0; overflow: hidden; font-family: var(--sans); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; transition: max-width .45s var(--ease); }
+.folio-nav button::after {
+  content: ""; position: absolute; left: 7px; right: 7px; top: -1px; height: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease);
+}
+.folio-nav button[aria-current="true"] { color: var(--text); }
+.folio-nav button[aria-current="true"] .nm { max-width: 140px; }
+.folio-nav button[aria-current="true"]::after { transform: scaleX(1); }
+
+/* pages */
+.viewport { position: absolute; top: 58px; bottom: 50px; left: 0; right: 0; overflow: hidden; }
+.track { display: flex; height: 100%; transition: transform .6s var(--ease); will-change: transform; }
+.track.dragging { transition: none; }
+.page { flex: 0 0 1280px; height: 100%; padding: 26px 48px 22px; position: relative; overflow: hidden; }
+
+/* ---------- type primitives ---------- */
+.kicker { font-size: 11.5px; letter-spacing: .17em; text-transform: uppercase; font-weight: 600; color: var(--subtext0); display: flex; align-items: center; gap: 10px; }
+.kicker .k-accent { color: var(--accent); }
+.kicker.ruled { padding-bottom: 9px; border-bottom: 1px solid var(--rule); }
+.kicker .sp { flex: 1; }
+.kicker .k-meta { letter-spacing: .04em; text-transform: none; font-weight: 500; font-size: 13px; color: var(--overlay1); }
+.serif { font-family: var(--serif); }
+.it { font-style: italic; }
+.hed { font-family: var(--serif); font-weight: 500; letter-spacing: -.015em; line-height: 1.08; }
+.dek { font-family: var(--serif); font-style: italic; color: var(--subtext1); line-height: 1.35; }
+.big { font-family: var(--serif); font-weight: 300; letter-spacing: -.035em; line-height: .86; font-variant-numeric: tabular-nums lining-nums; }
+.muted { color: var(--subtext0); }
+.faint { color: var(--overlay1); }
+.acc { color: var(--accent); }
+.acc2 { color: var(--accent-2); }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .danger { color: var(--danger); }
+.mono, pre, code, .diff, .logs, .kc, .tool { font-variant-ligatures: none; }
+.mono { font-family: var(--mono); }
+.vr { width: 1px; background: var(--rule); align-self: stretch; }
+.hr { height: 1px; background: var(--rule); }
+.small { font-size: 13px; }
+sup.unit { font-size: .4em; vertical-align: .95em; margin-left: .04em; letter-spacing: 0; font-weight: 400; }
+
+/* buttons */
+.btn {
+  height: 44px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font-size: 14px; font-weight: 600; letter-spacing: .01em; border: 1px solid var(--rule); border-radius: 2px;
+  color: var(--text); transition: background .2s, color .2s, border-color .2s, transform .12s;
+  white-space: nowrap;
+}
+.btn svg.i { width: 18px; height: 18px; }
+.btn:active, .btn.pressed { transform: translateY(1px); background: var(--surface0); }
+.btn.ink { background: var(--text); color: var(--base); border-color: var(--text); }
+.btn.accent { background: var(--accent); color: var(--crust); border-color: var(--accent); }
+.btn.danger-o { color: var(--danger); border-color: color-mix(in oklab, var(--danger) 55%, transparent); }
+.btn.ghost { border-color: transparent; }
+.btn.lg { height: 56px; padding: 0 24px; font-size: 15px; }
+.ibtn {
+  width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 2px; color: var(--subtext1);
+  border: 1px solid transparent; transition: background .2s, color .2s;
+}
+.ibtn:active { background: var(--surface0); }
+.ibtn.boxed { border-color: var(--rule); }
+
+/* toggle */
+.tog { width: 50px; height: 28px; border-radius: 14px; background: var(--surface1); position: relative; flex: none; transition: background .25s; }
+.tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--subtext1); transition: transform .3s var(--ease), background .25s; }
+.tog[aria-checked="true"] { background: var(--accent); }
+.tog[aria-checked="true"]::after { transform: translateX(22px); background: var(--crust); }
+
+/* bars */
+.bar { height: 3px; background: var(--rule-soft); position: relative; overflow: hidden; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--text); display: block; transition: width .8s var(--ease); }
+.bar.acc > i { background: var(--accent); }
+.bar.thick { height: 6px; }
+
+/* status labels */
+.stat { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.stat.working { color: var(--accent-2); }
+.stat.approve { color: var(--accent); }
+.stat.waiting { color: var(--warn); }
+.stat.ended { color: var(--overlay1); }
+.stat.up { color: var(--ok); } .stat.down { color: var(--danger); }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid color-mix(in oklab, currentColor 30%, transparent); border-top-color: currentColor; animation: spin 1s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg) } }
+.ell::after { content: "…"; display: inline-block; width: 1em; animation: ell 1.4s steps(4) infinite; overflow: hidden; vertical-align: bottom; }
+@keyframes ell { from { width: 0 } to { width: 1.1em } }
+
+/* slider */
+.slider { position: relative; height: 44px; display: flex; align-items: center; flex: 1; }
+.slider .track-l { position: absolute; left: 0; right: 0; height: 2px; background: var(--rule); }
+.slider .fill { position: absolute; left: 0; height: 2px; background: var(--text); }
+.slider .knob { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--base); border: 1.5px solid var(--text); transform: translateX(-9px); }
+
+/* ======================= HOME ======================= */
+#home .grid { display: grid; grid-template-columns: 1fr 1px 392px; column-gap: 34px; height: 100%; }
+.h-left { display: flex; flex-direction: column; }
+.h-clock { font-size: 214px; margin: 18px 0 0 -8px; display: flex; align-items: flex-start; }
+.h-clock .sec { font-size: 34px; letter-spacing: 0; margin: 18px 0 0 14px; color: var(--accent); font-weight: 400; }
+.h-greet { font-family: var(--serif); font-size: 36px; font-style: italic; font-weight: 400; margin-top: 22px; letter-spacing: -.01em; }
+.h-lede { font-family: var(--serif); font-size: 20px; line-height: 1.42; color: var(--subtext1); margin-top: 8px; max-width: 640px; }
+.h-lede b { color: var(--text); font-weight: 500; }
+.h-lede a { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in oklab, var(--accent) 50%, transparent); }
+.h-band { margin-top: auto; display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; column-gap: 24px; border-top: 1.5px solid var(--ink); padding-top: 14px; height: 226px; }
+.h-band .col { display: flex; flex-direction: column; min-width: 0; }
+.h-band .bignum { font-size: 64px; margin: 14px 0 10px; }
+.h-band .bignum small { font-size: 22px; letter-spacing: 0; color: var(--subtext0); margin-left: 6px; font-weight: 400; font-style: italic; }
+.h-srow { display: flex; align-items: center; gap: 10px; height: 34px; font-size: 14.5px; border-top: 1px solid var(--rule-soft); }
+.h-srow .n { margin-left: auto; font-family: var(--serif); font-size: 19px; }
+.h-srow.hot { color: var(--accent); font-weight: 600; }
+.h-vit { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; column-gap: 10px; height: 41px; border-bottom: 1px solid var(--rule-soft); font-size: 14px; }
+.h-vit:first-of-type { margin-top: 10px; border-top: 1px solid var(--rule-soft); }
+.h-vit svg.i { width: 18px; height: 18px; color: var(--subtext0); }
+.h-vit .v { font-family: var(--serif); font-size: 19px; }
+.h-vit .v small { font-size: 13px; color: var(--subtext0); font-family: var(--sans); margin-left: 3px; }
+.h-vit .bar { grid-column: 2 / 4; margin-top: -9px; height: 2px; }
+
+.h-right { display: flex; flex-direction: column; }
+.wx-now { display: flex; align-items: flex-end; gap: 18px; margin-top: 16px; }
+.wx-now .big { font-size: 96px; }
+.wx-now .desc { padding-bottom: 6px; }
+.wx-now .desc .dek { font-size: 21px; }
+.wx-now .desc .hl { font-size: 13.5px; color: var(--subtext0); margin-top: 6px; }
+svg.wx-glyph { width: 52px; height: 52px; margin-left: auto; color: var(--accent-2); align-self: center; }
+.wx-hours { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 20px; border-top: 1px solid var(--rule-soft); }
+.wx-hours div { text-align: center; padding: 10px 0 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; color: var(--subtext0); }
+.wx-hours div + div { border-left: 1px solid var(--rule-soft); }
+.wx-hours svg.i { width: 20px; height: 20px; color: var(--subtext1); }
+.wx-hours b { font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--text); }
+.np { margin-top: auto; border-top: 1.5px solid var(--ink); padding-top: 14px; }
+.np-row { display: flex; gap: 18px; margin-top: 14px; }
+.art {
+  width: 116px; height: 116px; flex: none; position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 30%, color-mix(in oklab, var(--accent) 85%, transparent) 0 22%, transparent 23%),
+    linear-gradient(160deg, color-mix(in oklab, var(--accent-2) 70%, var(--crust)) 0%, color-mix(in oklab, var(--accent) 35%, var(--crust)) 60%, var(--crust) 100%);
+}
+.art::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 7px, color-mix(in oklab, var(--crust) 35%, transparent) 7px 8px); mix-blend-mode: multiply; }
+.art span { position: absolute; left: 10px; bottom: 6px; font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--base); mix-blend-mode: normal; line-height: 1; color: color-mix(in oklab, var(--text) 92%, white); text-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.np-title { font-family: var(--serif); font-style: italic; font-size: 27px; line-height: 1.05; letter-spacing: -.01em; }
+.np-by { font-size: 13.5px; color: var(--subtext0); margin-top: 5px; }
+.prog { margin-top: 14px; }
+.prog .bar { height: 2px; }
+.prog .t { display: flex; justify-content: space-between; font-size: 12px; color: var(--subtext0); margin-top: 7px; font-variant-numeric: tabular-nums; }
+.np-ctl { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.np-ctl .play { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--text); display: grid; place-items: center; }
+.np-ctl .vol { margin-left: 14px; display: flex; align-items: center; gap: 10px; flex: 1; color: var(--subtext0); font-size: 13px; }
+
+/* ======================= SESSIONS ======================= */
+#sessions .grid { display: grid; grid-template-columns: 372px 1px 1fr; column-gap: 30px; height: 100%; }
+.s-list { display: flex; flex-direction: column; min-height: 0; }
+.s-group { margin-top: 16px; }
+.s-group > .kicker { padding-bottom: 6px; }
+.s-item {
+  width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 4px;
+  padding: 11px 12px 11px 16px; border-top: 1px solid var(--rule-soft); position: relative; transition: background .25s;
+}
+.s-item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: var(--accent); transform: scaleY(0); transition: transform .35s var(--ease); }
+.s-item[aria-selected="true"] { background: var(--tint); }
+.s-item[aria-selected="true"]::before { transform: scaleY(1); }
+.s-item .t { font-family: var(--serif); font-size: 18.5px; font-weight: 500; letter-spacing: -.005em; line-height: 1.2; }
+.s-item .m { font-size: 13px; color: var(--subtext0); display: flex; gap: 6px; align-items: center; grid-column: 1; }
+.s-item .m svg.i { width: 14px; height: 14px; }
+.s-item .stat { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 11px; }
+.s-item .age { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--overlay1); }
+
+.conv { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.conv-head { display: flex; align-items: flex-end; gap: 16px; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+.conv-head .hed { font-size: 32px; margin-top: 6px; }
+.conv-head .acts { margin-left: auto; display: flex; gap: 8px; }
+.conv-body { flex: 1; overflow-y: auto; padding: 4px 4px 10px 0; scrollbar-width: none; min-height: 0; mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+.conv-body::-webkit-scrollbar { display: none; }
+.msg-you { margin: 20px 0 10px; display: grid; grid-template-columns: 70px 1fr; }
+.msg-you .who, .msg-ai .who { font-size: 11px; letter-spacing: .17em; text-transform: uppercase; font-weight: 700; color: var(--subtext0); padding-top: 6px; }
+.msg-you p { font-family: var(--serif); font-style: italic; font-size: 19.5px; line-height: 1.4; color: var(--text); }
+.msg-ai { margin: 12px 0; display: grid; grid-template-columns: 70px 1fr; }
+.msg-ai .who { color: var(--accent); }
+.msg-ai .body { font-size: 15.5px; line-height: 1.55; color: var(--subtext1); min-width: 0; }
+.msg-ai .body p + p, .msg-ai .body p + pre, .msg-ai .body pre + p { margin-top: 10px; }
+.msg-ai code { font-family: var(--mono); font-size: .86em; color: var(--text); background: var(--surface0); padding: 1px 5px; border-radius: 2px; }
+pre.code {
+  font-family: var(--mono); font-size: 13px; line-height: 1.6; background: var(--mantle); border-left: 2px solid var(--accent);
+  padding: 10px 14px; color: var(--subtext1); overflow: hidden; white-space: pre;
+}
+pre.code .k { color: var(--accent); } pre.code .s { color: var(--accent-2); } pre.code .c { color: var(--overlay1); font-style: italic; }
+.tools { margin: 6px 0 6px 70px; border-top: 1px solid var(--rule-soft); }
+.tool { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; min-height: 40px; border-bottom: 1px solid var(--rule-soft); font-size: 13.5px; column-gap: 12px; }
+.tool .tn { font-family: var(--mono); font-weight: 500; font-size: 12.5px; color: var(--accent-2); }
+.tool .ta { font-family: var(--mono); font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool .tr { font-size: 12.5px; color: var(--subtext0); display: flex; align-items: center; gap: 8px; }
+.tool .tr svg.i { width: 16px; height: 16px; }
+.tool.exp { cursor: pointer; }
+.diff { grid-column: 1 / 4; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; margin: 0 0 10px; background: var(--mantle); padding: 6px 0; overflow: hidden; }
+.diff div { padding: 0 14px; white-space: pre; }
+.diff .a { background: color-mix(in oklab, var(--ok) 13%, transparent); color: var(--text); }
+.diff .d { background: color-mix(in oklab, var(--danger) 13%, transparent); color: var(--subtext0); }
+.diff .n { color: var(--overlay1); }
+.tool.run .tn, .tool.run .tr { color: var(--accent-2); }
+.composer { border-top: 1px solid var(--rule); padding-top: 10px; }
+.slash { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+.slash .kicker { margin-right: 6px; }
+.slash button { height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--subtext1); border: 1px solid var(--rule-soft); border-radius: 2px; }
+.slash button b { color: var(--accent); font-weight: 500; }
+.comp-row { display: flex; gap: 8px; align-items: center; }
+.comp-in { flex: 1; height: 52px; border: 1px solid var(--rule); border-radius: 2px; display: flex; align-items: center; padding: 0 16px; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--overlay1); }
+.comp-row .ibtn { width: 52px; height: 52px; border: 1px solid var(--rule); }
+.comp-row .send { background: var(--text); color: var(--base); border-color: var(--text); }
+.comp-row .stop { color: var(--danger); }
+.inline-ask { margin: 14px 0 6px 70px; border: 1px solid var(--accent); padding: 16px 18px; background: var(--tint); animation: rise .6s var(--ease) both; }
+.inline-ask .hed { font-size: 22px; margin: 6px 0 10px; }
+.inline-ask .acts { display: flex; gap: 8px; margin-top: 12px; }
+.inline-ask .acts .sp { flex: 1; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+
+/* ======================= APPROVAL ======================= */
+#approval .grid { display: grid; grid-template-columns: 1fr 1px 404px; column-gap: 34px; height: calc(100% - 128px); }
+.ap-hed { font-size: 46px; margin: 14px 0 10px; max-width: 680px; }
+.ap-hed em { color: var(--accent); }
+.ap-dek { font-size: 19px; max-width: 660px; }
+.cmd { margin-top: 18px; background: var(--mantle); border-top: 1.5px solid var(--ink); }
+.cmd .bar-t { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--rule-soft); font-size: 12.5px; color: var(--subtext0); }
+.cmd .bar-t .tn { font-family: var(--mono); color: var(--accent-2); font-weight: 500; font-size: 13px; }
+.cmd pre { font-family: var(--mono); font-size: 17px; line-height: 1.6; padding: 14px 18px 16px; color: var(--text); white-space: pre-wrap; }
+.cmd pre .p { color: var(--accent); }
+.cmd pre .f { color: var(--accent-2); }
+.ap-facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; column-gap: 20px; }
+.ap-facts div { font-size: 13.5px; color: var(--subtext1); line-height: 1.4; }
+.ap-facts .kicker { margin-bottom: 4px; font-size: 10.5px; }
+.ap-acts { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
+.ap-acts .wait { margin-left: auto; font-family: var(--serif); font-style: italic; color: var(--subtext0); font-size: 16px; }
+.q-hed { font-size: 29px; margin: 14px 0 6px; }
+.q-dek { font-size: 16.5px; }
+.opts { margin-top: 14px; border-top: 1px solid var(--rule); }
+.opt { width: 100%; text-align: left; display: grid; grid-template-columns: 34px 1fr; padding: 11px 6px 11px 2px; border-bottom: 1px solid var(--rule-soft); align-items: start; transition: background .25s; }
+.opt .l { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--overlay1); line-height: 1; padding-top: 1px; }
+.opt .o { font-size: 15px; font-weight: 600; }
+.opt .o small { display: block; font-weight: 400; font-size: 13px; color: var(--subtext0); margin-top: 3px; line-height: 1.35; }
+.opt[aria-checked="true"] { background: var(--tint); }
+.opt[aria-checked="true"] .l { color: var(--accent); }
+.q-foot { display: flex; gap: 8px; margin-top: 14px; }
+.q-foot .other { flex: 1; height: 44px; border: 1px solid var(--rule); display: flex; align-items: center; padding: 0 12px; font-family: var(--serif); font-style: italic; color: var(--overlay1); font-size: 16px; border-radius: 2px; }
+.reach { position: absolute; left: 48px; right: 48px; bottom: 22px; height: 104px; border-top: 1.5px solid var(--ink); display: grid; grid-template-columns: 150px 1fr 1fr 1fr; column-gap: 28px; padding-top: 14px; }
+.reach .lead { font-family: var(--serif); font-size: 21px; line-height: 1.15; font-style: italic; }
+.reach .way { display: grid; grid-template-columns: 92px 1fr; column-gap: 14px; align-items: start; }
+.reach .way b { font-size: 14px; display: block; margin-bottom: 3px; }
+.reach .way p { font-size: 12.5px; color: var(--subtext0); line-height: 1.4; }
+.reach .way button { font-size: 12.5px; color: var(--accent); font-weight: 600; margin-top: 4px; height: 28px; letter-spacing: .02em; }
+.thumb { width: 92px; height: 58px; border: 1px solid var(--rule); position: relative; overflow: hidden; background: var(--mantle); }
+.thumb i { position: absolute; display: block; }
+
+/* overlay: banner + sheet */
+.banner {
+  position: absolute; top: 58px; left: 48px; right: 48px; z-index: 40; height: 58px;
+  background: var(--text); color: var(--base); display: flex; align-items: center; gap: 14px; padding: 0 10px 0 18px;
+  transform: translateY(-120%); opacity: 0; transition: transform .55s var(--ease), opacity .4s;
+}
+.banner.show { transform: none; opacity: 1; }
+.banner .tag { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--accent); background: var(--base); padding: 4px 8px; }
+.banner .txt { font-family: var(--serif); font-size: 19px; }
+.banner .txt em { font-style: italic; }
+.banner .sp { flex: 1; }
+.banner .btn { border-color: color-mix(in oklab, var(--base) 35%, transparent); color: var(--base); height: 42px; }
+.banner .btn.accent { color: var(--crust); border-color: var(--accent); }
+.scrim { position: absolute; inset: 0; z-index: 50; background: color-mix(in oklab, var(--crust) 70%, transparent); opacity: 0; pointer-events: none; transition: opacity .45s; }
+.scrim.show { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 560px; z-index: 60; background: var(--base);
+  border-left: 1.5px solid var(--ink); padding: 30px 40px 28px; display: flex; flex-direction: column;
+  transform: translateX(102%); transition: transform .6s var(--ease); box-shadow: -40px 0 80px -40px rgba(0,0,0,.5);
+}
+.sheet.show { transform: none; }
+.sheet .hed { font-size: 36px; margin: 12px 0 8px; }
+.sheet .dek { font-size: 17px; }
+.sheet .diff { margin-top: 18px; font-size: 13px; border-top: 1.5px solid var(--ink); }
+.sheet .acts { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; }
+.sheet .close { position: absolute; top: 20px; right: 24px; }
+
+/* ======================= USAGE ======================= */
+#usage { display: grid; grid-template-rows: 196px 1fr 214px; row-gap: 20px; }
+.u-top { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1.25fr; column-gap: 30px; }
+.u-lim .big { font-size: 104px; margin: 12px 0 0 -4px; }
+.u-lim .big sup.unit { font-size: 38px; }
+.u-lim .bar { margin-top: 14px; height: 6px; overflow: visible; }
+.u-lim .bar .tick { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text); }
+.u-lim .meta { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--subtext0); margin-top: 9px; }
+.u-lim .meta b { color: var(--text); font-weight: 600; }
+.u-fc .dek { font-size: 30px; line-height: 1.1; color: var(--text); margin-top: 12px; letter-spacing: -.01em; }
+.u-fc .dek em { color: var(--accent); font-style: italic; }
+.u-fc p.sub { font-size: 13.5px; color: var(--subtext0); line-height: 1.45; margin-top: 8px; max-width: 400px; }
+.u-fc .tok { display: flex; gap: 26px; margin-top: 12px; border-top: 1px solid var(--rule-soft); padding-top: 10px; }
+.u-fc .tok div { font-size: 12.5px; color: var(--subtext0); }
+.u-fc .tok b { font-family: var(--serif); font-size: 26px; font-weight: 400; color: var(--text); display: block; line-height: 1; margin-bottom: 3px; }
+.u-mid { display: grid; grid-template-columns: 1.25fr 1px 1fr; column-gap: 30px; border-top: 1.5px solid var(--ink); padding-top: 12px; }
+.chart { display: flex; flex-direction: column; min-height: 0; }
+.chart svg { flex: 1; width: 100%; display: block; overflow: visible; }
+.chart text { font-family: var(--sans); font-size: 11.5px; fill: var(--subtext0); }
+.chart text.v { font-family: var(--serif); font-size: 14px; fill: var(--text); }
+.u-bot { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1.15fr; column-gap: 30px; border-top: 1.5px solid var(--ink); padding-top: 12px; }
+.trow { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: baseline; padding: 8px 0 7px; border-bottom: 1px solid var(--rule-soft); font-size: 14px; }
+.trow .v { font-family: var(--serif); font-size: 17px; }
+.trow .bar { grid-column: 1 / 3; margin-top: 6px; height: 2px; }
+.trow .nm small { color: var(--overlay1); margin-left: 6px; font-size: 12px; }
+.acct { display: grid; grid-template-columns: 1fr 64px 64px; column-gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule-soft); }
+.acct .nm { font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.acct .nm small { display: block; font-weight: 400; font-size: 12px; color: var(--subtext0); margin-top: 1px; }
+.acct .pc { font-family: var(--serif); font-size: 17px; text-align: right; }
+.acct .pc .bar { margin-top: 4px; height: 2px; }
+.acct.head { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); font-weight: 600; padding: 2px 0 6px; }
+.acct.head span:not(:first-child) { text-align: right; }
+.acct.on { background: linear-gradient(90deg, var(--tint), transparent); }
+.badge { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); padding: 1px 5px; border-radius: 2px; }
+
+/* ======================= LAUNCH ======================= */
+#launch .grid { display: grid; grid-template-columns: 1fr 1px 360px; column-gap: 32px; height: 100%; }
+.l-tabs { display: flex; align-items: flex-end; gap: 26px; border-bottom: 1.5px solid var(--ink); height: 46px; }
+.l-tabs button { font-family: var(--serif); font-size: 22px; color: var(--overlay1); height: 46px; position: relative; letter-spacing: -.01em; }
+.l-tabs button[aria-selected="true"] { color: var(--text); font-style: italic; }
+.l-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.5px; height: 3px; background: var(--accent); }
+.l-tabs .sp { flex: 1; }
+.l-tabs .pg { font-size: 12.5px; color: var(--subtext0); padding-bottom: 12px; display: flex; gap: 6px; align-items: center; }
+.l-tabs .pg i { width: 6px; height: 6px; border-radius: 50%; background: var(--overlay0); display: block; }
+.l-tabs .pg i.on { background: var(--text); }
+.keys { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 178px; gap: 14px; margin-top: 20px; }
+.key {
+  position: relative; border: 1px solid var(--rule); border-radius: 3px; background: var(--base);
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 14px 14px 12px;
+  text-align: left; transition: transform .12s var(--ease), background .2s, border-color .2s, color .2s;
+  box-shadow: 0 2px 0 var(--rule-soft);
+}
+.key .gl { width: 54px; height: 54px; color: var(--text); }
+.key .gl svg { width: 54px; height: 54px; stroke-width: 1.25; }
+.key .lb { font-size: 15px; font-weight: 600; letter-spacing: .005em; }
+.key .sub { font-size: 12px; color: var(--subtext0); margin-top: 2px; font-weight: 400; }
+.key .open { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--ok); }
+.key .open .dot { width: 6px; height: 6px; }
+.key .cnt { position: absolute; top: 12px; right: 14px; font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--subtext0); }
+.key.folder { background: var(--mantle); }
+.key.folder::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--rule-soft); border-radius: 2px; pointer-events: none; }
+.key.macro .gl { color: var(--accent-2); }
+.key.link .gl { color: var(--accent); }
+.key.add { border-style: dashed; align-items: center; justify-content: center; color: var(--overlay1); box-shadow: none; }
+.key.pressed { transform: translateY(2px) scale(.985); background: var(--text); color: var(--base); border-color: var(--text); box-shadow: none; }
+.key.pressed .gl, .key.pressed .sub, .key.pressed .cnt { color: var(--base); }
+.kc { display: inline-flex; gap: 4px; }
+.kc span { font-family: var(--mono); font-size: 11.5px; min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px; display: inline-grid; place-items: center; color: var(--text); }
+.ctl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.ctl { height: 82px; border: 1px solid var(--rule); border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--subtext1); transition: background .2s, color .2s; }
+.ctl svg.i { width: 24px; height: 24px; }
+.ctl[aria-pressed="true"] { background: var(--accent); color: var(--crust); border-color: var(--accent); }
+.vol-big { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.vol-big .v { font-family: var(--serif); font-size: 32px; width: 50px; text-align: right; }
+.mac { display: flex; align-items: center; justify-content: space-between; height: 46px; border-bottom: 1px solid var(--rule-soft); font-size: 14px; width: 100%; text-align: left; }
+.lnk { display: flex; align-items: center; gap: 10px; height: 44px; border-bottom: 1px solid var(--rule-soft); font-size: 14px; width: 100%; }
+.lnk .u { font-family: var(--mono); font-size: 12px; color: var(--subtext0); margin-left: auto; }
+.toast {
+  position: absolute; left: 50%; bottom: 66px; z-index: 70; transform: translate(-50%, 20px); opacity: 0;
+  background: var(--text); color: var(--base); padding: 12px 18px; font-size: 14px; display: flex; gap: 10px; align-items: center;
+  transition: transform .45s var(--ease), opacity .35s; pointer-events: none; border-radius: 2px;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+.toast em { font-family: var(--serif); font-size: 16px; }
+
+/* ======================= SYSTEM ======================= */
+#system .grid { display: grid; grid-template-columns: 1fr 1px 372px; column-gap: 30px; height: 100%; }
+.sys-charts { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; column-gap: 26px; row-gap: 18px; min-height: 0; }
+.sc { display: flex; flex-direction: column; border-top: 1.5px solid var(--ink); padding-top: 10px; min-height: 0; min-width: 0; }
+.sc .val { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+.sc .val .big { font-size: 54px; }
+.sc .val .big sup.unit { font-size: 22px; }
+.sc .val .u2 { font-size: 13px; color: var(--subtext0); white-space: nowrap; }
+.sc .ln { flex: 1; min-height: 0; margin-top: 8px; position: relative; }
+.sc .ln svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sc .foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--subtext0); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.cores { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; height: 40px; margin-top: 8px; align-items: end; }
+.cores i { background: var(--accent-soft); display: block; transition: height .8s var(--ease); opacity: .85; }
+.disk { margin-top: 10px; }
+.disk .r { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+.disk .r span:last-child { color: var(--subtext0); font-variant-numeric: tabular-nums; }
+.disk .bar { height: 6px; }
+.disk + .disk { margin-top: 14px; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--subtext0); }
+.legend i { width: 14px; height: 2px; display: inline-block; vertical-align: middle; margin-right: 5px; }
+.procs { display: flex; flex-direction: column; min-height: 0; }
+.proc { display: grid; grid-template-columns: 1fr 58px 64px 64px; align-items: center; height: 54px; border-bottom: 1px solid var(--rule-soft); font-size: 14px; column-gap: 6px; }
+.proc .nm b { font-weight: 600; display: block; }
+.proc .nm small { font-size: 12px; color: var(--subtext0); }
+.proc .c { font-family: var(--serif); font-size: 17px; text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+.proc .end { height: 36px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--rule); border-radius: 2px; color: var(--subtext1); transition: all .2s; margin-left: 8px; }
+.proc .end.confirm { background: var(--danger); color: var(--crust); border-color: var(--danger); }
+.proc.head { height: 32px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); font-weight: 600; border-bottom: 1px solid var(--rule); }
+.proc.head span:nth-child(2), .proc.head span:nth-child(3) { text-align: right; }
+.proc.gone { opacity: 0; height: 0; transition: all .5s var(--ease); overflow: hidden; border: 0; }
+
+/* ======================= DEV ======================= */
+#dev { display: grid; grid-template-rows: 1fr 1fr; row-gap: 20px; }
+.dev-row { display: grid; grid-template-columns: 1fr 1px 420px; column-gap: 30px; min-height: 0; }
+.srv { display: grid; grid-template-columns: 1fr 70px 150px auto; align-items: center; height: 52px; border-bottom: 1px solid var(--rule-soft); column-gap: 12px; width: 100%; text-align: left; position: relative; }
+.srv[aria-selected="true"] { background: var(--tint); }
+.srv .nm { font-family: var(--serif); font-size: 18px; font-weight: 500; padding-left: 10px; }
+.srv .nm small { font-family: var(--mono); font-size: 11.5px; color: var(--subtext0); margin-left: 10px; font-weight: 400; }
+.srv .port { font-family: var(--mono); font-size: 13px; color: var(--subtext1); }
+.srv .acts { display: flex; gap: 0; }
+.srv .acts .ibtn svg.i { width: 18px; height: 18px; }
+.logs { flex: 1; background: var(--mantle); font-family: var(--mono); font-size: 12.5px; line-height: 1.7; padding: 10px 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; color: var(--subtext1); margin-top: 10px; min-height: 0; }
+.logs div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logs .tm { color: var(--overlay1); margin-right: 10px; }
+.logs .g { color: var(--ok); } .logs .y { color: var(--warn); } .logs .r { color: var(--danger); }
+.logs div.new { animation: rise .4s var(--ease); }
+.git { display: grid; grid-template-columns: 1.1fr 1.3fr 110px 96px 76px; align-items: center; height: 46px; border-bottom: 1px solid var(--rule-soft); font-size: 14px; column-gap: 12px; }
+.git.head { height: 30px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); font-weight: 600; border-bottom: 1px solid var(--rule); }
+.git .pj { font-family: var(--serif); font-size: 17px; font-weight: 500; }
+.git .br { font-family: var(--mono); font-size: 12.5px; color: var(--subtext1); display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+.git .br svg.i { width: 15px; height: 15px; color: var(--overlay1); }
+.git .ch { font-family: var(--mono); font-size: 12.5px; }
+.git .ab { font-family: var(--mono); font-size: 12.5px; color: var(--subtext0); display: flex; gap: 8px; }
+.git .tm { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--overlay1); text-align: right; }
+.pr { padding: 10px 0; border-bottom: 1px solid var(--rule-soft); }
+.pr .t { font-family: var(--serif); font-size: 17px; font-weight: 500; line-height: 1.2; }
+.pr .t span { color: var(--overlay1); font-weight: 400; font-style: italic; margin-right: 6px; }
+.pr .m { display: flex; gap: 12px; align-items: center; margin-top: 5px; font-size: 12.5px; color: var(--subtext0); }
+.checks { display: inline-flex; gap: 3px; }
+.checks i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.checks .p { background: var(--ok); } .checks .f { background: var(--danger); } .checks .r { border: 1.5px solid var(--warn); animation: pulse 1.4s infinite; }
+
+/* ======================= FOCUS ======================= */
+#focus .grid { display: grid; grid-template-columns: 1fr 1px 380px; column-gap: 40px; height: 100%; }
+.f-main { display: flex; flex-direction: column; }
+.f-time { font-size: 250px; margin: 28px 0 0 -10px; font-weight: 250; }
+.f-task { font-family: var(--serif); font-style: italic; font-size: 30px; margin-top: 24px; letter-spacing: -.01em; }
+.f-rail { display: grid; grid-template-columns: 3fr .6fr 3fr .6fr 3fr .6fr 3fr 1.2fr; gap: 6px; margin-top: 24px; align-items: end; }
+.f-rail i { height: 4px; background: var(--rule); display: block; position: relative; overflow: hidden; }
+.f-rail i.br { height: 2px; background: var(--rule-soft); }
+.f-rail i.done { background: var(--text); }
+.f-rail i.now b { position: absolute; inset: 0 auto 0 0; background: var(--accent); display: block; }
+.f-raill { display: flex; justify-content: space-between; font-size: 12px; color: var(--subtext0); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.f-acts { display: flex; gap: 10px; margin-top: 28px; }
+.f-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.f-stats div { font-size: 12.5px; color: var(--subtext0); }
+.f-stats div + div { border-left: 1px solid var(--rule-soft); padding-left: 16px; }
+.f-stats b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 400; color: var(--text); line-height: 1.15; }
+.f-dnd { margin-top: auto; display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--rule); padding-top: 14px; font-size: 14.5px; color: var(--subtext1); }
+.f-dnd b { color: var(--text); }
+.note {
+  margin-top: 12px; padding: 4px 2px; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 34px; color: var(--text);
+  background: repeating-linear-gradient(to bottom, transparent 0 33px, var(--rule-soft) 33px 34px);
+}
+
+/* ======================= PLANNER ======================= */
+#planner .grid { display: grid; grid-template-columns: 360px 1px 1fr 1px 320px; column-gap: 30px; height: 100%; }
+.agenda { position: relative; margin-top: 12px; flex: 1; }
+.ag-h { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule-soft); font-size: 11.5px; color: var(--overlay1); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.ag-e { position: absolute; left: 52px; right: 0; border-left: 2px solid var(--subtext0); padding: 5px 10px; background: color-mix(in oklab, var(--text) 7%, var(--base)); overflow: hidden; z-index: 1; }
+.ag-e.short { padding: 3px 10px; display: flex; align-items: center; gap: 10px; }
+.ag-e.short b { font-size: 15px; }
+.ag-e b { font-family: var(--serif); font-size: 16px; font-weight: 500; display: block; line-height: 1.15; }
+.ag-e span { font-size: 12px; color: var(--subtext0); }
+.ag-e.now { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 14%, var(--base)); }
+.ag-e.foc { border-color: var(--accent-2); background: color-mix(in oklab, var(--accent-2) 12%, var(--base)); }
+.ag-now { position: absolute; left: 44px; right: 0; height: 0; border-top: 1.5px solid var(--accent); z-index: 2; }
+.ag-now::before { content: ""; position: absolute; left: -4px; top: -4.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 10px; }
+.month .dw { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--overlay1); font-weight: 600; text-align: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.month .d { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--serif); font-size: 18px; font-variant-numeric: tabular-nums lining-nums; position: relative; border-bottom: 1px solid var(--rule-soft); }
+.month .d.o { color: var(--overlay0); }
+.month .d.we { color: var(--subtext0); }
+.month .d.t { color: var(--crust); }
+.month .d.t::before { content: ""; position: absolute; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); z-index: -1; }
+.month .d { z-index: 0; }
+.month .d i { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-2); }
+.cd .big { font-size: 84px; margin-top: 10px; }
+.cd .big small { font-size: 28px; font-style: italic; letter-spacing: 0; color: var(--subtext0); font-weight: 400; margin-right: 8px; }
+.chk { display: flex; align-items: center; gap: 14px; min-height: 50px; border-bottom: 1px solid var(--rule-soft); width: 100%; text-align: left; font-size: 15px; padding: 6px 0; }
+.chk .bx { width: 24px; height: 24px; border: 1.5px solid var(--subtext0); border-radius: 2px; flex: none; display: grid; place-items: center; transition: all .2s; }
+.chk .bx svg.i { width: 16px; height: 16px; stroke-width: 2.2; opacity: 0; color: var(--crust); }
+.chk[aria-checked="true"] .bx { background: var(--accent); border-color: var(--accent); }
+.chk[aria-checked="true"] .bx svg.i { opacity: 1; }
+.chk[aria-checked="true"] .tx { color: var(--overlay1); text-decoration: line-through; text-decoration-color: var(--overlay0); }
+.chk .tg { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--overlay1); }
+
+/* ======================= MUSIC ======================= */
+#music .grid { display: grid; grid-template-columns: 456px 1fr; column-gap: 44px; height: 100%; }
+.m-art { width: 456px; height: 456px; }
+.m-art.art span { font-size: 64px; left: 22px; bottom: 16px; line-height: .9; }
+.m-art.art em { position: absolute; top: 20px; left: 22px; font-family: var(--sans); font-style: normal; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; font-weight: 700; color: color-mix(in oklab, var(--text) 92%, white); }
+.m-title { font-family: var(--serif); font-style: italic; font-size: 84px; letter-spacing: -.025em; line-height: .95; margin-top: 10px; }
+.m-by { font-size: 17px; color: var(--subtext1); margin-top: 10px; }
+.m-by i { font-family: var(--serif); }
+.m-ctl { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.m-ctl .play { width: 72px; height: 72px; border-radius: 50%; background: var(--text); color: var(--base); display: grid; place-items: center; }
+.m-ctl .play svg.i { width: 30px; height: 30px; }
+.m-cols { display: grid; grid-template-columns: 1fr 1px 1fr; column-gap: 30px; margin-top: 22px; border-top: 1.5px solid var(--ink); padding-top: 12px; flex: 1; min-height: 0; }
+.q { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; height: 50px; border-bottom: 1px solid var(--rule-soft); column-gap: 10px; }
+.q .n { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--overlay1); }
+.q .tt { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q .tt small { display: block; font-weight: 400; font-size: 12.5px; color: var(--subtext0); }
+.q .d { font-size: 12.5px; color: var(--subtext0); font-variant-numeric: tabular-nums; }
+.mix { display: grid; grid-template-columns: 26px 90px 1fr 38px; align-items: center; column-gap: 10px; height: 46px; font-size: 14px; }
+.mix svg.i { width: 18px; height: 18px; color: var(--subtext0); }
+.mix .v { font-family: var(--serif); font-size: 16px; text-align: right; color: var(--subtext1); }
+.mix .slider .knob { width: 16px; height: 16px; transform: translateX(-8px); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); border-radius: 2px; margin-top: 10px; }
+.seg button { height: 44px; font-size: 13px; font-weight: 600; color: var(--subtext1); display: flex; align-items: center; justify-content: center; gap: 7px; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--base); }
+.seg svg.i { width: 17px; height: 17px; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+.eq i { width: 3px; background: var(--accent); display: block; animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s } .eq i:nth-child(3) { animation-delay: -.6s }
+@keyframes eq { 0%,100% { height: 4px } 50% { height: 14px } }
+
+/* ======================= FEEDS ======================= */
+#feeds .grid { display: grid; grid-template-columns: 1fr 1px 420px; column-gap: 32px; height: 100%; }
+.f-tabs { display: flex; gap: 4px; }
+.f-tabs button { height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--subtext0); border-radius: 2px; }
+.f-tabs button[aria-pressed="true"] { color: var(--text); background: var(--surface0); }
+.nt { display: grid; grid-template-columns: 44px 1fr auto; column-gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--rule-soft); transition: opacity .4s, transform .4s var(--ease); }
+.nt .ap { width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: 3px; display: grid; place-items: center; color: var(--subtext1); }
+.nt .ap svg.i { width: 22px; height: 22px; }
+.nt .src { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--subtext0); display: flex; gap: 10px; }
+.nt .src span:last-child { font-weight: 500; letter-spacing: .02em; text-transform: none; font-size: 12.5px; color: var(--overlay1); font-family: var(--serif); font-style: italic; }
+.nt .ti { font-family: var(--serif); font-size: 19px; font-weight: 500; margin-top: 3px; line-height: 1.2; }
+.nt .bd { font-size: 14px; color: var(--subtext1); margin-top: 3px; line-height: 1.4; }
+.nt .acts { display: flex; gap: 6px; align-items: center; }
+.nt.gone { opacity: 0; transform: translateX(40px); }
+.wire { padding: 12px 0; border-bottom: 1px solid var(--rule-soft); display: grid; grid-template-columns: 58px 1fr; column-gap: 14px; }
+.wire .tm { font-family: var(--serif); font-size: 17px; font-variant-numeric: tabular-nums lining-nums; color: var(--subtext0); }
+.wire .ty { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.wire .hd { font-family: var(--serif); font-size: 18.5px; line-height: 1.2; margin-top: 3px; font-weight: 500; }
+.wire .sb { font-size: 13px; color: var(--subtext0); margin-top: 3px; }
+.wire.alert { background: linear-gradient(90deg, color-mix(in oklab, var(--danger) 12%, transparent), transparent 80%); }
+.vals { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; border-top: 1.5px solid var(--ink); padding-top: 10px; }
+.vals div { font-size: 12px; color: var(--subtext0); }
+.vals div + div { border-left: 1px solid var(--rule-soft); padding-left: 14px; }
+.vals b { display: block; font-family: var(--serif); font-size: 30px; font-weight: 400; color: var(--text); line-height: 1.1; }
+
+/* ======================= AMBIENT ======================= */
+#ambient { background: var(--crust); transition: background .5s; }
+.frame.night .mast, .frame.night .folio { opacity: .22; background: var(--crust); }
+.frame.night { background: var(--crust); }
+.amb { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: drift 120s ease-in-out infinite alternate; }
+@keyframes drift { 0% { transform: translate(-22px, -10px) } 33% { transform: translate(18px, 8px) } 66% { transform: translate(-8px, 16px) } 100% { transform: translate(24px, -14px) } }
+.amb .big { font-size: 236px; color: var(--overlay1); font-weight: 200; }
+.amb .big .c { animation: pulse 2s steps(1) infinite; }
+.amb .d { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--overlay0); margin-top: 14px; }
+.amb .l { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--overlay0); margin-top: 16px; display: flex; gap: 18px; align-items: center; font-weight: 600; }
+.amb .l svg.i { width: 16px; height: 16px; }
+.wake { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 34px; display: flex; align-items: center; gap: 14px; color: var(--accent); font-size: 15px; border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); padding: 0 20px; height: 52px; white-space: nowrap; }
+.wake .dot { animation: pulse 1.6s infinite; }
+.wake em { font-family: var(--serif); font-size: 18px; }
+.frame.night .wake { animation: rise .8s var(--ease) both; }
+
+/* ======================= OVERVIEW ======================= */
+#overview .grid { display: grid; grid-template-columns: 1fr 1px 384px; column-gap: 32px; height: 100%; }
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 156px; gap: 10px; margin-top: 16px; }
+.tile { border: 1px solid var(--rule); border-radius: 3px; padding: 10px 11px; display: flex; flex-direction: column; text-align: left; position: relative; background: var(--base); transition: transform .3s var(--ease), border-color .2s, box-shadow .3s; }
+.tile .no { font-family: var(--serif); font-size: 30px; font-weight: 300; letter-spacing: -.02em; line-height: 1; font-variant-numeric: lining-nums; }
+.tile .nm { font-family: var(--serif); font-size: 17px; font-weight: 500; margin-top: auto; line-height: 1.1; }
+.tile .ds { font-size: 11.5px; color: var(--subtext0); margin-top: 4px; line-height: 1.3; min-height: 30px; }
+.tile .grip { position: absolute; top: 9px; right: 8px; color: var(--overlay0); }
+.tile .grip svg.i { width: 18px; height: 18px; }
+.tile.cur { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tile.cur .no { color: var(--accent); }
+.tile.new { border-style: dashed; background: transparent; }
+.tile.new .no { font-style: italic; color: var(--overlay1); font-size: 22px; }
+.tile.lift { transform: translateY(-6px) rotate(-1.2deg); box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); z-index: 2; border-color: var(--text); }
+.set { display: flex; align-items: center; gap: 14px; min-height: 56px; border-bottom: 1px solid var(--rule-soft); width: 100%; text-align: left; }
+.set .tx { flex: 1; font-size: 15px; font-weight: 600; }
+.set .tx small { display: block; font-weight: 400; font-size: 12.5px; color: var(--subtext0); margin-top: 2px; line-height: 1.35; }
+.set-sw { display: flex; gap: 8px; padding: 10px 0 12px; border-bottom: 1px solid var(--rule-soft); }
+.set-sw button { flex: 1; height: 60px; border: 1px solid var(--rule); border-radius: 2px; display: flex; flex-direction: column; justify-content: space-between; padding: 7px 8px; font-size: 11.5px; font-weight: 600; text-align: left; color: var(--subtext1); }
+.set-sw button span { display: flex; gap: 3px; }
+.set-sw button span i { width: 13px; height: 13px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px var(--rule); }
+.set-sw button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); color: var(--text); }
+.pair { display: flex; gap: 14px; align-items: center; padding: 12px 0; }
+.pair .lap { width: 52px; height: 52px; border: 1px solid var(--rule); display: grid; place-items: center; border-radius: 3px; }
+.pair b { font-family: var(--serif); font-size: 20px; font-weight: 500; }
+.pair small { display: block; font-size: 12.5px; color: var(--subtext0); margin-top: 2px; }
+
+/* svg charts */
+svg .grid-l { stroke: var(--rule-soft); stroke-width: 1; }
+svg .grid-d { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 4; }
+svg .area { fill: color-mix(in oklab, var(--accent) 10%, transparent); stroke: none; }
+svg .area2 { fill: color-mix(in oklab, var(--accent-2) 9%, transparent); stroke: none; }
+svg .line { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+svg .line.ink { stroke: var(--text); }
+svg .line.a2 { stroke: var(--accent-2); }
+svg .endpt { fill: var(--base); stroke: var(--accent); stroke-width: 1.6; }
+svg .b-op { fill: var(--accent); } svg .b-so { fill: var(--accent-2); } svg .b-ha { fill: var(--overlay0); }
+svg .b-dim { opacity: .45; }
+svg .b-h { fill: var(--text); } svg .b-hn { fill: var(--accent); } svg .b-f { fill: var(--rule-soft); }
+svg text.today { fill: var(--accent); font-weight: 700; }
+
+/* page enter motion */
+.page .stag > * { opacity: 0; transform: translateY(10px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.page.on .stag > * { opacity: 1; transform: none; }
+.page.on .stag > *:nth-child(2) { transition-delay: .06s } .page.on .stag > *:nth-child(3) { transition-delay: .12s }
+.page.on .stag > *:nth-child(4) { transition-delay: .18s } .page.on .stag > *:nth-child(5) { transition-delay: .24s }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6.5v11L10 12zM6.5 6v12"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6.5v11l8-5.5zM17.5 6v12"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 5.5a3 3 0 0 1 6 0V11a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M9 5.5a3 3 0 0 1 6 0V11a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6M4 4l16 16"/></symbol>
+  <symbol id="i-batt" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="1.5"/><path d="M21.5 10.5v3M5.5 10v4M8.5 10v4M11.5 10v4M14.5 10v4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9.5 9.5h5v5h-5zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
+  <symbol id="i-mem" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1"/><path d="M7 10v4M11 10v4M15 10v4M6 17v2.5M18 17v2.5"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0zM12 9v7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.3 11.5 3.5 3.5 0 0 0 7 18.5z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14.5h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.3 7.5 3.5 3.5 0 0 0 7 14.5zM8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/></symbol>
+  <symbol id="i-psun" viewBox="0 0 24 24"><path d="M9 4.5v1.2M4.3 6.3l.9.9M2.5 11h1.2M13.7 6.3l-.9.9M6.2 12.2a3.5 3.5 0 1 1 6-3.3"/><path d="M9.5 20h9a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 9.3 14a3 3 0 0 0 .2 6z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.2M9 13.8L4.9 6.6M15 13.8l-4.1 7.1"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 20l1.3-3.9A8 8 0 1 1 9.2 19z"/><path d="M9.3 9.2c.2 2.6 2.4 5 5.3 5.4l.9-1.4-1.6-.8-.8.7c-.9-.4-1.6-1.1-2-2l.7-.8-.8-1.6z"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7.5 6.5h9a4 4 0 0 1 3.9 3.1l1.1 5a2.2 2.2 0 0 1-3.8 1.9L16 14.8H8l-1.7 1.7a2.2 2.2 0 0 1-3.8-1.9l1.1-5a4 4 0 0 1 3.9-3.1z"/><path d="M9 10.5v.5M15 10.5v.5"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.8" r="2.2"/><circle cx="8.4" cy="14.1" r="2.2"/><circle cx="15.6" cy="14.1" r="2.2"/></symbol>
+  <symbol id="i-cone" viewBox="0 0 24 24"><path d="M9.8 3.5h4.4L18.5 17h-13zM7.6 10h8.8M6.6 13.5h10.8M3.5 20.5h17"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13H6zM15 3.5v4h4M9 12h7M9 15.5h7M9 8.5h3"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.5-2h5.4l1.5 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/></symbol>
+  <symbol id="i-dnd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 12h9"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><path d="M6 9.5h1M9.5 9.5h1M13 9.5h1M16.5 9.5h1M6 12.5h1M9.5 12.5h1M13 12.5h1M16.5 12.5h1M8 15.2h8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevd" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 10.5A7.5 7.5 0 0 0 6 7.2L4.5 9M4.5 4.5V9H9M4.5 13.5A7.5 7.5 0 0 0 18 16.8l1.5-1.8M19.5 19.5V15H15"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="6.5" r="2"/><path d="M6.5 7.5v9M17.5 8.5c0 4.5-4 5.5-9.5 8"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8M18 16V9.5a2.5 2.5 0 0 0-2.5-2.5H12M14 4.8L11.8 7 14 9.2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 11.5L20 4l-6.5 16-2.6-6.4zM10.9 13.6L20 4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.3-7.5 9.5-4.3-1.2-7.5-5-7.5-9.5V6z"/><path d="M12 8v4.5M12 15.5v.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14.5h3v6H5.5A1.5 1.5 0 0 1 4 19zM20 14.5h-3v6h1.5A1.5 1.5 0 0 0 20 19z"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="14.5" r="3"/><path d="M12 7.5v.5"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="1"/><circle cx="9" cy="12" r="2.8"/><path d="M15 10h3M15 14h3M6 17.5v2.5M10 17.5v2.5"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><path d="M8 4v16M4.5 16.5L8 20l3.5-3.5M16 20V4M12.5 7.5L16 4l3.5 3.5"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><path d="M4 6.5C4 5.1 7.6 4 12 4s8 1.1 8 2.5v11c0 1.4-3.6 2.5-8 2.5s-8-1.1-8-2.5zM4 6.5C4 7.9 7.6 9 12 9s8-1.1 8-2.5M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/></symbol>
+  <symbol id="i-ping" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12L17 12h4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5V15H5zM2.5 18.5h19"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 6.5l7 5.5-7 5.5zM13 6.5l7 5.5-7 5.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="i-deploy" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 8L12 3.5 16.5 8M4 14.5v5h16v-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1"/><rect x="4" y="13" width="16" height="7" rx="1"/><path d="M8 7.5h.5M8 16.5h.5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="13" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8.5 16v-4M12.5 16V8M16.5 16v-6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M15 12h3"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9h18M6 7h.5M8.5 7h.5"/></symbol>
+  <symbol id="i-vscode" viewBox="0 0 24 24"><path d="M16.5 3.5l4 2v13l-4 2L7 12zM16.5 3.5v17M7 12L4 9.5 3 10.5v3l1 1 3-2.5M7 12l-3 2.5"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M9.5 6.5L12 4l2.5 2.5M4.6 10.6l1.4 1.4M19.4 10.6L18 12"/></symbol>
+</svg>
+
+<div class="strip">
+  <div class="style-name"><b>CodeDeck</b> · Editorial</div>
+  <label for="jump">Screen</label>
+  <select id="jump"></select>
+  <span class="sp"></span>
+  <label>Theme</label>
+  <div class="swatches" id="themeSw"></div>
+  <span class="hint">Swipe, arrow keys or the folio</span>
+</div>
+
+<div class="frame" id="frame">
+  <header class="mast">
+    <div class="mast-l"><span class="mast-no" id="mastNo">01</span><span class="mast-sec" id="mastSec">Home</span></div>
+    <div class="brand">CodeDeck <em>Daily</em></div>
+    <div class="mast-r">
+      <button class="m-item needs" data-go="approval"><span class="dot pulse"></span>1 needs you</button>
+      <span class="m-item"><svg class="i"><use href="#i-batt"/></svg><span class="tnum">84%</span></span>
+      <span class="m-time" data-hm>14:32</span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    <span class="tag">Stop press</span>
+    <span class="txt"><em>pocket-ledger</em> wants to edit <b>src/sync/queue.js</b></span>
+    <span class="sp"></span>
+    <button class="btn" data-act="banner-deny">Deny</button>
+    <button class="btn" data-act="open-sheet">Review</button>
+    <button class="btn accent" data-act="banner-allow">Allow</button>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+<!-- =================== 01 HOME =================== -->
+<section class="page" id="home" data-name="Home">
+  <div class="grid">
+    <div class="h-left stag">
+      <div class="kicker"><span>Monday, 21 December 2026</span><span class="faint">·</span><span>Week 52</span><span class="sp"></span><span class="k-meta">Pune · sunset 17:58</span></div>
+      <div class="big h-clock"><span data-hm>14:32</span><span class="sec" data-s>08</span></div>
+      <div>
+        <div class="h-greet">Good afternoon.</div>
+        <p class="h-lede">Four sessions are running and <a href="#approval" data-go="approval">one needs your approval</a>. The rain clears by four; your five-hour window resets at <b>16:15</b>, and design review starts at <b>15:30</b>.</p>
+      </div>
+      <div class="h-band">
+        <div class="col">
+          <div class="kicker">Sessions</div>
+          <div class="big bignum">4<small>live</small></div>
+          <button class="h-srow hot" data-go="approval"><svg class="i" style="width:18px;height:18px"><use href="#i-shield"/></svg>Needs approval<span class="n">1</span></button>
+          <button class="h-srow" data-go="sessions"><span class="spin" style="color:var(--accent-2)"></span>Working<span class="n">2</span></button>
+          <button class="h-srow" data-go="sessions"><span class="dot warn" style="margin:0 3px"></span>Asking a question<span class="n">1</span></button>
+        </div>
+        <div class="vr"></div>
+        <div class="col">
+          <div class="kicker">Claude · 5-hour window</div>
+          <div class="big bignum">62<small>% used</small></div>
+          <div class="bar acc thick"><i style="width:62%"></i></div>
+          <div class="dek" style="font-size:17px;margin-top:10px">Resets in <span data-reset>1 h 43 min</span></div>
+          <div class="h-srow" style="margin-top:auto;border-top:1px solid var(--rule-soft)">Weekly limit<span class="n">78%</span></div>
+          <div class="h-srow" style="color:var(--subtext0);font-size:13px">Personal account<span class="n" style="font-size:14px;font-family:var(--sans)">1 of 3</span></div>
+        </div>
+        <div class="vr"></div>
+        <div class="col">
+          <div class="kicker">The laptop <span class="sp"></span><span class="k-meta">kestrel</span></div>
+          <div class="h-vit"><svg class="i"><use href="#i-batt"/></svg>Battery<span class="v">84<small>% · charging</small></span></div>
+          <div class="h-vit"><svg class="i"><use href="#i-cpu"/></svg>Processor<span class="v"><span data-cpu>23</span><small>%</small></span></div>
+          <div class="h-vit"><svg class="i"><use href="#i-mem"/></svg>Memory<span class="v">11.2<small>/ 16 GB</small></span></div>
+          <div class="h-vit"><svg class="i"><use href="#i-temp"/></svg>Temperature<span class="v">58<small>°C</small></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="vr"></div>
+    <div class="h-right stag">
+      <div>
+        <div class="kicker">Weather <span class="sp"></span><span class="k-meta">updated 14:20</span></div>
+        <div class="wx-now">
+          <div class="big">24°</div>
+          <div class="desc"><div class="dek">Rain, clearing</div><div class="hl">High 27° · Low 19°</div></div>
+          <svg class="i wx-glyph" style="stroke-width:1.1"><use href="#i-rain"/></svg>
+        </div>
+        <div class="wx-hours">
+          <div>15:00<svg class="i"><use href="#i-rain"/></svg><b>24°</b></div>
+          <div>16:00<svg class="i"><use href="#i-cloud"/></svg><b>25°</b></div>
+          <div>17:00<svg class="i"><use href="#i-psun"/></svg><b>25°</b></div>
+          <div>18:00<svg class="i"><use href="#i-psun"/></svg><b>23°</b></div>
+          <div>19:00<svg class="i"><use href="#i-moon"/></svg><b>21°</b></div>
+          <div>20:00<svg class="i"><use href="#i-moon"/></svg><b>20°</b></div>
+        </div>
+      </div>
+      <div style="margin-top:22px">
+        <div class="kicker ruled">Up next</div>
+        <div class="h-srow" style="border:0;height:auto;padding-top:10px;align-items:baseline"><span class="serif" style="font-size:19px;width:56px">15:30</span><span><b style="font-weight:600">Design review</b><br><span class="muted small">lumen-web checkout · in <span data-cd>57 min</span></span></span></div>
+        <div class="h-srow" style="border:0;height:auto;padding-top:8px;align-items:baseline"><span class="serif" style="font-size:19px;width:56px">17:00</span><span><b style="font-weight:600">One-to-one with Mira</b><br><span class="muted small">30 min · video</span></span></div>
+      </div>
+      <div class="np">
+        <div class="kicker">Now playing <span class="eq"><i></i><i></i><i></i></span><span class="sp"></span><span class="k-meta">Music · kestrel</span></div>
+        <div class="np-row">
+          <div class="art"><span>SM</span></div>
+          <div style="flex:1;min-width:0">
+            <div class="np-title">Slow Meridian</div>
+            <div class="np-by">Hana Ostrova · <i class="serif">Paper Harbours</i></div>
+            <div class="prog"><div class="bar"><i data-prog style="width:40%"></i></div><div class="t"><span data-pt>1:42</span><span>4:18</span></div></div>
+          </div>
+        </div>
+        <div class="np-ctl">
+          <button class="ibtn"><svg class="i"><use href="#i-prev"/></svg></button>
+          <button class="play" data-act="play"><svg class="i"><use href="#i-pause"/></svg></button>
+          <button class="ibtn"><svg class="i"><use href="#i-next"/></svg></button>
+          <div class="vol"><svg class="i" style="width:18px;height:18px"><use href="#i-vol"/></svg><div class="slider"><div class="track-l"></div><div class="fill" style="width:64%"></div><div class="knob" style="left:64%"></div></div><span class="tnum">64</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 02 SESSIONS =================== -->
+<section class="page" id="sessions" data-name="Sessions">
+  <div class="grid">
+    <div class="s-list stag">
+      <div class="kicker ruled">Claude Code <span class="sp"></span><span class="k-meta">4 live · 2 ended today</span></div>
+      <div class="s-group">
+        <div class="kicker k-accent" style="color:var(--accent)">Needs you</div>
+        <button class="s-item" data-conv="ledger"><span class="t">Migrate ledger to the v2 schema</span><span class="stat approve"><svg class="i" style="width:15px;height:15px"><use href="#i-shield"/></svg>Approve</span><span class="m">pocket-ledger · <svg class="i"><use href="#i-code"/></svg>VS Code · <span class="age">2 min</span></span></button>
+        <button class="s-item" data-conv="cache"><span class="t">Choose a cache for product pages</span><span class="stat waiting"><span class="dot"></span>Question</span><span class="m">lumen-web · <svg class="i"><use href="#i-term"/></svg>kitty · <span class="age">3 min</span></span></button>
+      </div>
+      <div class="s-group">
+        <div class="kicker">Working</div>
+        <button class="s-item" data-conv="webhook" aria-selected="true"><span class="t">Fix flaky webhook tests</span><span class="stat working"><span class="spin"></span>Working</span><span class="m">orbit-api · <svg class="i"><use href="#i-term"/></svg>tmux 2:1 · <span class="age">14 min</span></span></button>
+        <button class="s-item" data-conv="webhook"><span class="t">Draft release notes for 3.8</span><span class="stat working"><span class="spin"></span>Working</span><span class="m">atlas-mobile · <svg class="i"><use href="#i-term"/></svg>tmux 1:3 · <span class="age">3 min</span></span></button>
+      </div>
+      <div class="s-group">
+        <div class="kicker">Ended</div>
+        <button class="s-item" data-conv="webhook"><span class="t">Bump the Expo SDK</span><span class="stat ended">Ended</span><span class="m">atlas-mobile · kitty · <span class="age">11:02</span></span></button>
+        <button class="s-item" data-conv="webhook"><span class="t">Audit environment variables</span><span class="stat ended">Ended</span><span class="m">orbit-api · VS Code · <span class="age">09:40</span></span></button>
+      </div>
+    </div>
+    <div class="vr"></div>
+
+    <div class="conv">
+      <div class="conv-head">
+        <div style="min-width:0">
+          <div class="kicker" id="convMeta">orbit-api <span class="faint">·</span> tmux 2:1 <span class="faint">·</span> opus <span class="faint">·</span> 14 min</div>
+          <div class="hed" id="convTitle">Fix flaky webhook tests</div>
+        </div>
+        <div class="acts">
+          <button class="btn"><svg class="i"><use href="#i-laptop"/></svg>Show on laptop</button>
+          <button class="btn danger-o" data-act="stop"><svg class="i"><use href="#i-stop"/></svg>Stop</button>
+        </div>
+      </div>
+
+      <div class="conv-body" data-body="webhook">
+        <div class="msg-you"><span class="who">You</span><p>The Stripe-style webhook tests fail about one run in five. Find out why and fix it without touching the retry logic.</p></div>
+        <div class="msg-ai"><span class="who">Claude</span><div class="body"><p>I'll start by reading the failing test and running it in isolation a few times.</p></div></div>
+        <div class="tools">
+          <div class="tool"><span class="tn">Read</span><span class="ta">test/webhooks/verify.test.js</span><span class="tr">212 lines<svg class="i ok"><use href="#i-check"/></svg></span></div>
+          <div class="tool"><span class="tn">Bash</span><span class="ta">npm test -- webhooks --runInBand</span><span class="tr"><span class="danger">3 failed</span> · 6.1 s</span></div>
+        </div>
+        <div class="msg-ai"><span class="who">Claude</span><div class="body"><p>The flake comes from a shared clock. <code>verifySignature</code> reads <code>Date.now()</code> directly, while the fixture freezes time only in <code>beforeAll</code>, so a slow test lands outside the 300 s tolerance and is rejected as a replay. I'll inject the clock instead.</p></div></div>
+        <div class="tools">
+          <div class="tool exp" data-act="diff"><span class="tn">Edit</span><span class="ta">src/webhooks/verify.js</span><span class="tr"><span class="ok">+6</span> <span class="danger">−2</span><svg class="i"><use href="#i-chevd"/></svg></span>
+            <div class="diff"><div class="n">  @@ -14,8 +14,12 @@ export function verifySignature(</div><div class="d">- export function verifySignature(payload, header, secret) {</div><div class="d">-   const now = Math.floor(Date.now() / 1000);</div><div class="a">+ export function verifySignature(payload, header, secret, opts = {}) {</div><div class="a">+   const clock = opts.clock ?? (() =&gt; Date.now());</div><div class="a">+   const now = Math.floor(clock() / 1000);</div><div class="n">    const { t, v1 } = parseHeader(header);</div></div>
+          </div>
+          <div class="tool"><span class="tn">Edit</span><span class="ta">test/webhooks/verify.test.js</span><span class="tr"><span class="ok">+9</span> <span class="danger">−5</span><svg class="i"><use href="#i-chev"/></svg></span></div>
+          <div class="tool run"><span class="tn">Bash</span><span class="ta">npm test -- webhooks --repeat 20</span><span class="tr"><span class="spin"></span><span>running · <span class="tnum" data-run>12</span> s</span></span></div>
+        </div>
+      </div>
+
+      <div class="conv-body" data-body="ledger" hidden>
+        <div class="msg-you"><span class="who">You</span><p>Move the ledger to the v2 schema. Run the migration on staging only, and show me the queue change before you write it.</p></div>
+        <div class="msg-ai"><span class="who">Claude</span><div class="body"><p>The v2 schema splits <code>entries</code> into <code>postings</code> and <code>journals</code>. The sync worker still writes the old shape, so it needs a small change first.</p></div></div>
+        <div class="tools">
+          <div class="tool"><span class="tn">Grep</span><span class="ta">"entries\." src/</span><span class="tr">14 matches<svg class="i ok"><use href="#i-check"/></svg></span></div>
+          <div class="tool"><span class="tn">Read</span><span class="ta">src/sync/queue.js</span><span class="tr">96 lines<svg class="i ok"><use href="#i-check"/></svg></span></div>
+        </div>
+        <div class="inline-ask">
+          <div class="kicker" style="color:var(--accent)"><svg class="i" style="width:16px;height:16px"><use href="#i-shield"/></svg>Permission · Edit <span class="sp"></span><span class="k-meta">asked <span data-asked>42 s</span> ago</span></div>
+          <div class="hed">Edit <span class="mono" style="font-size:18px">src/sync/queue.js</span></div>
+          <div class="diff" style="margin:0"><div class="d">-   await db.insert('entries', toEntry(evt));</div><div class="a">+   const { journal, postings } = toJournal(evt);</div><div class="a">+   await db.tx(async (t) =&gt; {</div><div class="a">+     await t.insert('journals', journal);</div><div class="a">+     await t.insertMany('postings', postings);</div><div class="a">+   });</div></div>
+          <div class="acts"><button class="btn danger-o">Deny</button><button class="btn">Always allow edits here</button><span class="sp"></span><button class="btn accent" data-act="allow-inline"><svg class="i"><use href="#i-check"/></svg>Allow</button></div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="slash"><span class="kicker">Commands</span><button><b>/</b>review</button><button><b>/</b>test</button><button><b>/</b>compact</button><button><b>/</b>commit</button><button><b>/</b>clear</button></div>
+        <div class="comp-row">
+          <div class="comp-in">Reply to Claude, or hold the mic…</div>
+          <button class="ibtn" data-act="mic"><svg class="i"><use href="#i-mic"/></svg></button>
+          <button class="ibtn stop"><svg class="i"><use href="#i-stop"/></svg></button>
+          <button class="ibtn send"><svg class="i"><use href="#i-send"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 03 APPROVAL =================== -->
+<section class="page" id="approval" data-name="Approval">
+  <div class="grid">
+    <div class="stag">
+      <div class="kicker"><span class="k-accent">Stop press</span><span class="faint">·</span>Permission requested<span class="sp"></span><span class="k-meta">asked <span data-asked>42 s</span> ago</span></div>
+      <div class="hed ap-hed"><em>pocket-ledger</em> wants to run a migration on staging.</div>
+      <div class="dek ap-dek">From “Migrate ledger to the v2 schema” in VS Code. Claude has paused until you answer.</div>
+      <div class="cmd">
+        <div class="bar-t"><span class="tn">Bash</span><span>~/code/pocket-ledger</span><span class="sp" style="flex:1"></span><button class="btn ghost" style="height:30px;padding:0 8px;font-size:12.5px"><svg class="i" style="width:15px;height:15px"><use href="#i-laptop"/></svg>Show on laptop</button></div>
+        <pre><span class="p">$</span> npm run db:migrate <span class="f">--</span> <span class="f">--env</span> staging <span class="f">--to</span> 2026_12_ledger_v2
+  <span class="f">--dry-run</span>=false <span class="f">--lock-timeout</span> 30s</pre>
+      </div>
+      <div class="ap-facts">
+        <div><div class="kicker">Reaches</div>Staging database only. Nobody outside the team.</div>
+        <div><div class="kicker">Undo</div>A down migration exists: <span class="mono" style="font-size:12px">db:rollback</span></div>
+        <div><div class="kicker">Rule if always</div><span class="mono" style="font-size:12px">Bash(npm run db:migrate *)</span></div>
+      </div>
+      <div class="ap-acts">
+        <button class="btn lg danger-o" data-act="decide" data-v="Denied"><svg class="i"><use href="#i-x"/></svg>Deny</button>
+        <button class="btn lg" data-act="decide" data-v="Always allowed"><svg class="i"><use href="#i-check"/></svg>Always allow</button>
+        <button class="btn lg accent" data-act="decide" data-v="Allowed once" style="padding:0 34px"><svg class="i"><use href="#i-check"/></svg>Allow once</button>
+      </div>
+    </div>
+    <div class="vr"></div>
+    <div class="stag">
+      <div class="kicker"><span style="color:var(--warn)">A question</span><span class="faint">·</span>lumen-web<span class="sp"></span><span class="k-meta">kitty · 3 min</span></div>
+      <div class="hed q-hed">Which cache should the product pages use?</div>
+      <div class="dek q-dek">Prices change a few times a day; traffic peaks at lunch.</div>
+      <div class="opts" role="radiogroup">
+        <button class="opt" role="radio" aria-checked="true"><span class="l">a</span><span class="o">Revalidate every 60 s <small>Fast pages; a price can lag for a minute</small></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="l">b</span><span class="o">Purge on price change <small>Always fresh; needs a webhook from admin</small></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="l">c</span><span class="o">No cache for prices <small>Simplest; slower at peak</small></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="l">d</span><span class="o">Let me look first <small>Claude waits with a summary</small></span></button>
+      </div>
+      <div class="q-foot"><div class="other">Or type an answer…</div><button class="btn ink" data-act="answer"><svg class="i"><use href="#i-send"/></svg>Send</button></div>
+    </div>
+  </div>
+  <div class="reach stag">
+    <div class="lead">How a request reaches you</div>
+    <div class="way">
+      <div class="thumb"><i style="left:6px;right:6px;top:6px;height:2px;background:var(--rule)"></i><i style="left:6px;right:6px;top:11px;height:12px;background:var(--text)"></i><i style="left:9px;top:14px;width:10px;height:6px;background:var(--accent)"></i><i style="left:6px;width:40px;top:30px;height:3px;background:var(--rule)"></i><i style="left:6px;width:60px;top:37px;height:3px;background:var(--rule)"></i></div>
+      <div><b>On any page</b><p>A banner drops under the masthead.</p><button data-act="demo-banner">Show me →</button></div>
+    </div>
+    <div class="way">
+      <div class="thumb"><i style="left:6px;width:22px;top:6px;bottom:6px;border-right:1px solid var(--rule)"></i><i style="left:34px;right:6px;top:8px;height:3px;background:var(--rule)"></i><i style="left:34px;right:6px;top:16px;height:3px;background:var(--rule)"></i><i style="left:34px;right:6px;top:25px;height:20px;border:1px solid var(--accent);background:var(--tint)"></i></div>
+      <div><b>In the session</b><p>Inline, above the composer.</p><button data-act="demo-session">Show me →</button></div>
+    </div>
+    <div class="way">
+      <div class="thumb" style="background:var(--crust)"><i style="left:28px;top:14px;width:36px;height:12px;background:var(--overlay0);opacity:.5"></i><i style="left:20px;right:20px;bottom:9px;height:8px;border:1px solid var(--accent)"></i></div>
+      <div><b>At night</b><p>The nightstand wakes, full brightness.</p><button data-go="ambient">Show me →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 04 USAGE =================== -->
+<section class="page" id="usage" data-name="Usage">
+  <div class="u-top stag">
+    <div class="u-lim">
+      <div class="kicker">Five-hour window <span class="sp"></span><span class="k-meta">Personal</span></div>
+      <div class="big">62<sup class="unit">%</sup></div>
+      <div class="bar acc thick"><i style="width:62%"></i><span class="tick" style="left:66%"></span></div>
+      <div class="meta"><span>Resets <b>16:15</b></span><span>in <b data-reset>1 h 43 min</b></span></div>
+    </div>
+    <div class="vr"></div>
+    <div class="u-lim">
+      <div class="kicker">Weekly limit <span class="sp"></span><span class="k-meta">all models</span></div>
+      <div class="big">78<sup class="unit">%</sup></div>
+      <div class="bar thick"><i style="width:78%"></i><span class="tick" style="left:60%"></span></div>
+      <div class="meta"><span>Resets <b>Thu 09:00</b></span><span>in <b>2 d 18 h</b></span></div>
+    </div>
+    <div class="vr"></div>
+    <div class="u-fc">
+      <div class="kicker">The forecast</div>
+      <div class="dek">At this pace you run out in <em>1&nbsp;d&nbsp;5&nbsp;h</em>, a day before the reset.</div>
+      <p class="sub">Ticks mark an even pace. The five-hour window is on pace and resets first.</p>
+      <div class="tok"><div><b>3.42 M</b>tokens today</div><div><b>18.9 M</b>this week</div><div><b>$41.80</b>API-equivalent</div></div>
+    </div>
+  </div>
+  <div class="u-mid stag">
+    <div class="chart">
+      <div class="kicker">Seven days <span class="sp"></span><span class="legend"><span><i style="background:var(--accent)"></i>Opus</span><span><i style="background:var(--accent-2)"></i>Sonnet</span><span><i style="background:var(--overlay0)"></i>Haiku</span></span></div>
+      <svg id="chart7" viewBox="0 0 560 150" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="vr"></div>
+    <div class="chart">
+      <div class="kicker">Today by hour <span class="sp"></span><span class="k-meta">peak 11:00 · 520 k</span></div>
+      <svg id="chartH" viewBox="0 0 440 150" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+  <div class="u-bot stag">
+    <div>
+      <div class="kicker">By model <span class="sp"></span><span class="k-meta">this week</span></div>
+      <div class="trow"><span class="nm">Opus</span><span class="v">11.6 M</span><div class="bar acc"><i style="width:61%"></i></div></div>
+      <div class="trow"><span class="nm">Sonnet</span><span class="v">6.4 M</span><div class="bar"><i style="width:34%;background:var(--accent-2)"></i></div></div>
+      <div class="trow"><span class="nm">Haiku</span><span class="v">0.9 M</span><div class="bar"><i style="width:5%;background:var(--overlay1)"></i></div></div>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <div class="kicker">By project <span class="sp"></span><span class="k-meta">this week</span></div>
+      <div class="trow"><span class="nm">orbit-api</span><span class="v">7.2 M</span><div class="bar"><i style="width:38%"></i></div></div>
+      <div class="trow"><span class="nm">pocket-ledger</span><span class="v">5.1 M</span><div class="bar"><i style="width:27%"></i></div></div>
+      <div class="trow"><span class="nm">lumen-web</span><span class="v">4.0 M</span><div class="bar"><i style="width:21%"></i></div></div>
+      <div class="trow" style="border:0"><span class="nm">atlas-mobile <small>+ 2 more</small></span><span class="v">2.6 M</span><div class="bar"><i style="width:14%"></i></div></div>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <div class="kicker">Accounts <span class="sp"></span><span class="k-meta">tap to switch</span></div>
+      <div class="acct head"><span></span><span>5 h</span><span>Week</span></div>
+      <div class="acct on"><span class="nm">Personal <span class="badge">active</span></span><span class="pc">62%<div class="bar acc"><i style="width:62%"></i></div></span><span class="pc">78%<div class="bar"><i style="width:78%"></i></div></span></div>
+      <div class="acct"><span class="nm"><span>Studio<small>resets 15:05</small></span></span><span class="pc">18%<div class="bar"><i style="width:18%"></i></div></span><span class="pc">66%<div class="bar"><i style="width:66%"></i></div></span></div>
+      <div class="acct" style="border:0"><span class="nm"><span>Lab<small>idle since Sat</small></span></span><span class="pc">0%<div class="bar"><i style="width:0%"></i></div></span><span class="pc">12%<div class="bar"><i style="width:12%"></i></div></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 05 LAUNCH =================== -->
+<section class="page" id="launch" data-name="Launch">
+  <div class="grid">
+    <div class="stag">
+      <div class="l-tabs">
+        <button aria-selected="true" data-kp="apps">Apps</button><button data-kp="dev">Dev</button><button data-kp="stream">Stream</button><button data-kp="links">Links</button>
+        <span class="sp"></span><span class="pg">Page 1 of 4 &nbsp;<i class="on"></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="vr"></div>
+    <div class="stag">
+      <div>
+        <div class="kicker ruled">Controls</div>
+        <div class="ctl-grid">
+          <button class="ctl" data-act="ctl" data-msg="Screenshot saved to ~/Pictures"><svg class="i"><use href="#i-crop"/></svg>Screenshot</button>
+          <button class="ctl" data-act="ctl" data-msg="kestrel is locked"><svg class="i"><use href="#i-lock"/></svg>Lock</button>
+          <button class="ctl" data-tog aria-pressed="false"><svg class="i"><use href="#i-mute"/></svg>Mute</button>
+          <button class="ctl" data-tog aria-pressed="true"><svg class="i"><use href="#i-micoff"/></svg>Mic off</button>
+          <button class="ctl" data-tog aria-pressed="false"><svg class="i"><use href="#i-dnd"/></svg>Do not disturb</button>
+          <button class="ctl" data-tog aria-pressed="false"><svg class="i"><use href="#i-moon"/></svg>Night light</button>
+        </div>
+        <div class="vol-big"><svg class="i" style="color:var(--subtext0)"><use href="#i-vol"/></svg><div class="slider"><div class="track-l"></div><div class="fill" style="width:64%"></div><div class="knob" style="left:64%"></div></div><span class="v">64</span></div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="kicker ruled">Macros</div>
+        <button class="mac" data-act="ctl" data-msg="Sent Ctrl Shift T"><span>Reopen closed tab</span><span class="kc"><span>Ctrl</span><span>⇧</span><span>T</span></span></button>
+        <button class="mac" data-act="ctl" data-msg="New terminal opened"><span>New terminal</span><span class="kc"><span>Super</span><span>↵</span></span></button>
+        <button class="mac" data-act="ctl" data-msg="Moved to workspace 2"><span>Next workspace</span><span class="kc"><span>Super</span><span>Alt</span><span>→</span></span></button>
+      </div>
+      <div style="margin-top:14px">
+        <div class="kicker ruled">Links</div>
+        <button class="lnk" data-act="ctl" data-msg="Opened in Chrome"><svg class="i" style="width:18px;height:18px;color:var(--accent)"><use href="#i-link"/></svg>lumen-web staging<span class="u">stg.lumen.test</span></button>
+        <button class="lnk" data-act="ctl" data-msg="Opened in Chrome" style="border:0"><svg class="i" style="width:18px;height:18px;color:var(--accent)"><use href="#i-link"/></svg>orbit-api docs<span class="u">localhost:4000/docs</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 06 SYSTEM =================== -->
+<section class="page" id="system" data-name="System">
+  <div class="grid">
+    <div class="sys-charts stag">
+      <div class="sc">
+        <div class="kicker"><svg class="i" style="width:16px;height:16px"><use href="#i-cpu"/></svg>Processor<span class="sp"></span><span class="k-meta">8 cores</span></div>
+        <div class="val"><span class="big"><span data-cpu>23</span><sup class="unit">%</sup></span><span class="u2">3.1 GHz</span></div>
+        <div class="cores" id="cores"></div>
+        <div class="ln"><svg id="lnCpu" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+        <div class="foot"><span>60 s</span><span>load 1.84 · 1.62 · 1.40</span></div>
+      </div>
+      <div class="sc">
+        <div class="kicker"><svg class="i" style="width:16px;height:16px"><use href="#i-gpu"/></svg>Graphics<span class="sp"></span><span class="k-meta">61 °C</span></div>
+        <div class="val"><span class="big"><span data-gpu>31</span><sup class="unit">%</sup></span><span class="u2">1.4 of 4 GB</span></div>
+        <div class="ln"><svg id="lnGpu" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+        <div class="foot"><span>60 s</span><span>encoder idle</span></div>
+      </div>
+      <div class="sc">
+        <div class="kicker"><svg class="i" style="width:16px;height:16px"><use href="#i-mem"/></svg>Memory<span class="sp"></span><span class="k-meta">swap 0.4 GB</span></div>
+        <div class="val"><span class="big">11.2</span><span class="u2">of 16 GB</span></div>
+        <div style="display:flex;height:6px;margin-top:10px;gap:2px"><i style="flex:58;background:var(--text)"></i><i style="flex:12;background:var(--accent-2)"></i><i style="flex:30;background:var(--rule-soft)"></i></div>
+        <div class="legend" style="margin-top:7px"><span><i style="background:var(--text)"></i>apps 9.3</span><span><i style="background:var(--accent-2)"></i>cache 1.9</span><span><i style="background:var(--rule)"></i>free 4.8</span></div>
+        <div class="ln"><svg id="lnMem" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="sc">
+        <div class="kicker"><svg class="i" style="width:16px;height:16px"><use href="#i-disk"/></svg>Disks<span class="sp"></span><span class="k-meta">r 12 MB/s · w 3 MB/s</span></div>
+        <div class="disk" style="margin-top:16px"><div class="r"><span>/ <span class="faint">nvme0</span></span><span>148 of 256 GB</span></div><div class="bar"><i style="width:58%"></i></div></div>
+        <div class="disk"><div class="r"><span>/home</span><span>612 of 1000 GB</span></div><div class="bar"><i style="width:61%"></i></div></div>
+        <div class="disk"><div class="r"><span>/mnt/archive</span><span>1.71 of 2 TB</span></div><div class="bar"><i style="width:86%;background:var(--warn)"></i></div></div>
+        <div class="ln" style="margin-top:14px"><svg id="lnDisk" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+        <div class="foot"><span>Archive is 86% full</span><span class="warn">clean up</span></div>
+      </div>
+      <div class="sc">
+        <div class="kicker"><svg class="i" style="width:16px;height:16px"><use href="#i-net"/></svg>Network<span class="sp"></span><span class="k-meta">wlan0</span></div>
+        <div class="val"><span class="big" style="font-size:48px"><span data-down>4.8</span></span><span class="u2">MB/s ↓</span><span class="big" style="font-size:30px;margin-left:10px;color:var(--accent-2)" data-up>320</span><span class="u2">KB/s ↑</span></div>
+        <div class="ln"><svg id="lnNet" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+        <div class="foot"><span class="legend"><span><i style="background:var(--text)"></i>down</span><span><i style="background:var(--accent-2)"></i>up</span></span><span>today 6.2 GB</span></div>
+      </div>
+      <div class="sc">
+        <div class="kicker"><svg class="i" style="width:16px;height:16px"><use href="#i-ping"/></svg>Ping<span class="sp"></span><span class="k-meta">0% loss</span></div>
+        <div class="val"><span class="big"><span data-ping>18</span><sup class="unit">ms</sup></span><span class="u2">internet · gateway 2 ms</span></div>
+        <div class="ln"><svg id="lnPing" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+        <div class="foot"><span>60 s</span><span>jitter 3 ms</span></div>
+      </div>
+    </div>
+    <div class="vr"></div>
+    <div class="procs stag">
+      <div class="kicker ruled">Heaviest processes <span class="sp"></span><span class="k-meta">by CPU</span></div>
+      <div class="proc head"><span>Process</span><span>CPU</span><span>Mem</span><span></span></div>
+      <div class="proc"><span class="nm"><b>chrome</b><small>23 tabs · 41 processes</small></span><span class="c">18.2</span><span class="c">2.9 G</span><button class="end" data-act="end">End</button></div>
+      <div class="proc"><span class="nm"><b>code</b><small>VS Code · 3 windows</small></span><span class="c">9.4</span><span class="c">1.6 G</span><button class="end" data-act="end">End</button></div>
+      <div class="proc"><span class="nm"><b>node</b><small>orbit-api · nodemon</small></span><span class="c">6.1</span><span class="c">412 M</span><button class="end" data-act="end">End</button></div>
+      <div class="proc"><span class="nm"><b>claude</b><small>4 sessions</small></span><span class="c">4.8</span><span class="c">688 M</span><button class="end" data-act="end">End</button></div>
+      <div class="proc"><span class="nm"><b>discord</b><small>voice idle</small></span><span class="c">3.3</span><span class="c">540 M</span><button class="end" data-act="end">End</button></div>
+      <div class="proc"><span class="nm"><b>gnome-shell</b><small>system</small></span><span class="c">2.6</span><span class="c">390 M</span><button class="end" data-act="end" disabled style="opacity:.35">End</button></div>
+      <div class="proc"><span class="nm"><b>obs</b><small>not recording</small></span><span class="c">2.0</span><span class="c">310 M</span><button class="end" data-act="end">End</button></div>
+      <div class="proc"><span class="nm"><b>kitty</b><small>6 windows</small></span><span class="c">1.2</span><span class="c">180 M</span><button class="end" data-act="end">End</button></div>
+      <div class="proc" style="border:0"><span class="nm"><b>expo</b><small>atlas-mobile · metro</small></span><span class="c">0.9</span><span class="c">620 M</span><button class="end" data-act="end">End</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 07 DEV =================== -->
+<section class="page" id="dev" data-name="Dev">
+  <div class="dev-row stag">
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="kicker ruled">Dev servers <span class="sp"></span><span class="k-meta">3 up · 1 crashed · 1 stopped</span></div>
+      <div class="srv" data-srv="lumen"><span class="nm">lumen-web<small>next dev</small></span><span class="port">:3000</span><span class="stat up"><span class="dot"></span>Up 2 h 14 m</span><span class="acts"><button class="ibtn"><svg class="i"><use href="#i-refresh"/></svg></button><button class="ibtn"><svg class="i"><use href="#i-stop"/></svg></button><button class="ibtn" data-act="ctl" data-msg="Opened localhost:3000 in Chrome"><svg class="i"><use href="#i-ext"/></svg></button></span></div>
+      <div class="srv" data-srv="orbit" aria-selected="true"><span class="nm">orbit-api<small>nodemon</small></span><span class="port">:4000</span><span class="stat up"><span class="dot pulse"></span>Up 47 m</span><span class="acts"><button class="ibtn"><svg class="i"><use href="#i-refresh"/></svg></button><button class="ibtn"><svg class="i"><use href="#i-stop"/></svg></button><button class="ibtn" data-act="ctl" data-msg="Opened localhost:4000 in Chrome"><svg class="i"><use href="#i-ext"/></svg></button></span></div>
+      <div class="srv" data-srv="atlas"><span class="nm">atlas-mobile<small>expo start</small></span><span class="port">:8081</span><span class="stat up"><span class="dot"></span>Up 12 m</span><span class="acts"><button class="ibtn"><svg class="i"><use href="#i-refresh"/></svg></button><button class="ibtn"><svg class="i"><use href="#i-stop"/></svg></button><button class="ibtn"><svg class="i"><use href="#i-ext"/></svg></button></span></div>
+      <div class="srv" data-srv="ledger"><span class="nm">pocket-ledger<small>vite</small></span><span class="port">:5173</span><span class="stat down"><span class="dot"></span>Exited 1 · 4 m</span><span class="acts"><button class="ibtn" style="color:var(--accent)"><svg class="i"><use href="#i-refresh"/></svg></button><button class="ibtn" style="opacity:.3"><svg class="i"><use href="#i-stop"/></svg></button><button class="ibtn" style="opacity:.3"><svg class="i"><use href="#i-ext"/></svg></button></span></div>
+      <div class="srv" data-srv="docs" style="border:0"><span class="nm">docs-site<small>astro dev</small></span><span class="port">:4321</span><span class="stat ended"><span class="dot"></span>Stopped</span><span class="acts"><button class="ibtn" style="color:var(--ok)"><svg class="i"><use href="#i-play"/></svg></button><button class="ibtn" style="opacity:.3"><svg class="i"><use href="#i-stop"/></svg></button><button class="ibtn" style="opacity:.3"><svg class="i"><use href="#i-ext"/></svg></button></span></div>
+    </div>
+    <div class="vr"></div>
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="kicker ruled">Log tail <span class="sp"></span><span class="k-meta" id="logName">orbit-api · following</span></div>
+      <div class="logs" id="logs"></div>
+    </div>
+  </div>
+  <div class="dev-row stag">
+    <div>
+      <div class="kicker ruled">Git <span class="sp"></span><span class="k-meta">fetched 2 min ago</span></div>
+      <div class="git head"><span>Project</span><span>Branch</span><span>Changes</span><span>Remote</span><span style="text-align:right">Last</span></div>
+      <div class="git"><span class="pj">orbit-api</span><span class="br"><svg class="i"><use href="#i-branch"/></svg>fix/webhook-clock</span><span class="ch"><span class="ok">+15</span> <span class="danger">−7</span> <span class="faint">· 2</span></span><span class="ab"><span>↑2</span><span>↓0</span></span><span class="tm">6 min</span></div>
+      <div class="git"><span class="pj">pocket-ledger</span><span class="br"><svg class="i"><use href="#i-branch"/></svg>feat/ledger-v2</span><span class="ch"><span class="ok">+212</span> <span class="danger">−48</span> <span class="faint">· 9</span></span><span class="ab"><span>↑5</span><span class="warn">↓3</span></span><span class="tm">21 min</span></div>
+      <div class="git"><span class="pj">lumen-web</span><span class="br"><svg class="i"><use href="#i-branch"/></svg>main</span><span class="ch faint">clean</span><span class="ab"><span>↑0</span><span>↓0</span></span><span class="tm">2 h</span></div>
+      <div class="git"><span class="pj">atlas-mobile</span><span class="br"><svg class="i"><use href="#i-branch"/></svg>release/3.8</span><span class="ch"><span class="ok">+31</span> <span class="danger">−4</span> <span class="faint">· 3</span></span><span class="ab"><span>↑1</span><span>↓0</span></span><span class="tm">3 min</span></div>
+      <div class="git" style="border:0"><span class="pj">docs-site</span><span class="br"><svg class="i"><use href="#i-branch"/></svg>main</span><span class="ch faint">clean</span><span class="ab"><span>↑0</span><span class="warn">↓12</span></span><span class="tm">Fri</span></div>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <div class="kicker ruled">Pull requests &amp; checks <span class="sp"></span><span class="k-meta">4 open</span></div>
+      <div class="pr"><div class="t"><span>#218</span>Inject the clock into webhook verification</div><div class="m"><span class="checks"><i class="p"></i><i class="p"></i><i class="r"></i></span>2 of 3 checks · running<span class="faint">·</span>orbit-api</div></div>
+      <div class="pr"><div class="t"><span>#412</span>Release 3.8: offline queue</div><div class="m"><span class="checks"><i class="p"></i><i class="f"></i><i class="p"></i></span><span class="danger">e2e-android failed</span><span class="faint">·</span>atlas-mobile</div></div>
+      <div class="pr"><div class="t"><span>#97</span>Ledger v2: postings and journals</div><div class="m"><span class="checks"><i class="p"></i><i class="p"></i><i class="p"></i></span>Checks passed · 1 approval<span class="faint">·</span>pocket-ledger</div></div>
+      <div class="pr" style="border:0"><div class="t"><span>#355</span>Checkout: show delivery slots</div><div class="m"><span class="checks"><i class="p"></i><i class="p"></i></span>Review requested from you<span class="faint">·</span>lumen-web</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 08 FOCUS =================== -->
+<section class="page" id="focus" data-name="Focus">
+  <div class="grid">
+    <div class="f-main stag">
+      <div class="kicker"><span class="k-accent">Deep work</span><span class="faint">·</span>block 2 of 4<span class="sp"></span><span class="k-meta">started 14:08 · ends 14:58</span></div>
+      <div class="big f-time" data-pomo>25:52</div>
+      <div class="f-task">Refactor the ledger sync into a queue.</div>
+      <div>
+        <div class="f-rail"><i class="done"></i><i class="br done"></i><i class="now"><b data-pomobar style="width:52%"></b></i><i class="br"></i><i></i><i class="br"></i><i></i><i class="br" style="height:2px"></i></div>
+        <div class="f-raill"><span>13:00</span><span>long break 16:20</span><span>16:50</span></div>
+      </div>
+      <div class="f-acts">
+        <button class="btn lg ink" data-act="pomo"><svg class="i"><use href="#i-pause"/></svg>Pause</button>
+        <button class="btn lg"><svg class="i"><use href="#i-plus"/></svg>5 min</button>
+        <button class="btn lg"><svg class="i"><use href="#i-skip"/></svg>Skip to break</button>
+        <button class="btn lg ghost" style="color:var(--subtext0)">End block</button>
+      </div>
+      <div class="f-stats">
+        <div><b>1 h 24 m</b>focused today</div><div><b>1 of 4</b>blocks done</div><div><b>2</b>interruptions</div><div><b>6</b>day streak</div>
+      </div>
+      <div class="f-dnd">
+        <svg class="i" style="color:var(--accent)"><use href="#i-dnd"/></svg>
+        <span><b>Do not disturb is on</b> on kestrel and here until 14:58 · 6 notifications held</span>
+        <span class="sp" style="flex:1"></span><button class="tog" role="switch" aria-checked="true" data-sw></button>
+      </div>
+    </div>
+    <div class="vr"></div>
+    <div class="stag">
+      <div>
+        <div class="kicker ruled">Up next</div>
+        <div style="display:grid;grid-template-columns:62px 1fr;row-gap:12px;margin-top:12px;align-items:baseline">
+          <span class="serif" style="font-size:21px">15:30</span><span><b style="font-size:15.5px">Design review</b><br><span class="muted small">lumen-web checkout · 45 min</span></span>
+          <span class="serif" style="font-size:21px;color:var(--subtext0)">17:00</span><span><b style="font-size:15.5px;color:var(--subtext1)">One-to-one with Mira</b><br><span class="muted small">30 min</span></span>
+        </div>
+      </div>
+      <div style="margin-top:26px">
+        <div class="kicker ruled">Still running</div>
+        <button class="s-item" data-go="sessions" style="padding-left:0"><span class="t" style="font-size:17px">Fix flaky webhook tests</span><span class="stat working"><span class="spin"></span>Working</span><span class="m">orbit-api · tmux 2:1</span></button>
+        <button class="s-item" data-go="approval" style="padding-left:0"><span class="t" style="font-size:17px">Migrate ledger to v2</span><span class="stat approve">Held</span><span class="m">pocket-ledger · approval waits for the break</span></button>
+      </div>
+      <div style="margin-top:22px">
+        <div class="kicker ruled">Note</div>
+        <div class="note">Ask Mira about the ledger retention rule before merging #97. Rollback first, then queue.</div>
+      </div>
+      <div style="margin-top:22px">
+        <div class="kicker ruled">While focused</div>
+        <div class="set" style="min-height:46px"><span class="tx" style="font-weight:500;font-size:14px">Hold approvals until the break</span><button class="tog" role="switch" aria-checked="true" data-sw></button></div>
+        <div class="set" style="min-height:46px"><span class="tx" style="font-weight:500;font-size:14px">Mute Discord and WhatsApp</span><button class="tog" role="switch" aria-checked="true" data-sw></button></div>
+        <div class="set" style="min-height:46px;border:0"><span class="tx" style="font-weight:500;font-size:14px">Dim the deck to 40%</span><button class="tog" role="switch" aria-checked="false" data-sw></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 09 PLANNER =================== -->
+<section class="page" id="planner" data-name="Planner">
+  <div class="grid">
+    <div class="stag" style="display:flex;flex-direction:column">
+      <div class="kicker ruled">Today <span class="sp"></span><span class="k-meta">6 events</span></div>
+      <div class="agenda" id="agenda"></div>
+    </div>
+    <div class="vr"></div>
+    <div class="stag">
+      <div class="cd">
+        <div class="kicker">Next meeting</div>
+        <div class="big"><small>in</small><span data-cd>57 min</span></div>
+        <div class="hed" style="font-size:26px;margin-top:12px">Design review: lumen-web checkout</div>
+        <div class="muted" style="font-size:14px;margin-top:6px">15:30 – 16:15 · Mira, Theo, Ana · video call</div>
+        <div style="display:flex;gap:8px;margin-top:14px"><button class="btn ink"><svg class="i"><use href="#i-laptop"/></svg>Join on laptop</button><button class="btn"><svg class="i"><use href="#i-note"/></svg>Agenda</button></div>
+      </div>
+      <div style="margin-top:22px">
+        <div class="kicker">December 2026 <span class="sp"></span><button class="ibtn" style="width:32px;height:24px"><svg class="i" style="transform:scaleX(-1);width:18px"><use href="#i-chev"/></svg></button><button class="ibtn" style="width:32px;height:24px"><svg class="i" style="width:18px"><use href="#i-chev"/></svg></button></div>
+        <div class="month" id="month"></div>
+        <div style="display:grid;grid-template-columns:64px 1fr auto;row-gap:8px;margin-top:14px;font-size:14px;align-items:baseline">
+          <span class="serif it muted" style="font-size:16px">Tue 22</span><span>Sprint planning</span><span class="muted small tnum">10:00</span>
+          <span class="serif it muted" style="font-size:16px">Thu 24</span><span>Release 3.8 goes to QA</span><span class="muted small">all day</span>
+        </div>
+      </div>
+    </div>
+    <div class="vr"></div>
+    <div class="stag">
+      <div class="kicker ruled">Checklist <span class="sp"></span><span class="k-meta" id="chkCount">3 of 8</span></div>
+      <div id="checklist">
+        <button class="chk" aria-checked="true"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Review #97 ledger v2</span></button>
+        <button class="chk" aria-checked="true"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Reply to Theo about slots</span></button>
+        <button class="chk" aria-checked="true"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Renew staging certificate</span></button>
+        <button class="chk" aria-checked="false"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Merge webhook clock fix</span><span class="tg">#218</span></button>
+        <button class="chk" aria-checked="false"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Fix e2e-android on 3.8</span><span class="tg">#412</span></button>
+        <button class="chk" aria-checked="false"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Prepare checkout notes</span></button>
+        <button class="chk" aria-checked="false"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Clean /mnt/archive</span></button>
+        <button class="chk" aria-checked="false"><span class="bx"><svg class="i"><use href="#i-check"/></svg></span><span class="tx">Book the dentist</span></button>
+      </div>
+      <button class="chk" style="color:var(--overlay1);border:0"><span class="bx" style="border-style:dashed;border-color:var(--overlay0)"><svg class="i" style="opacity:1;color:var(--overlay1)"><use href="#i-plus"/></svg></span><span class="serif it" style="font-size:16px">Add an item…</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 10 MUSIC =================== -->
+<section class="page" id="music" data-name="Music">
+  <div class="grid">
+    <div class="stag">
+      <div class="art m-art"><em>Side B · 04</em><span>Slow<br>Meridian</span></div>
+      <div class="prog" style="margin-top:18px"><div class="bar"><i data-prog style="width:40%"></i></div><div class="t" style="font-size:13px"><span data-pt>1:42</span><span>−<span data-pr>2:36</span></span></div></div>
+      <div class="m-ctl">
+        <button class="ibtn"><svg class="i"><use href="#i-sliders"/></svg></button>
+        <button class="ibtn" style="width:56px;height:56px"><svg class="i" style="width:28px;height:28px"><use href="#i-prev"/></svg></button>
+        <button class="play" data-act="play"><svg class="i"><use href="#i-pause"/></svg></button>
+        <button class="ibtn" style="width:56px;height:56px"><svg class="i" style="width:28px;height:28px"><use href="#i-next"/></svg></button>
+        <button class="ibtn"><svg class="i"><use href="#i-refresh"/></svg></button>
+      </div>
+    </div>
+    <div class="stag" style="display:flex;flex-direction:column;min-height:0">
+      <div class="kicker">Now playing <span class="eq"><i></i><i></i><i></i></span><span class="sp"></span><span class="k-meta">Music on kestrel · lossless</span></div>
+      <div class="m-title">Slow Meridian</div>
+      <div class="m-by">Hana Ostrova · <i>Paper Harbours</i> (2025)</div>
+      <div class="m-cols">
+        <div>
+          <div class="kicker">Up next <span class="sp"></span><span class="k-meta">from Paper Harbours</span></div>
+          <div class="q"><span class="n">5</span><span class="tt">Lantern Weather<small>Hana Ostrova</small></span><span class="d">3:52</span></div>
+          <div class="q"><span class="n">6</span><span class="tt">A Coast in Pencil<small>Hana Ostrova</small></span><span class="d">5:07</span></div>
+          <div class="q"><span class="n">7</span><span class="tt">Glass Orchard<small>Hana Ostrova, Iver Lund</small></span><span class="d">4:21</span></div>
+          <div class="q"><span class="n">1</span><span class="tt">Night Ferry<small>Ostinato Club · Low Tide</small></span><span class="d">6:40</span></div>
+          <div class="q"><span class="n">2</span><span class="tt">Small Hours<small>Ostinato Club · Low Tide</small></span><span class="d">4:03</span></div>
+          <div class="q"><span class="n">3</span><span class="tt">Harbour Lights<small>Ostinato Club · Low Tide</small></span><span class="d">3:38</span></div>
+          <div class="q" style="border:0"><span class="n">8</span><span class="tt">The Long Way Round<small>Hana Ostrova</small></span><span class="d">7:12</span></div>
+        </div>
+        <div class="vr"></div>
+        <div>
+          <div class="kicker">Mixer <span class="sp"></span><span class="k-meta">per app</span></div>
+          <div class="mix" style="font-weight:600"><svg class="i" style="color:var(--text)"><use href="#i-vol"/></svg>Laptop<div class="slider"><div class="track-l"></div><div class="fill" style="width:64%;background:var(--accent)"></div><div class="knob" style="left:64%;border-color:var(--accent)"></div></div><span class="v" style="color:var(--text)">64</span></div>
+          <div class="mix"><svg class="i"><use href="#i-music"/></svg>Music<div class="slider"><div class="track-l"></div><div class="fill" style="width:72%"></div><div class="knob" style="left:72%"></div></div><span class="v">72</span></div>
+          <div class="mix"><svg class="i"><use href="#i-globe"/></svg>Chrome<div class="slider"><div class="track-l"></div><div class="fill" style="width:40%"></div><div class="knob" style="left:40%"></div></div><span class="v">40</span></div>
+          <div class="mix"><svg class="i"><use href="#i-game"/></svg>Discord<div class="slider"><div class="track-l"></div><div class="fill" style="width:85%"></div><div class="knob" style="left:85%"></div></div><span class="v">85</span></div>
+          <div class="mix"><svg class="i"><use href="#i-bolt"/></svg>System<div class="slider"><div class="track-l"></div><div class="fill" style="width:30%"></div><div class="knob" style="left:30%"></div></div><span class="v">30</span></div>
+          <div class="kicker" style="margin-top:14px">Output</div>
+          <div class="seg"><button aria-pressed="false" data-seg><svg class="i"><use href="#i-spk"/></svg>Speakers</button><button aria-pressed="true" data-seg><svg class="i"><use href="#i-head"/></svg>Headphones</button><button aria-pressed="false" data-seg><svg class="i"><use href="#i-monitor"/></svg>HDMI</button></div>
+          <div class="set" style="border:0;min-height:52px;margin-top:4px"><svg class="i" style="color:var(--subtext0)"><use href="#i-mic"/></svg><span class="tx" style="font-weight:500;font-size:14px">Microphone <small>Headset mic · live</small></span><button class="tog" role="switch" aria-checked="true" data-sw></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 11 FEEDS =================== -->
+<section class="page" id="feeds" data-name="Feeds">
+  <div class="grid">
+    <div class="stag">
+      <div class="kicker ruled" style="padding-bottom:4px">Notifications from kestrel <span class="sp"></span>
+        <span class="f-tabs"><button aria-pressed="true">All</button><button>Messages</button><button>System</button><button>Calendar</button></span></div>
+      <div id="notes">
+        <div class="nt"><span class="ap"><svg class="i"><use href="#i-chat"/></svg></span><div><div class="src"><span>WhatsApp</span><span>2 min ago</span></div><div class="ti">Theo Brandt</div><div class="bd">Slots look good on mobile. Can we ship behind the flag on Thursday?</div></div><div class="acts"><button class="btn" data-act="ctl" data-msg="Opened WhatsApp on kestrel"><svg class="i"><use href="#i-laptop"/></svg>Open</button><button class="ibtn boxed" data-act="dismiss"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+        <div class="nt"><span class="ap"><svg class="i"><use href="#i-cal"/></svg></span><div><div class="src"><span>Calendar</span><span>9 min ago</span></div><div class="ti">Design review in one hour</div><div class="bd">lumen-web checkout · 15:30 – 16:15 · video call</div></div><div class="acts"><button class="btn"><svg class="i"><use href="#i-laptop"/></svg>Open</button><button class="ibtn boxed" data-act="dismiss"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+        <div class="nt"><span class="ap"><svg class="i"><use href="#i-game"/></svg></span><div><div class="src"><span>Discord</span><span>14 min ago</span></div><div class="ti">#release-train · Ana Ruiz</div><div class="bd">3.8 is cut. QA starts tomorrow morning, please keep main green.</div></div><div class="acts"><button class="btn"><svg class="i"><use href="#i-laptop"/></svg>Open</button><button class="ibtn boxed" data-act="dismiss"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+        <div class="nt"><span class="ap"><svg class="i"><use href="#i-disk"/></svg></span><div><div class="src"><span>System</span><span>32 min ago</span></div><div class="ti">Low disk space on “archive”</div><div class="bd">290 GB left of 2 TB. Old OBS recordings use 410 GB.</div></div><div class="acts"><button class="btn"><svg class="i"><use href="#i-folder"/></svg>Files</button><button class="ibtn boxed" data-act="dismiss"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+        <div class="nt"><span class="ap"><svg class="i"><use href="#i-mail"/></svg></span><div><div class="src"><span>Mail</span><span>1 h ago</span></div><div class="ti">Invoice #2026-118 was paid</div><div class="bd">Harbour &amp; Pine paid the December invoice.</div></div><div class="acts"><button class="btn"><svg class="i"><use href="#i-laptop"/></svg>Open</button><button class="ibtn boxed" data-act="dismiss"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;color:var(--subtext0)"><svg class="i" style="width:18px;height:18px"><use href="#i-dnd"/></svg><span>6 more were held during focus</span><span style="flex:1"></span><button class="btn ghost" style="color:var(--subtext1)">Show held</button><button class="btn">Clear all</button></div>
+    </div>
+    <div class="vr"></div>
+    <div class="stag" style="display:flex;flex-direction:column">
+      <div class="kicker ruled">The wire <span class="sp"></span><span class="k-meta">webhooks · live</span></div>
+      <div class="wire alert"><span class="tm">14:28</span><div><div class="ty danger"><span class="dot pulse"></span>Server down</div><div class="hd">pocket-ledger staging returns 503</div><div class="sb">Down for <span class="tnum" data-down-for>4 min 12 s</span> · 3 checks from 2 regions</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="height:40px" data-go="dev"><svg class="i"><use href="#i-term"/></svg>Logs</button><button class="btn" style="height:40px" data-act="ctl" data-msg="Restart sent to pocket-ledger staging"><svg class="i"><use href="#i-refresh"/></svg>Restart</button></div></div></div>
+      <div class="wire"><span class="tm">14:21</span><div><div class="ty danger"><svg class="i" style="width:14px;height:14px"><use href="#i-x"/></svg>CI failed</div><div class="hd">atlas-mobile #412 · e2e-android</div><div class="sb">OfflineQueueTest timed out after 120 s</div></div></div>
+      <div class="wire"><span class="tm">14:02</span><div><div class="ty ok"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg>Deploy finished</div><div class="hd">lumen-web v2.14.0 is live in production</div><div class="sb">3 min 12 s · 0 errors since</div></div></div>
+      <div class="wire"><span class="tm">13:40</span><div><div class="ty acc2"><svg class="i" style="width:14px;height:14px"><use href="#i-deploy"/></svg>Preview ready</div><div class="hd">orbit-api #218 preview</div><div class="sb">pr-218.orbit.test</div></div></div>
+      <div class="wire" style="border:0"><span class="tm">03:00</span><div><div class="ty ok"><svg class="i" style="width:14px;height:14px"><use href="#i-disk"/></svg>Backup</div><div class="hd">Nightly backup of kestrel finished</div><div class="sb">38 GB · 21 min · verified</div></div></div>
+      <div class="vals"><div><b>42</b>signups today</div><div><b>3</b>jobs queued</div><div><b>99.98<span style="font-size:16px">%</span></b>uptime, 30 d</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== 12 AMBIENT =================== -->
+<section class="page" id="ambient" data-name="Night">
+  <div class="amb">
+    <div class="big"><span data-ah>14</span><span class="c">:</span><span data-am>32</span></div>
+    <div class="d">Monday, the twenty-first of December</div>
+    <div class="l"><span style="display:flex;gap:6px;align-items:center"><svg class="i"><use href="#i-rain"/></svg>24° clearing</span><span>·</span><span style="display:flex;gap:6px;align-items:center"><svg class="i"><use href="#i-moon"/></svg>Waxing crescent</span><span>·</span><span>Alarm 07:30</span></div>
+  </div>
+  <button class="wake" data-go="approval"><span class="dot"></span><em>pocket-ledger</em> is asking for permission · tap to wake</button>
+</section>
+
+<!-- =================== 13 OVERVIEW =================== -->
+<section class="page" id="overview" data-name="Pages">
+  <div class="grid">
+    <div class="stag" style="display:flex;flex-direction:column">
+      <div class="kicker ruled">Contents <span class="sp"></span><span class="k-meta">tap to open · hold and drag to reorder · dashed pages are proposed</span></div>
+      <div class="tiles" id="tiles"></div>
+      <div style="margin-top:auto;border-top:1.5px solid var(--ink);padding-top:12px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:20px">
+        <div>
+          <div class="kicker">Auto-switch, as it appears</div>
+          <div class="serif" style="font-size:22px;margin-top:6px">A request arrived. Switching to <i>Approval</i> in <span class="acc" data-count3>3</span>…</div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn">Stay here</button><button class="btn ink" data-go="approval">Go now</button></div>
+      </div>
+    </div>
+    <div class="vr"></div>
+    <div class="stag">
+      <div>
+        <div class="kicker ruled">Settings</div>
+        <div class="set"><span class="tx">Follow laptop theme<small>Colours come from kestrel’s wallpaper</small></span><button class="tog" role="switch" aria-checked="true" id="followTog"></button></div>
+        <div class="set-sw" id="setSw"></div>
+        <div class="set"><span class="tx">Night mode<small>Nightstand from 23:00 to 07:00, clock drifts</small></span><button class="tog" role="switch" aria-checked="true" data-sw></button></div>
+        <div class="set"><span class="tx">Switch pages on events<small>Approvals, failed CI, server down</small></span><button class="tog" role="switch" aria-checked="true" data-sw></button></div>
+        <div class="set"><span class="tx">Sounds<small>A soft chime for approvals only</small></span><button class="tog" role="switch" aria-checked="false" data-sw></button></div>
+        <div class="set"><span class="tx">Back to Home when idle<small>After 5 minutes without a touch</small></span><button class="tog" role="switch" aria-checked="true" data-sw></button></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="kicker ruled">Paired laptop</div>
+        <div class="pair"><span class="lap"><svg class="i"><use href="#i-laptop"/></svg></span><span style="flex:1"><b>kestrel</b><small>Linux · over Tailscale · 12 ms · since March</small></span><button class="btn">Unpair</button></div>
+        <div class="faint" style="font-size:12px">CodeDeck 0.9 · deck “Tab A” · battery 71%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    </div>
+  </div>
+
+  <footer class="folio">
+    <div class="folio-l"><span class="dot ok" style="color:var(--ok)"></span>kestrel · live</div>
+    <nav class="folio-nav" id="folio"></nav>
+    <div class="folio-r" id="folioR">page 1 of 13</div>
+  </footer>
+
+  <div class="scrim" id="scrim" data-act="close-sheet"></div>
+  <aside class="sheet" id="sheet">
+    <button class="ibtn close" data-act="close-sheet"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="kicker"><span class="k-accent">Stop press</span><span class="faint">·</span>Permission · Edit</div>
+    <div class="hed"><em style="color:var(--accent)">pocket-ledger</em> wants to edit the sync queue.</div>
+    <div class="dek">“Migrate ledger to the v2 schema” · VS Code on kestrel · asked <span data-asked>42 s</span> ago</div>
+    <div class="cmd" style="margin-top:18px"><div class="bar-t"><span class="tn">Edit</span><span class="mono" style="font-size:12.5px">src/sync/queue.js</span><span style="flex:1"></span><span class="ok">+5</span><span class="danger">−1</span></div></div>
+    <div class="diff" style="margin-top:0;border:0"><div class="n">  @@ -41,7 +41,11 @@ async function flush(batch) {</div><div class="n">    for (const evt of batch) {</div><div class="d">-     await db.insert('entries', toEntry(evt));</div><div class="a">+     const { journal, postings } = toJournal(evt);</div><div class="a">+     await db.tx(async (t) =&gt; {</div><div class="a">+       await t.insert('journals', journal);</div><div class="a">+       await t.insertMany('postings', postings);</div><div class="a">+     });</div><div class="n">    }</div></div>
+    <p class="muted" style="font-size:13.5px;margin-top:14px;line-height:1.45">Writes stay on your laptop until you commit. “Always allow” adds <span class="mono" style="font-size:12px">Edit(src/sync/**)</span> to this project’s rules.</p>
+    <div style="margin-top:22px;border-top:1px solid var(--rule);padding-top:12px">
+      <div class="kicker">Claude, just before</div>
+      <p class="serif it" style="font-size:18px;line-height:1.4;margin-top:6px;color:var(--subtext1)">“The worker still writes the old shape. I’ll wrap the two inserts in one transaction so a half-written journal can’t happen.”</p>
+    </div>
+    <div class="acts" style="padding-top:18px">
+      <button class="btn lg danger-o" data-act="sheet-decide" data-v="Denied">Deny</button>
+      <button class="btn lg" data-act="sheet-decide" data-v="Always allowed">Always allow</button>
+      <button class="btn lg accent" data-act="sheet-decide" data-v="Allowed"><svg class="i"><use href="#i-check"/></svg>Allow</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"><svg class="i" style="width:18px;height:18px"><use href="#i-check"/></svg><span id="toastTx"></span></div>
+</div>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const frame = $('#frame'), track = $('#track'), viewport = $('#viewport');
+const pages = $$('.page');
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- themes ---------- */
+const THEMES = [
+  { id: 'wallpaper', name: 'Wallpaper', sw: ['#281c22', '#f39fcf', '#e1a263'] },
+  { id: 'mocha', name: 'Mocha', sw: ['#1e1e2e', '#cba6f7', '#89b4fa'] },
+  { id: 'verdigris', name: 'Verdigris', sw: ['#142120', '#6fd3bf', '#e7b765'] },
+  { id: 'newsprint', name: 'Newsprint', sw: ['#f7f3ec', '#bf3a26', '#2c5a86'] },
+];
+const sw = $('#themeSw'), setSw = $('#setSw');
+THEMES.forEach(t => {
+  sw.insertAdjacentHTML('beforeend', `<button class="swatch" data-theme-btn="${t.id}"><i style="background:linear-gradient(135deg,${t.sw[0]} 50%,${t.sw[1]} 50%)"></i>${t.name}${t.id === 'wallpaper' ? ' <span style="opacity:.6">(laptop)</span>' : ''}</button>`);
+  setSw.insertAdjacentHTML('beforeend', `<button data-theme-btn="${t.id}">${t.name}<span>${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span></button>`);
+});
+function setTheme(id) {
+  document.documentElement.dataset.theme = id;
+  $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === id));
+  $('#followTog').setAttribute('aria-checked', id === 'wallpaper');
+  try { localStorage.setItem('cd-editorial-theme', id); } catch (e) {}
+  requestAnimationFrame(drawStatic);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-theme-btn]'); if (b) setTheme(b.dataset.themeBtn); });
+$('#followTog').addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-checked') !== 'true') setTheme('wallpaper'); else e.currentTarget.setAttribute('aria-checked', 'false'); });
+
+/* ---------- pager ---------- */
+const folio = $('#folio'), jump = $('#jump');
+pages.forEach((p, i) => {
+  folio.insertAdjacentHTML('beforeend', `<button data-idx="${i}">${pad(i + 1)}<span class="nm">${p.dataset.name}</span></button>`);
+  jump.insertAdjacentHTML('beforeend', `<option value="${p.id}">${pad(i + 1)} · ${p.dataset.name}</option>`);
+});
+let cur = 0;
+function go(i, instant) {
+  cur = Math.max(0, Math.min(pages.length - 1, i));
+  if (instant) track.classList.add('dragging');
+  track.style.transform = `translateX(${-cur * 1280}px)`;
+  if (instant) { track.offsetWidth; track.classList.remove('dragging'); }
+  pages.forEach((p, k) => p.classList.toggle('on', k === cur));
+  $$('button', folio).forEach((b, k) => b.setAttribute('aria-current', k === cur));
+  $('#mastNo').textContent = pad(cur + 1);
+  $('#mastSec').textContent = pages[cur].dataset.name;
+  $('#folioR').textContent = `page ${cur + 1} of ${pages.length}`;
+  jump.value = pages[cur].id;
+  frame.classList.toggle('night', pages[cur].id === 'ambient');
+  if (location.hash.slice(1) !== pages[cur].id) history.replaceState(null, '', '#' + pages[cur].id);
+  $$('.tile').forEach(t => t.classList.toggle('cur', t.dataset.page === pages[cur].id));
+}
+const goId = id => { const i = pages.findIndex(p => p.id === id); if (i >= 0) go(i); };
+folio.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.idx); });
+jump.addEventListener('change', () => goId(jump.value));
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+  if (e.key === 'Escape') closeSheet();
+});
+// swipe
+let sx = null, sy = 0, dx = 0, swiping = false;
+viewport.addEventListener('pointerdown', e => {
+  if (e.target.closest('.slider')) return;
+  sx = e.clientX; sy = e.clientY; dx = 0; swiping = false;
+});
+window.addEventListener('pointermove', e => {
+  if (sx === null) return;
+  dx = e.clientX - sx;
+  if (!swiping && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - sy)) { swiping = true; track.classList.add('dragging'); }
+  if (swiping) track.style.transform = `translateX(${-cur * 1280 + dx * .9}px)`;
+});
+window.addEventListener('pointerup', () => {
+  if (sx === null) return;
+  track.classList.remove('dragging');
+  if (swiping) { go(cur + (dx < -110 ? 1 : dx > 110 ? -1 : 0)); }
+  sx = null;
+  if (swiping) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, true), 50); }
+  swiping = false;
+});
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg) {
+  $('#toastTx').innerHTML = msg;
+  $('#toast').classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('show'), 2400);
+}
+
+/* ---------- approval overlay ---------- */
+const banner = $('#banner'), sheet = $('#sheet'), scrim = $('#scrim');
+const showBanner = () => banner.classList.add('show');
+function openSheet() { banner.classList.remove('show'); sheet.classList.add('show'); scrim.classList.add('show'); }
+function closeSheet() { sheet.classList.remove('show'); scrim.classList.remove('show'); }
+
+/* ---------- sessions ---------- */
+const CONV = {
+  webhook: { meta: 'orbit-api <span class="faint">·</span> tmux 2:1 <span class="faint">·</span> opus <span class="faint">·</span> 14 min', title: 'Fix flaky webhook tests' },
+  ledger: { meta: 'pocket-ledger <span class="faint">·</span> VS Code <span class="faint">·</span> opus <span class="faint">·</span> 26 min', title: 'Migrate ledger to the v2 schema' },
+};
+function showConv(btn) {
+  const key = btn.dataset.conv === 'cache' ? 'webhook' : btn.dataset.conv;
+  $$('.s-item[data-conv]').forEach(b => b.setAttribute('aria-selected', b === btn));
+  $$('.conv-body').forEach(b => b.hidden = b.dataset.body !== key);
+  $('#convMeta').innerHTML = CONV[key].meta;
+  $('#convTitle').textContent = CONV[key].title;
+  scrollConv();
+}
+function scrollConv() { $$('.conv-body').forEach(b => b.scrollTop = b.scrollHeight); }
+
+/* ---------- launch keys ---------- */
+const KEYPAGES = {
+  apps: [
+    { g: 'globe', l: 'Chrome', s: '23 tabs', open: 1 }, { g: 'vscode', l: 'VS Code', s: '3 windows', open: 1 },
+    { g: 'term', l: 'kitty', s: 'tmux · 4 panes', open: 1 }, { g: 'folder', l: 'Files', s: '~/code' },
+    { g: 'chat', l: 'WhatsApp', s: '2 unread', cnt: '2' }, { g: 'game', l: 'Discord', s: '#release-train', open: 1 },
+    { g: 'rec', l: 'OBS', s: 'Scene · Desk' }, { g: 'cone', l: 'VLC', s: 'Resume 31:04' },
+    { g: 'music', l: 'Music', s: 'Playing', open: 1 }, { g: 'note', l: 'Notes', s: 'Journal' },
+    { g: 'folder', l: 'Projects', s: 'Folder · 6 keys', t: 'folder', cnt: '6' }, { g: 'split', l: 'Split pane', s: 'Ctrl B %', t: 'macro' },
+    { g: 'link', l: 'localhost:3000', s: 'lumen-web', t: 'link' }, { g: 'clip', l: 'Clipboard', s: 'Send to laptop', t: 'macro' },
+    { add: 1 },
+  ],
+  dev: [
+    { g: 'code', l: 'orbit-api', s: 'Workspace · 3 apps', open: 1 }, { g: 'code', l: 'lumen-web', s: 'Workspace · 3 apps' },
+    { g: 'code', l: 'atlas-mobile', s: 'Workspace · 4 apps', open: 1 }, { g: 'code', l: 'pocket-ledger', s: 'Workspace · 2 apps' },
+    { g: 'spark', l: 'New session', s: 'Claude in tmux', t: 'macro' }, { g: 'check', l: 'Run tests', s: 'current project', t: 'macro' },
+    { g: 'branch', l: 'Pull all', s: '5 repos', t: 'macro' }, { g: 'refresh', l: 'Restart servers', s: '3 running', t: 'macro' },
+    { g: 'pr', l: 'My PRs', s: '4 open', t: 'link', cnt: '4' }, { g: 'server', l: 'Staging', s: 'ssh in kitty', t: 'macro' },
+    { g: 'kbd', l: 'Format file', s: 'Ctrl ⇧ I', t: 'macro' }, { g: 'search', l: 'Find in project', s: 'Ctrl ⇧ F', t: 'macro' },
+    { g: 'term', l: 'Logs', s: 'journalctl -f', t: 'macro' }, { g: 'web', l: 'API docs', s: ':4000/docs', t: 'link' }, { add: 1 },
+  ],
+  stream: [
+    { g: 'monitor', l: 'Scene: Desk', s: 'live now', open: 1 }, { g: 'window', l: 'Scene: Screen', s: 'display 1' },
+    { g: 'cam', l: 'Scene: Camera', s: 'full frame' }, { g: 'rec', l: 'Record', s: 'Idle', t: 'macro' },
+    { g: 'deploy', l: 'Go live', s: 'Not streaming', t: 'macro' }, { g: 'micoff', l: 'Mic', s: 'Muted in OBS', t: 'macro' },
+    { g: 'clock', l: 'Be right back', s: 'Scene', t: 'macro' }, { g: 'crop', l: 'Clip 30 s', s: 'Replay buffer', t: 'macro' },
+    { g: 'sliders', l: 'Audio mixer', s: 'OBS', t: 'macro' }, { g: 'note', l: 'Show notes', s: 'Markdown', t: 'link' },
+    { g: 'mute', l: 'Desktop audio', s: 'On' }, { g: 'bolt', l: 'Studio mode', s: 'Off' },
+    { g: 'chat', l: 'Chat', s: 'pop-out', t: 'link' }, { g: 'spark', l: 'Highlight', s: 'mark moment', t: 'macro' }, { add: 1 },
+  ],
+  links: [
+    { g: 'link', l: 'stg.lumen.test', s: 'lumen-web', t: 'link' }, { g: 'link', l: 'Grafana', s: 'orbit dashboards', t: 'link' },
+    { g: 'link', l: 'Issue board', s: 'This sprint', t: 'link' }, { g: 'link', l: 'Design file', s: 'Checkout v3', t: 'link' },
+    { g: 'mail', l: 'Mail', s: '3 unread', t: 'link', cnt: '3' }, { g: 'cal', l: 'Calendar', s: 'Today', t: 'link' },
+    { g: 'chart', l: 'Analytics', s: 'lumen-web', t: 'link' }, { g: 'web', l: 'Status page', s: 'all services', t: 'link' },
+    { g: 'note', l: 'Runbook', s: 'on-call', t: 'link' }, { g: 'folder', l: 'Downloads', s: 'Files' },
+    { add: 1 },
+  ],
+  folder: [
+    { g: 'chev', l: 'Back', s: 'to Apps', t: 'back' }, { g: 'folder', l: 'orbit-api', s: '~/code/orbit-api' },
+    { g: 'folder', l: 'lumen-web', s: '~/code/lumen-web' }, { g: 'folder', l: 'atlas-mobile', s: '~/code/atlas-mobile' },
+    { g: 'folder', l: 'pocket-ledger', s: '~/code/pocket-ledger' }, { g: 'folder', l: 'docs-site', s: '~/code/docs-site' },
+    { g: 'folder', l: 'dotfiles', s: '~/.config' },
+  ],
+};
+const keysEl = $('#keys');
+function renderKeys(id) {
+  keysEl.innerHTML = KEYPAGES[id].map((k, i) => k.add
+    ? `<button class="key add"><svg class="i" style="width:30px;height:30px"><use href="#i-plus"/></svg><span class="sub">Add a key</span></button>`
+    : `<button class="key ${k.t || ''}" data-key="${i}" data-kpage="${id}"><span class="gl"><svg class="i"><use href="#i-${k.g}"/></svg></span>${k.open ? '<span class="open"><span class="dot"></span>Open</span>' : k.cnt ? `<span class="cnt">${k.cnt}</span>` : ''}<span><span class="lb">${k.l}</span><span class="sub" style="display:block">${k.s}</span></span></button>`).join('');
+  if (id === 'folder') keysEl.firstElementChild.querySelector('svg').style.transform = 'scaleX(-1)';
+}
+renderKeys('apps');
+function pressKey(el) {
+  el.classList.add('pressed');
+  setTimeout(() => el.classList.remove('pressed'), 220);
+  const k = KEYPAGES[el.dataset.kpage][+el.dataset.key];
+  if (k.t === 'folder') return setTimeout(() => renderKeys('folder'), 200);
+  if (k.t === 'back') return setTimeout(() => renderKeys('apps'), 200);
+  const verb = k.t === 'macro' ? 'Sent' : k.t === 'link' ? 'Opened' : k.open ? 'Focused' : 'Opening';
+  toast(`${verb} <em>${k.l}</em> on kestrel`);
+}
+keysEl.addEventListener('pointerdown', e => { const k = e.target.closest('.key:not(.add)'); if (k) k.classList.add('pressed'); });
+keysEl.addEventListener('click', e => { const k = e.target.closest('.key:not(.add)'); if (k) pressKey(k); });
+$('.l-tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-kp]'); if (!b) return;
+  $$('[data-kp]').forEach(x => x.setAttribute('aria-selected', x === b));
+  const idx = $$('[data-kp]').indexOf(b);
+  $$('.l-tabs .pg i').forEach((d, k) => d.classList.toggle('on', k === idx));
+  $('.l-tabs .pg').firstChild.textContent = `Page ${idx + 1} of 4 `;
+  renderKeys(b.dataset.kp);
+});
+
+/* ---------- generic clicks ---------- */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); closeSheet(); goId(g.dataset.go); return; }
+  const s = e.target.closest('.s-item[data-conv]'); if (s) return showConv(s);
+  const sw = e.target.closest('[data-sw]'); if (sw) return sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') !== 'true');
+  const tg = e.target.closest('[data-tog]'); if (tg) return tg.setAttribute('aria-pressed', tg.getAttribute('aria-pressed') !== 'true');
+  const sg = e.target.closest('[data-seg]'); if (sg) { $$('[data-seg]', sg.parentNode).forEach(b => b.setAttribute('aria-pressed', b === sg)); return toast(`Output switched to <em>${sg.textContent.trim()}</em>`); }
+  const op = e.target.closest('.opt'); if (op) return $$('.opt').forEach(o => o.setAttribute('aria-checked', o === op));
+  const ck = e.target.closest('#checklist .chk'); if (ck) { ck.setAttribute('aria-checked', ck.getAttribute('aria-checked') !== 'true'); $('#chkCount').textContent = `${$$('#checklist .chk[aria-checked="true"]').length} of 8`; return; }
+  const sv = e.target.closest('.srv'); if (sv && !e.target.closest('.ibtn')) { $$('.srv').forEach(x => x.setAttribute('aria-selected', x === sv)); fillLogs(sv.dataset.srv); return; }
+  const tile = e.target.closest('.tile[data-page]'); if (tile) return goId(tile.dataset.page);
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'open-sheet') openSheet();
+  if (act === 'close-sheet') closeSheet();
+  if (act === 'banner-allow' || act === 'banner-deny') { banner.classList.remove('show'); toast(act === 'banner-allow' ? 'Allowed · Claude continues in <em>pocket-ledger</em>' : 'Denied · Claude will ask for another way'); }
+  if (act === 'sheet-decide') { closeSheet(); toast(`${a.dataset.v} · <em>pocket-ledger</em> continues`); }
+  if (act === 'decide') toast(`${a.dataset.v} · <em>pocket-ledger</em> continues`);
+  if (act === 'answer') toast('Answer sent to <em>lumen-web</em>');
+  if (act === 'allow-inline') { a.closest('.inline-ask').style.opacity = .4; toast('Allowed · the edit is being written'); }
+  if (act === 'demo-banner') { goId('home'); setTimeout(showBanner, 700); }
+  if (act === 'demo-session') { goId('sessions'); showConv($('.s-item[data-conv="ledger"]')); }
+  if (act === 'diff') a.querySelector('.diff').hidden = !a.querySelector('.diff').hidden;
+  if (act === 'play') $$('[data-act="play"] use').forEach(u => u.setAttribute('href', u.getAttribute('href') === '#i-pause' ? '#i-play' : '#i-pause'));
+  if (act === 'pomo') { paused = !paused; a.innerHTML = paused ? '<svg class="i"><use href="#i-play"/></svg>Resume' : '<svg class="i"><use href="#i-pause"/></svg>Pause'; }
+  if (act === 'ctl') { a.classList.add('pressed'); setTimeout(() => a.classList.remove('pressed'), 180); toast(a.dataset.msg); }
+  if (act === 'end') {
+    if (!a.classList.contains('confirm')) { a.classList.add('confirm'); a.textContent = 'Sure?'; setTimeout(() => { a.classList.remove('confirm'); a.textContent = 'End'; }, 3000); }
+    else { a.closest('.proc').classList.add('gone'); toast(`Ended <em>${a.closest('.proc').querySelector('b').textContent}</em>`); }
+  }
+  if (act === 'dismiss') { const n = a.closest('.nt'); n.classList.add('gone'); setTimeout(() => n.remove(), 400); }
+  if (act === 'mic') { a.style.color = a.style.color ? '' : 'var(--accent)'; toast(a.style.color ? 'Listening · speak to Claude' : 'Mic off'); }
+  if (act === 'stop') toast('Sent Esc to <em>orbit-api</em>');
+});
+
+/* ---------- planner ---------- */
+const EVENTS = [
+  [9.5, 10, 'Stand-up', '15 min'], [10, 12, 'Deep work: ledger sync', 'focus block', 'foc'],
+  [13, 13.75, 'Lunch', ''], [14, 15, 'Deep work: ledger sync', 'focus block 2', 'foc now'],
+  [15.5, 16.25, 'Design review', 'lumen-web checkout', 'now-next'], [17, 17.5, 'One-to-one with Mira', 'video'],
+  [18.5, 19.25, 'Climbing', 'Boulder Hall'],
+];
+const ag = $('#agenda');
+function hourY(h) { return (h - 9) / 10.6 * 100; }
+for (let h = 9; h <= 19; h++) ag.insertAdjacentHTML('beforeend', `<div class="ag-h" style="top:${hourY(h)}%">${pad(h)}:00</div>`);
+EVENTS.forEach(([a, b, t, s, c = '']) => ag.insertAdjacentHTML('beforeend', `<div class="ag-e ${c.includes('foc') ? 'foc' : ''} ${c.includes('now-next') ? 'now' : ''} ${b - a < 1 ? 'short' : ''}" style="top:calc(${hourY(a)}% + 1px);height:calc(${hourY(b) - hourY(a)}% - 2px)"><b>${t}</b>${s ? `<span>${s}</span>` : ''}</div>`));
+ag.insertAdjacentHTML('beforeend', '<div class="ag-now" id="agNow"></div>');
+const month = $('#month');
+['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(d => month.insertAdjacentHTML('beforeend', `<div class="dw">${d}</div>`));
+const evDays = [3, 8, 11, 15, 17, 22, 24, 29];
+const cells = [30, ...Array.from({ length: 31 }, (_, i) => i + 1), 1, 2, 3];
+cells.forEach((d, i) => {
+  const other = i === 0 || i > 31;
+  const we = i % 7 >= 5;
+  month.insertAdjacentHTML('beforeend', `<div class="d ${other ? 'o' : ''} ${we ? 'we' : ''} ${!other && d === 21 ? 't' : ''}">${d}${!other && evDays.includes(d) ? '<i></i>' : ''}</div>`);
+});
+
+/* ---------- overview tiles ---------- */
+const DESC = { home: 'Clock, weather, vitals', sessions: 'Claude Code, live', approval: 'Allow, deny, answer', usage: 'Limits and tokens', launch: 'Keys for the laptop', system: 'Live charts, processes', dev: 'Servers, git, CI', focus: 'Pomodoro, quiet', planner: 'Agenda, month, list', music: 'Player and mixer', feeds: 'Notifications, webhooks', ambient: 'Nightstand clock', overview: 'This page' };
+const tiles = $('#tiles');
+pages.forEach((p, i) => tiles.insertAdjacentHTML('beforeend', `<button class="tile" data-page="${p.id}"><span class="no">${pad(i + 1)}</span><span class="grip"><svg class="i"><use href="#i-grip"/></svg></span><span class="nm">${p.dataset.name}</span><span class="ds">${DESC[p.id]}</span></button>`));
+[['Workspaces', 'Open a project’s apps at once'], ['Clipboard', 'Copy here, paste there'], ['Network', 'Tailscale peers, speed'], ['World', 'Clocks for the team'], ['Markets', 'Rates and Hacker News']].forEach(([n, d]) =>
+  tiles.insertAdjacentHTML('beforeend', `<button class="tile new"><span class="no">new</span><span class="nm">${n}</span><span class="ds">${d}</span></button>`));
+tiles.addEventListener('pointerdown', e => { const t = e.target.closest('.tile'); if (t) t.classList.add('lift'); });
+window.addEventListener('pointerup', () => $$('.tile.lift').forEach(t => t.classList.remove('lift')));
+
+/* ---------- logs ---------- */
+const LOGS = {
+  orbit: [['g', 'POST /webhooks/pay 200 18 ms'], ['', 'GET /health 200 2 ms'], ['', 'GET /v1/orders?limit=20 200 41 ms'], ['y', 'warn  slow query orders_by_merchant 312 ms'], ['g', 'POST /webhooks/pay 200 22 ms'], ['', 'job settle-batch finished in 1.8 s'], ['', 'GET /v1/orders/8812 200 12 ms'], ['g', 'POST /v1/refunds 201 64 ms']],
+  lumen: [['', '○ compiling /checkout ...'], ['g', '✓ compiled /checkout in 812 ms'], ['', 'GET /checkout 200 in 96 ms'], ['', 'GET /api/slots 200 in 31 ms'], ['y', '⚠ image without width: /img/hero.jpg']],
+  atlas: [['', 'Android Bundled 1204 ms index.js (1532 modules)'], ['', 'LOG  sync: 3 queued'], ['g', 'LOG  sync: flushed 3 items'], ['y', 'WARN  VirtualizedList is slow to update']],
+  ledger: [['r', 'Error: relation "postings" does not exist'], ['', '    at Query.run (src/db/query.js:44:11)'], ['', '    at flush (src/sync/queue.js:43:9)'], ['r', 'process exited with code 1']],
+  docs: [['', 'server stopped at 12:10']],
+};
+let logKey = 'orbit', logN = 0;
+const logs = $('#logs');
+const t0 = (back = 0) => { const d = new Date(now().getTime() - back * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+function line(k, txt, isNew, back) { return `<div class="${isNew ? 'new' : ''}"><span class="tm">${t0(back)}</span><span class="${k}">${txt}</span></div>`; }
+function fillLogs(k) {
+  logKey = k; $('#logName').textContent = `${$(`.srv[data-srv="${k}"] .nm`).firstChild.textContent} · following`;
+  const L = LOGS[k], out = [];
+  for (let i = 0; i < 12; i++) { const [c, t] = L[i % L.length]; out.push(line(c, t, false, (12 - i) * 7 + (i * 3) % 5)); }
+  logs.innerHTML = out.join('');
+}
+
+/* ---------- demo clock ---------- */
+const start = new Date(2026, 11, 21, 14, 32, 8).getTime(), boot = Date.now();
+const now = () => new Date(start + (Date.now() - boot));
+fillLogs('orbit');
+
+/* ---------- charts ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function fit(svg) { const r = svg.getBoundingClientRect(); const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height)); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.removeAttribute('preserveAspectRatio'); return [w, h]; }
+function drawStatic() {
+  // seven days
+  const s7 = $('#chart7'); const [w, h] = fit(s7);
+  const D = [['Tue', 2.1, 1.0, .1], ['Wed', 2.8, 1.2, .2], ['Thu', 1.4, .6, .1], ['Fri', 3.1, 1.5, .2], ['Sat', .6, .3, 0], ['Sun', .2, .4, .1], ['Today', 2.2, 1.06, .16]];
+  const max = 5.2, top = 18, bot = h - 22, bw = Math.min(46, w / 7 * .42);
+  let out = '';
+  [0, .5, 1].forEach(f => { const y = bot - (bot - top) * f; out += `<line class="${f ? 'grid-d' : 'grid-l'}" x1="0" x2="${w}" y1="${y}" y2="${y}"/>`; });
+  D.forEach(([d, o, s, k], i) => {
+    const cx = (i + .5) * w / 7, x = cx - bw / 2; let y = bot; const sc = v => v / max * (bot - top);
+    const dim = i < 6 ? ' b-dim' : '';
+    [[k, 'b-ha'], [s, 'b-so'], [o, 'b-op']].forEach(([v, c]) => { const hh = sc(v); y -= hh; out += `<rect class="${c}${i < 6 ? '' : ''}" x="${x}" y="${y}" width="${bw}" height="${Math.max(0, hh - 1)}" ${i < 6 ? 'opacity=".72"' : ''}/>`; });
+    out += `<text class="v" x="${cx}" y="${y - 6}" text-anchor="middle">${(o + s + k).toFixed(1)}</text>`;
+    out += `<text class="${i === 6 ? 'today' : ''}" x="${cx}" y="${h - 4}" text-anchor="middle">${d}</text>`;
+  });
+  s7.innerHTML = out;
+  // by hour
+  const sh = $('#chartH'); const [W, H] = fit(sh);
+  const HV = [0, 0, 0, 0, 0, 0, 0, 20, 60, 180, 340, 520, 410, 160, 380, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const nowH = 14, mx = 560, t2 = 14, b2 = H - 22, step = W / 24;
+  out = `<line class="grid-l" x1="0" x2="${W}" y1="${b2}" y2="${b2}"/><line class="grid-d" x1="0" x2="${W}" y1="${b2 - (b2 - t2) / 2}" y2="${b2 - (b2 - t2) / 2}"/>`;
+  HV.forEach((v, i) => {
+    const x = i * step + step * .18, bw2 = step * .64, hh = v / mx * (b2 - t2);
+    if (i > nowH) out += `<rect class="b-f" x="${x}" y="${b2 - 3}" width="${bw2}" height="3"/>`;
+    else out += `<rect class="${i === nowH ? 'b-hn' : 'b-h'}" x="${x}" y="${b2 - hh}" width="${bw2}" height="${hh}" ${i === nowH ? '' : 'opacity=".78"'}/>`;
+    if (i % 6 === 0) out += `<text x="${x + bw2 / 2}" y="${H - 4}" text-anchor="middle">${pad(i)}</text>`;
+  });
+  out += `<text class="today" x="${nowH * step + step / 2}" y="${H - 4}" text-anchor="middle">now</text>`;
+  out += `<text class="v" x="${11 * step + step / 2}" y="${b2 - 520 / mx * (b2 - t2) - 5}" text-anchor="middle">520k</text>`;
+  sh.innerHTML = out;
+  drawLive();
+}
+// live series
+const series = {
+  cpu: Array.from({ length: 60 }, (_, i) => 20 + 8 * Math.sin(i / 5) + Math.random() * 8),
+  gpu: Array.from({ length: 60 }, (_, i) => 28 + 6 * Math.sin(i / 9) + Math.random() * 5),
+  mem: Array.from({ length: 60 }, (_, i) => 66 + i * .08 + Math.random() * 1.5),
+  down: Array.from({ length: 60 }, (_, i) => 3 + 2.5 * Math.abs(Math.sin(i / 7)) + Math.random()),
+  up: Array.from({ length: 60 }, () => .3 + Math.random() * .4),
+  ping: Array.from({ length: 60 }, (_, i) => 17 + 2 * Math.sin(i / 4) + Math.random() * 3),
+  disk: Array.from({ length: 60 }, (_, i) => 8 + 6 * Math.abs(Math.sin(i / 6)) + Math.random() * 3),
+};
+function path(arr, w, h, max, min = 0) {
+  return arr.map((v, i) => `${i ? 'L' : 'M'}${(i / (arr.length - 1) * w).toFixed(1)},${(h - 4 - (v - min) / (max - min) * (h - 10)).toFixed(1)}`).join('');
+}
+function lineChart(id, arr, max, opts = {}) {
+  const svg = $(id); if (!svg) return;
+  let [w, h] = svg.dataset.w ? [+svg.dataset.w, +svg.dataset.h] : fit(svg);
+  svg.dataset.w = w; svg.dataset.h = h;
+  const p = path(arr, w, h, max, opts.min || 0);
+  const last = p.split('L').pop().replace('M', '').split(',');
+  let g = `<line class="grid-l" x1="0" x2="${w}" y1="${h - .5}" y2="${h - .5}"/><line class="grid-d" x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}"/>`;
+  g += `<path class="${opts.area2 ? 'area2' : 'area'}" d="${p}L${w},${h}L0,${h}Z"/><path class="line ${opts.cls || ''}" d="${p}"/>`;
+  if (opts.second) { const p2 = path(opts.second, w, h, max); g += `<path class="line a2" d="${p2}"/>`; }
+  g += `<circle class="endpt" cx="${last[0]}" cy="${last[1]}" r="3.5"/>`;
+  svg.innerHTML = g;
+}
+function drawLive() {
+  $$('.sc svg').forEach(s => { delete s.dataset.w; });
+  lineChart('#lnCpu', series.cpu, 50);
+  lineChart('#lnGpu', series.gpu, 60, { cls: 'a2', area2: 1 });
+  lineChart('#lnMem', series.mem, 80, { min: 50, cls: 'ink' });
+  lineChart('#lnNet', series.down, 8, { cls: 'ink', second: series.up });
+  lineChart('#lnPing', series.ping, 30, { min: 6 });
+  lineChart('#lnDisk', series.disk, 30, { cls: 'ink' });
+}
+const coresEl = $('#cores');
+coresEl.innerHTML = Array.from({ length: 8 }, () => '<i></i>').join('');
+function tickSystem() {
+  const push = (k, v) => { series[k].push(v); series[k].shift(); };
+  const lastC = series.cpu[59];
+  push('cpu', Math.max(6, Math.min(70, lastC + (Math.random() - .5) * 10 + (24 - lastC) * .15)));
+  push('gpu', Math.max(10, Math.min(60, series.gpu[59] + (Math.random() - .5) * 6)));
+  push('mem', Math.max(60, Math.min(74, series.mem[59] + (Math.random() - .5) * .8)));
+  push('down', Math.max(.4, Math.min(7.5, series.down[59] + (Math.random() - .5) * 1.6)));
+  push('up', Math.max(.1, Math.min(1.2, series.up[59] + (Math.random() - .5) * .25)));
+  push('ping', Math.max(12, Math.min(30, series.ping[59] + (Math.random() - .5) * 3 + (18 - series.ping[59]) * .2)));
+  push('disk', Math.max(2, Math.min(26, series.disk[59] + (Math.random() - .5) * 5)));
+  $$('[data-cpu]').forEach(e => e.textContent = Math.round(series.cpu[59]));
+  $('[data-gpu]').textContent = Math.round(series.gpu[59]);
+  $('[data-down]').textContent = series.down[59].toFixed(1);
+  $('[data-up]').textContent = Math.round(series.up[59] * 1000 / 2.5);
+  $('[data-ping]').textContent = Math.round(series.ping[59]);
+  $$('i', coresEl).forEach(c => c.style.height = `${10 + Math.random() * Math.min(88, series.cpu[59] * 2.4)}%`);
+  if (pages[cur].id === 'system') drawLive();
+}
+
+/* ---------- 1 s tick ---------- */
+let pomo = 25 * 60 + 52, paused = false, runS = 12, downFor = 4 * 60 + 12, asked = 42, songT = 102, logTick = 0, c3 = 3;
+const fmtM = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+function tick() {
+  const d = now(), hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $$('[data-hm]').forEach(e => e.textContent = hm);
+  $$('[data-s]').forEach(e => e.textContent = pad(d.getSeconds()));
+  $('[data-ah]').textContent = pad(d.getHours()); $('[data-am]').textContent = pad(d.getMinutes());
+  const mins = d.getHours() * 60 + d.getMinutes();
+  const toMeet = 15 * 60 + 30 - mins;
+  $$('[data-cd]').forEach(e => e.textContent = `${toMeet} min`);
+  const toReset = 16 * 60 + 15 - mins;
+  $$('[data-reset]').forEach(e => e.textContent = `${Math.floor(toReset / 60)} h ${toReset % 60} min`);
+  const agNow = $('#agNow'); if (agNow) agNow.style.top = `${hourY(d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600)}%`;
+  if (!paused && pomo > 0) pomo--;
+  $('[data-pomo]').textContent = fmtM(pomo);
+  $('[data-pomobar]').style.width = `${(1 - pomo / (50 * 60)) * 100}%`;
+  runS++; $$('[data-run]').forEach(e => e.textContent = runS);
+  downFor++; $('[data-down-for]').textContent = `${Math.floor(downFor / 60)} min ${pad(downFor % 60)} s`;
+  asked++; $$('[data-asked]').forEach(e => e.textContent = asked < 60 ? `${asked} s` : `${Math.floor(asked / 60)} min ${pad(asked % 60)} s`);
+  songT = (songT + 1) % 258;
+  $$('[data-prog]').forEach(e => e.style.width = `${songT / 258 * 100}%`);
+  $$('[data-pt]').forEach(e => e.textContent = fmtM(songT));
+  $$('[data-pr]').forEach(e => e.textContent = fmtM(258 - songT));
+  c3 = c3 <= 1 ? 3 : c3 - 1; $('[data-count3]').textContent = c3;
+  if (++logTick % 2 === 0 && logKey !== 'docs') {
+    const L = LOGS[logKey], [c, t] = L[Math.floor(Math.random() * L.length)];
+    logs.insertAdjacentHTML('beforeend', line(c, t, true));
+    while (logs.children.length > 14) logs.firstElementChild.remove();
+  }
+  tickSystem();
+}
+
+/* ---------- boot ---------- */
+let saved; try { saved = localStorage.getItem('cd-editorial-theme'); } catch (e) {}
+const qs = new URLSearchParams(location.search);
+setTheme(qs.get('theme') || saved || 'wallpaper');
+const hash = location.hash.slice(1);
+const startId = hash.replace(/-(sheet|ledger|banner)$/, '') || 'home';
+go(Math.max(0, pages.findIndex(p => p.id === startId)), true);
+if (hash === 'home-sheet') { sheet.style.transition = 'none'; scrim.style.transition = 'none'; openSheet(); }
+if (hash === 'home-banner') { banner.style.transition = 'none'; showBanner(); }
+if (hash === 'sessions-ledger') showConv($('.s-item[data-conv="ledger"]'));
+tick();
+setInterval(tick, 1000);
+document.fonts.ready.then(() => { drawStatic(); scrollConv(); });
+drawStatic(); scrollConv();
+if (!hash || hash === 'home') setTimeout(showBanner, 9000);
+// a quiet key-press demo on the Launch page
+setInterval(() => {
+  if (reduced || pages[cur].id !== 'launch') return;
+  const ks = $$('.key:not(.add)', keysEl); const k = ks[Math.floor(Math.random() * Math.min(10, ks.length))];
+  if (k) { k.classList.add('pressed'); setTimeout(() => k.classList.remove('pressed'), 260); }
+}, 5200);
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== pages[cur].id) goId(id); });
+})();
+</script>
+</body>
+</html>

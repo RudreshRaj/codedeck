@@ -1,0 +1,54 @@
+/* Launch: the sheets for adding and editing keys and pages */
+.lk-over{position:absolute;inset:-8px;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:30px;
+  background:color-mix(in oklab,var(--crust) 46%,transparent);animation:lkFade .25s var(--ease)}
+.lk-sheet{width:900px;max-height:100%;display:flex;flex-direction:column;border-radius:34px;padding:22px 24px 20px;
+  background:linear-gradient(170deg,color-mix(in oklab,var(--surface1) 86%,transparent),color-mix(in oklab,var(--surface0) 82%,transparent));
+  border:1px solid var(--line-2);backdrop-filter:blur(40px) saturate(170%);box-shadow:inset 0 1px 0 var(--sheen),0 30px 80px -30px color-mix(in oklab,var(--crust) 85%,transparent);
+  animation:lkRise .35s var(--ease)}
+@keyframes lkFade{from{opacity:0}}
+@keyframes lkRise{from{opacity:0;transform:translateY(24px)}}
+.lk-sh-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lk-sh-h h2{font-size:20px;font-weight:650;letter-spacing:-.01em;flex:1}
+.lk-sh-b{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:2px 2px 6px}
+.lk-sh-f{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.lk-grow{flex:1}
+.lk-err{margin-top:10px;font-size:13.5px;font-weight:600;color:var(--danger)}
+
+.lk-row{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.lk-rl{font-size:13.5px;font-weight:600;color:var(--subtext0);padding-top:11px}
+.lk-rc{min-width:0;display:flex;flex-direction:column;gap:10px}
+.lk-in{flex:none;min-height:44px;height:44px;padding:0 18px;border-radius:99px;width:100%}
+.lk-hint{font-size:12.5px;color:var(--overlay1);display:flex;align-items:center;gap:6px}
+.lk-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn.lk-on{background:var(--a-tint);border-color:var(--a-line);color:var(--accent)}
+.btn:disabled{opacity:.45}
+
+.lk-glyphs{display:flex;flex-wrap:wrap;gap:6px}
+.lk-glyph{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--wash);border:1px solid var(--line);color:var(--subtext1)}
+.lk-glyph.lk-own{width:auto;padding:0 12px;font-size:12.5px;font-weight:600}
+.lk-glyph.lk-on{background:var(--a-tint);border-color:var(--a-line);color:var(--accent)}
+.lk-tones{display:flex;gap:10px}
+.lk-tone{width:34px;height:34px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
+.lk-tone.lk-on{border-color:var(--text)}
+
+.lk-apps{display:flex;flex-direction:column;gap:10px}
+.lk-app-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:196px}
+.lk-app{display:flex;align-items:center;gap:9px;height:44px;padding:0 10px;border-radius:14px;background:var(--wash);border:1px solid var(--line);font-size:13px;font-weight:600;min-width:0}
+.lk-app img,.lk-noimg{width:26px;height:26px;flex:none;object-fit:contain}
+.lk-app.lk-on{background:var(--a-tint);border-color:var(--a-line);color:var(--accent)}
+
+.lk-combo{display:flex;flex-direction:column;gap:10px}
+.lk-key-in{width:70px;text-align:center;padding:0;font:600 15px var(--mono)}
+.lk-keys .btn{font-family:var(--mono);font-size:12.5px}
+
+.lk-steps{display:flex;flex-direction:column;gap:8px}
+.lk-step{display:flex;align-items:center;gap:10px;height:46px;padding:0 6px 0 12px;border-radius:14px;background:var(--wash);border:1px solid var(--line);font-size:14px;font-weight:550}
+.lk-step .ell{flex:1;min-width:0}
+.lk-n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--a-tint);color:var(--accent);font-size:12.5px;font-weight:700;flex:none}
+.lk-newstep{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:18px;border:1px dashed var(--line-2)}
+.lk-newstep>.btn{align-self:flex-start}
+
+.lk-preview{display:flex;align-items:center;gap:16px}
+.lk-preview b{display:block;font-size:16px;font-weight:650}
+.lk-preview small{font-size:13px;color:var(--subtext0)}
+.key.lk-mini{width:96px;height:96px;flex:none;border-radius:24px}

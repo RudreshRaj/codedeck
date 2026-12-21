@@ -1,0 +1,33 @@
+/* The palette before the laptop's arrives (Catppuccin Mocha roles), and the pairing screen's needs */
+:root {
+  --crust: #11111b;
+  --mantle: #181825;
+  --base: #1e1e2e;
+  --surface0: #313244;
+  --surface1: #45475a;
+  --surface2: #585b70;
+  --overlay0: #6c7086;
+  --overlay1: #7f849c;
+  --subtext0: #a6adc8;
+  --subtext1: #bac2de;
+  --text: #cdd6f4;
+  --accent: #cba6f7;
+  --accent-soft: #b4befe;
+  --accent-2: #89b4fa;
+  --ok: #a6e3a1;
+  --warn: #f9e2af;
+  --danger: #f38ba8;
+  --on-accent: var(--crust);
+  --knob: var(--text);
+  --aur: 0.48;
+  --glass-a: 40%;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--crust);
+  color: var(--text);
+  font-family: 'Inter Variable', system-ui, sans-serif;
+}

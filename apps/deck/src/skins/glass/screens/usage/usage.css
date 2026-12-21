@@ -1,0 +1,50 @@
+.usage{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:228px 194px 1fr;gap:16px;height:100%}
+.u5{grid-column:span 4;display:flex;flex-direction:column}
+.u5 .b{display:flex;gap:22px;align-items:center;flex:1}
+.u5 .c{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.u5 .c b{font-size:40px;font-weight:220;letter-spacing:-.04em;line-height:1}
+.u5 .c span{font-size:12.5px;color:var(--subtext0);margin-top:4px}
+.u5 .kvs{display:flex;flex-direction:column;gap:12px;flex:1}
+.u5 .kvs div{font-size:13px;color:var(--subtext0)}
+.u5 .kvs b{display:block;font-size:19px;color:var(--text);font-weight:500;letter-spacing:-.01em}
+.uw{grid-column:span 3;display:flex;flex-direction:column}
+.bignum{font-size:52px;font-weight:220;letter-spacing:-.045em;line-height:1}
+.bignum small{font-size:18px;color:var(--subtext0);letter-spacing:0;font-weight:400;margin-left:4px}
+.uf{grid-column:span 5;display:flex;flex-direction:column}
+.uf h3{font-size:23px;font-weight:450;letter-spacing:-.02em;line-height:1.25}
+.uf h3 em{font-style:normal;color:var(--accent-2);font-weight:600}
+.ut{grid-column:span 3;display:flex;flex-direction:column}
+.ut .row{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line)}
+.ut .row:first-of-type{border-top:0;padding-top:0}
+.ut .row span{font-size:13px;color:var(--subtext0)}
+.ut .row b{font-size:32px;font-weight:250;letter-spacing:-.03em}
+.ut .tk{flex:none;height:38px;align-items:center;border-top:1px solid var(--line);font-size:14px}
+.ut .row b small{font-size:13px;color:var(--ok);font-weight:550;letter-spacing:0;margin-left:6px}
+.u7{grid-column:span 5;display:flex;flex-direction:column}
+.uh{grid-column:span 4;display:flex;flex-direction:column}
+.um2{grid-column:span 3;display:flex;flex-direction:column}
+.uproj{grid-column:span 5;display:flex;flex-direction:column}
+.prj{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:14px;font-size:14px;height:28px;flex:none}
+.prj .bar{height:8px}
+.prj .q{text-align:right;color:var(--subtext1);font-weight:550}
+.ua{grid-column:span 4;display:flex;flex-direction:column}
+.acc-r{display:grid;grid-template-columns:36px 1fr 92px;gap:12px;align-items:center;padding:5px 10px;border-radius:18px;margin:0 -10px}
+.acc-r.on{background:var(--wash);box-shadow:inset 0 0 0 1px var(--line)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:15px}
+.acc-r .n{font-size:14.5px;font-weight:600}
+.acc-r .n small{display:block;font-size:12.5px;color:var(--subtext0);font-weight:450}
+.acc-r .bb{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--subtext0);text-align:right}
+
+
+.usage>.card{min-height:0;overflow:hidden}
+.u-wait{font-size:14px;margin-top:10px}
+.uw-bar{margin:14px 0 10px;height:8px}
+.uw .kv,.ut .kv{font-size:13px}
+.uw-spend{margin-top:auto;margin-bottom:8px}
+.uf-five{color:var(--subtext0);font-size:16px}
+.uf-chart{height:88px;margin-top:auto;flex:none}
+.ut .row b small.down{color:var(--subtext0)}
+.u7 .chart,.uh .chart{flex:1;min-height:0}
+.ua .bignum{font-size:40px;margin:4px 0 12px}
+.ua .aw{font-size:13px;margin-bottom:7px}
+.ua .aw+.bar{margin-bottom:12px}

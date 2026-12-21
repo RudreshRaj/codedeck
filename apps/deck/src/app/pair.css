@@ -1,0 +1,34 @@
+.pair {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.pair h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.pair p {
+  max-width: 34ch;
+  color: var(--subtext0);
+  line-height: 1.55;
+}
+
+.pair code {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--surface1) 55%, transparent);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.9em;
+}
+
+.pair-error {
+  color: var(--danger) !important;
+}

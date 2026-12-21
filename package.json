@@ -1,0 +1,30 @@
+{
+  "name": "codedeck",
+  "private": true,
+  "description": "A desk deck for an Android tablet: watch, answer and steer every Claude Code session on your laptop, plus usage, music, focus, planner and launch keys",
+  "license": "MIT",
+  "author": "Rudresh Raj",
+  "repository": "github:RudreshRaj/codedeck",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "start": "npm run build -w @codedeck/deck && npm run start -w @codedeck/daemon",
+    "daemon": "npm run start -w @codedeck/daemon",
+    "pair": "npm run pair -w @codedeck/daemon",
+    "devices": "npm run devices -w @codedeck/daemon",
+    "dev:deck": "npm run dev -w @codedeck/deck",
+    "build": "npm run build -w @codedeck/deck",
+    "connect": "npm run connect -w @codedeck/daemon",
+    "hooks": "npm run hooks -w @codedeck/daemon",
+    "tablet": "npm run tablet -w @codedeck/daemon",
+    "dictation:install": "uv venv -q ~/.local/share/codedeck/whisper && VIRTUAL_ENV=~/.local/share/codedeck/whisper uv pip install -q faster-whisper",
+    "demo": "npm run build -w @codedeck/deck && node apps/daemon/src/demo.js",
+    "record": "node scripts/record-demo.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

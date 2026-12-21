@@ -1,0 +1,19 @@
+{
+  "name": "@codedeck/daemon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "pair": "node src/cli.js pair",
+    "devices": "node src/cli.js devices",
+    "connect": "node src/cli.js connect",
+    "hooks": "node src/cli.js hooks",
+    "tablet": "node src/cli.js tablet"
+  },
+  "dependencies": {
+    "@codedeck/protocol": "*",
+    "qrcode-terminal": "^0.12.0",
+    "ws": "^8.18.0"
+  }
+}

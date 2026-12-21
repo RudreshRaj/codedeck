@@ -1,0 +1,81 @@
+.md {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.md > * + * {
+  margin-top: 0.7em;
+}
+
+.md code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--well);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+.md-code {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.md-code code {
+  background: none;
+  padding: 0;
+}
+
+.md-h {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 1em;
+}
+
+.md-list {
+  padding-left: 1.3em;
+}
+
+.md-list .md-list {
+  margin-top: 0.25em;
+}
+
+.md-list li + li {
+  margin-top: 0.25em;
+}
+
+.md-quote {
+  border-left: 2px solid var(--accent);
+  padding-left: 10px;
+  color: var(--subtext0);
+}
+
+.md-link {
+  color: var(--accent);
+}
+
+.md-table-wrap {
+  overflow-x: auto;
+}
+
+.md-table {
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.md-table th,
+.md-table td {
+  text-align: left;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.md-table th {
+  color: var(--subtext0);
+  font-weight: 600;
+}

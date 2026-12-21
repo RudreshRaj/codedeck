@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="wallpaper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeDeck · Instrument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Doto:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ---------- palettes ---------- */
+:root, [data-theme="wallpaper"] {
+  --crust:#171014; --mantle:#20161c; --base:#281c22; --surface0:#3d2f37; --surface1:#47343e; --surface2:#53444c;
+  --overlay0:#685760; --overlay1:#7d6c75; --subtext0:#a8949e; --subtext1:#bda7b2; --text:#e8cfdc;
+  --accent:#f39fcf; --accent-soft:#eeb3d3; --accent-2:#e1a263;
+  --ok:#9fd8a0; --warn:#f2c46b; --danger:#ff7a8a;
+}
+[data-theme="mocha"] {
+  --crust:#11111b; --mantle:#181825; --base:#1e1e2e; --surface0:#313244; --surface1:#45475a; --surface2:#585b70;
+  --overlay0:#6c7086; --overlay1:#7f849c; --subtext0:#a6adc8; --subtext1:#bac2de; --text:#cdd6f4;
+  --accent:#cba6f7; --accent-soft:#b4befe; --accent-2:#89b4fa;
+  --ok:#a6e3a1; --warn:#f9e2af; --danger:#f38ba8;
+}
+[data-theme="phosphor"] {
+  --crust:#0a1311; --mantle:#0f1b18; --base:#13211e; --surface0:#1e332f; --surface1:#27423d; --surface2:#33524c;
+  --overlay0:#4a6a63; --overlay1:#60827a; --subtext0:#8eb0a7; --subtext1:#a9c8bf; --text:#d6efe7;
+  --accent:#5fe3b2; --accent-soft:#a1f0d2; --accent-2:#f2b45a;
+  --ok:#8edb6a; --warn:#f2c94e; --danger:#ff6f61;
+}
+[data-theme="bench"] {
+  --crust:#cbc6bc; --mantle:#d8d4cb; --base:#e1ddd4; --surface0:#efece6; --surface1:#f7f5f0; --surface2:#fdfcf9;
+  --overlay0:#a39d92; --overlay1:#8a8479; --subtext0:#6d685f; --subtext1:#57534b; --text:#26241f;
+  --accent:#e4541c; --accent-soft:#f08b5e; --accent-2:#2f6bd0;
+  --ok:#3c9447; --warn:#c08400; --danger:#d1372a;
+}
+
+/* ---------- derived ---------- */
+:root {
+  --panel: color-mix(in oklab, var(--base) 70%, var(--surface0));
+  --panel-2: color-mix(in oklab, var(--base) 45%, var(--surface0));
+  --well: color-mix(in oklab, var(--crust) 82%, var(--base));
+  --line: color-mix(in oklab, var(--overlay0) 45%, transparent);
+  --hair: color-mix(in oklab, var(--overlay0) 26%, transparent);
+  --hl: color-mix(in oklab, var(--text) 9%, transparent);
+  --shade: color-mix(in oklab, var(--crust) 80%, transparent);
+  --ghost: color-mix(in oklab, var(--text) 7%, transparent);
+  --glow: color-mix(in oklab, var(--accent) 60%, transparent);
+  --key-top: color-mix(in oklab, var(--surface1) 88%, var(--text));
+  --key-bot: var(--surface0);
+  --key-edge: color-mix(in oklab, var(--crust) 70%, var(--surface0));
+  --r-mod: 10px; --r-key: 9px; --r-sm: 5px;
+  --f-ui: "Barlow", system-ui, sans-serif;
+  --f-lbl: "Barlow Semi Condensed", "Barlow", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  --f-dot: "Doto", "JetBrains Mono", monospace;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+[data-theme="bench"] { --key-top: var(--surface2); --key-bot: var(--surface0); --key-edge: color-mix(in oklab, var(--overlay0) 70%, var(--base)); --ghost: color-mix(in oklab, var(--text) 6%, transparent); --well: color-mix(in oklab, var(--crust) 70%, var(--mantle)); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--crust); color: var(--text); font-family: var(--f-ui); font-size: 16px;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow: hidden;
+  transition: background .5s;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i.s { width: 16px; height: 16px; } svg.i.l { width: 30px; height: 30px; stroke-width: 1.6; } svg.i.xl { width: 40px; height: 40px; stroke-width: 1.5; }
+.fill { fill: currentColor; stroke: none; }
+.mono { font-family: var(--f-mono); }
+.dim { color: var(--subtext0); } .faint { color: var(--overlay1); }
+.acc { color: var(--accent); } .acc2 { color: var(--accent-2); } .okc { color: var(--ok); } .warnc { color: var(--warn); } .dangerc { color: var(--danger); }
+
+/* ---------- control strip (outside device) ---------- */
+#strip {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 18px;
+  padding: 0 22px; font-family: var(--f-lbl); font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--subtext0); border-bottom: 1px solid var(--hair); background: var(--crust); z-index: 50;
+}
+#strip .brand { color: var(--text); font-weight: 700; letter-spacing: .2em; display: flex; align-items: center; gap: 10px; }
+#strip .brand small { color: var(--overlay1); font-weight: 600; letter-spacing: .12em; }
+#strip select, #strip .tbtn {
+  font: 600 12px var(--f-lbl); letter-spacing: .1em; text-transform: uppercase; color: var(--text);
+  background: var(--mantle); border: 1px solid var(--line); border-radius: 6px; height: 32px; padding: 0 10px;
+}
+#strip .themes { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+#strip .tbtn { display: flex; align-items: center; gap: 7px; }
+#strip .tbtn i { width: 12px; height: 12px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px var(--hl); }
+#strip .tbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#strip .hint { color: var(--overlay1); }
+
+/* ---------- device ---------- */
+#stage { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; display: grid; place-items: center; }
+#device {
+  width: 1280px; height: 800px; position: relative; overflow: hidden; border-radius: 14px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--overlay0) 22%, transparent) 1px, transparent 1.4px) 0 0 / 16px 16px,
+    var(--base);
+  box-shadow: 0 0 0 1px var(--hair), 0 0 0 8px var(--mantle), 0 0 0 9px var(--line), 0 30px 80px -20px #0008;
+  transform-origin: center; flex: none;
+}
+.sbar {
+  position: absolute; inset: 0 0 auto 0; height: 36px; display: flex; align-items: center; padding: 0 16px; gap: 14px;
+  font: 600 12px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--subtext0);
+  border-bottom: 1px solid var(--hair); background: color-mix(in oklab, var(--mantle) 70%, transparent); z-index: 5;
+}
+.sbar .logo { color: var(--text); font-weight: 700; letter-spacing: .24em; display: flex; align-items: center; gap: 8px; }
+.sbar .logo b { font-weight: 700; color: var(--accent); }
+.sbar .model { color: var(--overlay1); }
+.sbar .pgname { position: absolute; left: 50%; transform: translateX(-50%); color: var(--text); display: flex; gap: 10px; align-items: center; }
+.sbar .pgname .n { color: var(--accent); font-family: var(--f-mono); letter-spacing: 0; }
+.sbar .right { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+.sbar .ind { display: flex; align-items: center; gap: 6px; }
+.sbar .clk { font-family: var(--f-mono); letter-spacing: .02em; color: var(--text); font-weight: 500; font-size: 13px; }
+
+.viewport { position: absolute; top: 36px; bottom: 44px; left: 0; right: 0; overflow: hidden; touch-action: pan-y; }
+.track { display: flex; height: 100%; will-change: transform; }
+.track.anim { transition: transform .48s var(--ease); }
+.page { width: 1280px; height: 720px; flex: none; padding: 12px; position: relative; overflow: hidden; }
+
+.selector {
+  position: absolute; inset: auto 0 0 0; height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px;
+  border-top: 1px solid var(--hair); background: color-mix(in oklab, var(--mantle) 70%, transparent); z-index: 5;
+}
+.selector button {
+  height: 44px; min-width: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  font: 500 10px var(--f-mono); color: var(--overlay1);
+}
+.selector button .d { width: 22px; height: 4px; border-radius: 2px; background: var(--surface1); transition: background .3s, box-shadow .3s; }
+.selector button.on { color: var(--accent); }
+.selector button.on .d { background: var(--accent); box-shadow: 0 0 8px var(--glow); }
+.selector .lbl-l, .selector .lbl-r { position: absolute; font: 600 11px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); }
+.selector .lbl-l { left: 16px; } .selector .lbl-r { right: 16px; display: flex; gap: 8px; align-items: center; }
+
+/* ---------- modules ---------- */
+.grid { display: grid; gap: 10px; height: 100%; }
+.mod {
+  position: relative; background: linear-gradient(180deg, var(--panel-2), var(--panel) 60px);
+  border-radius: var(--r-mod); padding: 14px 16px;
+  box-shadow: inset 0 1px 0 var(--hl), inset 0 0 0 1px color-mix(in oklab, var(--surface0) 60%, transparent), 0 1px 0 var(--shade), 0 10px 24px -14px var(--shade);
+  min-width: 0; min-height: 0; overflow: hidden;
+}
+.mod.screws::after {
+  content: ""; position: absolute; inset: 6px; pointer-events: none;
+  background:
+    radial-gradient(circle, var(--surface2) 1.6px, transparent 2.3px) left top / 7px 7px no-repeat,
+    radial-gradient(circle, var(--surface2) 1.6px, transparent 2.3px) right top / 7px 7px no-repeat,
+    radial-gradient(circle, var(--surface2) 1.6px, transparent 2.3px) left bottom / 7px 7px no-repeat,
+    radial-gradient(circle, var(--surface2) 1.6px, transparent 2.3px) right bottom / 7px 7px no-repeat;
+}
+.mod.flat { background: transparent; box-shadow: none; padding: 0; }
+.lbl {
+  font: 600 12px/1 var(--f-lbl); letter-spacing: .18em; text-transform: uppercase; color: var(--subtext0);
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  text-shadow: 0 1px 0 color-mix(in oklab, var(--text) 6%, transparent), 0 -1px 0 var(--shade);
+}
+.lbl .n { font-family: var(--f-mono); font-weight: 500; letter-spacing: 0; color: var(--overlay1); font-size: 11px; }
+.lbl .rule { flex: 1; height: 1px; background: var(--hair); min-width: 12px; }
+.lbl .r { color: var(--overlay1); letter-spacing: .12em; }
+.head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.head .lbl { flex: 1; }
+.well {
+  background: var(--well); border-radius: 7px;
+  box-shadow: inset 0 2px 6px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--crust) 60%, transparent), 0 1px 0 var(--hl);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 4px;
+  font: 600 11px var(--f-lbl); letter-spacing: .12em; text-transform: uppercase; color: var(--subtext1);
+  background: var(--surface0); box-shadow: inset 0 0 0 1px var(--hair); white-space: nowrap;
+}
+.chip.acc { color: var(--accent); background: color-mix(in oklab, var(--accent) 12%, var(--surface0)); }
+.chip.warn { color: var(--warn); background: color-mix(in oklab, var(--warn) 12%, var(--surface0)); }
+.chip.danger { color: var(--danger); background: color-mix(in oklab, var(--danger) 12%, var(--surface0)); }
+.chip.ok { color: var(--ok); background: color-mix(in oklab, var(--ok) 12%, var(--surface0)); }
+
+/* ---------- LEDs ---------- */
+.led { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; background: var(--surface2);
+  box-shadow: inset 0 1px 1px var(--shade); }
+.led.on, .led.acc { --c: var(--accent); }
+.led.ok { --c: var(--ok); } .led.warn { --c: var(--warn); } .led.danger { --c: var(--danger); } .led.a2 { --c: var(--accent-2); }
+.led[class*=" "]:not(.off) { background: radial-gradient(circle at 35% 35%, color-mix(in oklab, var(--c) 40%, var(--surface2)), var(--c) 60%); box-shadow: 0 0 6px color-mix(in oklab, var(--c) 70%, transparent), 0 0 14px color-mix(in oklab, var(--c) 35%, transparent); }
+.led.lg { width: 11px; height: 11px; }
+.blink { animation: blink 1.2s steps(1) infinite; }
+.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* ---------- keys ---------- */
+.key {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px;
+  border-radius: var(--r-key); color: var(--text); padding: 0 14px;
+  font: 600 13px var(--f-lbl); letter-spacing: .12em; text-transform: uppercase;
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text) 16%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--crust) 30%, transparent),
+              0 4px 0 var(--key-edge), 0 6px 10px -3px var(--shade);
+  transform: translateY(0); transition: transform .07s, box-shadow .07s, background .2s; margin-bottom: 4px;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.key:active, .key.pressed { transform: translateY(3px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text) 10%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--crust) 30%, transparent), 0 1px 0 var(--key-edge), 0 2px 4px -2px var(--shade); }
+.key.accent { color: var(--crust); background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 82%, var(--text)), var(--accent));
+  --key-edge: color-mix(in oklab, var(--accent) 50%, var(--crust)); }
+[data-theme="bench"] .key.accent { color: var(--surface2); }
+.key.danger { color: var(--danger); }
+.key.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 0; }
+.key.ghost:active { transform: none; background: var(--surface0); }
+.key.sq { padding: 0; width: 48px; }
+.key.sm { min-height: 36px; font-size: 11px; padding: 0 10px; }
+.key .kled { position: absolute; top: 8px; right: 8px; }
+
+/* segmented switch */
+.seg-sw { display: inline-flex; padding: 3px; gap: 3px; border-radius: 8px; }
+.seg-sw button { height: 34px; padding: 0 12px; border-radius: 6px; font: 600 11px var(--f-lbl); letter-spacing: .14em; text-transform: uppercase; color: var(--subtext0); display: flex; gap: 6px; align-items: center; }
+.seg-sw button.on { color: var(--text); background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: inset 0 1px 0 var(--hl), 0 2px 0 var(--key-edge); }
+.seg-sw button.on .led { --c: var(--accent); }
+
+/* toggle switch */
+.tog { width: 58px; height: 30px; border-radius: 15px; position: relative; flex: none; cursor: pointer; }
+.tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: inset 0 1px 0 var(--hl), 0 2px 4px var(--shade); transition: transform .25s var(--ease); }
+.tog.on { background: color-mix(in oklab, var(--accent) 30%, var(--well)); }
+.tog.on::after { transform: translateX(28px); }
+.tog::before { content: ""; position: absolute; left: 12px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; box-shadow: 0 0 6px var(--glow); transition: opacity .2s; }
+.tog.on::before { opacity: 1; }
+
+/* meters */
+.ladder { display: flex; flex-direction: column-reverse; gap: 3px; }
+.ladder i { display: block; height: 6px; border-radius: 1.5px; background: var(--ghost); transition: background .25s, box-shadow .25s; }
+.ladder i.on { background: var(--accent); box-shadow: 0 0 6px var(--glow); }
+.ladder i.on.w { background: var(--warn); box-shadow: 0 0 6px color-mix(in oklab, var(--warn) 50%, transparent); }
+.ladder i.on.d { background: var(--danger); box-shadow: 0 0 6px color-mix(in oklab, var(--danger) 50%, transparent); }
+.hbar { display: flex; gap: 2px; height: 12px; }
+.hbar i { flex: 1; border-radius: 1.5px; background: var(--ghost); }
+.hbar i.on { background: var(--accent); box-shadow: 0 0 5px color-mix(in oklab, var(--accent) 45%, transparent); }
+.hbar i.on.a2 { background: var(--accent-2); box-shadow: 0 0 5px color-mix(in oklab, var(--accent-2) 45%, transparent); }
+.hbar i.on.w { background: var(--warn); } .hbar i.on.d { background: var(--danger); }
+.hbar i.mark { background: var(--text); box-shadow: none; }
+.prog { height: 6px; border-radius: 3px; background: var(--well); position: relative; overflow: hidden; box-shadow: inset 0 1px 2px var(--shade); }
+.prog b { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; box-shadow: 0 0 8px var(--glow); }
+
+/* seven-seg */
+.seg { display: block; overflow: visible; }
+.seg .off { fill: var(--ghost); }
+.seg .on { fill: var(--sc, var(--accent)); filter: drop-shadow(0 0 5px color-mix(in oklab, var(--sc, var(--accent)) 55%, transparent)); }
+.dot { font-family: var(--f-dot); font-weight: 900; letter-spacing: .02em; }
+
+/* typographic */
+.big { font: 600 30px/1.05 var(--f-ui); letter-spacing: -.01em; }
+.h2 { font: 600 20px/1.2 var(--f-ui); }
+.h3 { font: 600 16px/1.25 var(--f-ui); }
+.sub { font: 500 14px/1.35 var(--f-ui); color: var(--subtext0); }
+.num { font: 500 15px var(--f-mono); }
+.tiny { font: 500 12px var(--f-mono); color: var(--overlay1); }
+.row { display: flex; align-items: center; gap: 10px; }
+.col { display: flex; flex-direction: column; }
+.sp { flex: 1; }
+.trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sep { height: 1px; background: var(--hair); margin: 10px 0; }
+
+/* toast */
+#toast { position: absolute; left: 50%; bottom: 60px; transform: translate(-50%, 30px); opacity: 0; z-index: 30; pointer-events: none;
+  display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 10px; font: 600 14px var(--f-ui);
+  background: var(--surface0); box-shadow: inset 0 1px 0 var(--hl), 0 12px 30px -8px var(--shade), 0 0 0 1px var(--line); transition: transform .35s var(--ease), opacity .35s; }
+#toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* incoming banner */
+#banner { position: absolute; top: 44px; left: 50%; width: 760px; transform: translate(-50%, -220px); z-index: 20; visibility: hidden;
+  transition: transform .55s cubic-bezier(.2,1.25,.3,1), visibility 0s .55s; }
+#banner.show { transform: translate(-50%, 0); visibility: visible; transition: transform .55s cubic-bezier(.2,1.25,.3,1); }
+#banner .mod { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 18px; box-shadow: inset 0 1px 0 var(--hl), 0 0 0 1px color-mix(in oklab, var(--warn) 50%, transparent), 0 20px 40px -10px var(--shade); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2M12.5 15H17"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+<symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z"/></symbol>
+<symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" class="fill"/></symbol>
+<symbol id="i-cone" viewBox="0 0 24 24"><path d="M10 4h4l4.5 14h-13z"/><path d="M8 11h8M3.5 20h17"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" class="fill"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" class="fill"/><rect x="13.5" y="5" width="4" height="14" rx="1" class="fill"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5.5l9 6.5-9 6.5z" class="fill"/><path d="M18 5.5v13" stroke-width="2.4"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5.5L10 12l9 6.5z" class="fill"/><path d="M6 5.5v13" stroke-width="2.4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+<symbol id="i-micoff" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+<symbol id="i-shot" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></symbol>
+<symbol id="i-pcloud" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.6"/><path d="M8 2.5V4M2.5 8H4M4.1 4.1l1 1M11.9 4.1l-1 1"/><path d="M9 20h9a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.4A2.8 2.8 0 0 0 9 20z"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14.5h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 8a3.3 3.3 0 0 0 1 6.5z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></symbol>
+<symbol id="i-gpu" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="11" rx="1.5"/><circle cx="9" cy="11.5" r="3"/><path d="M15 10h3M15 13h3M6 17v2M10 17v2"/></symbol>
+<symbol id="i-mem" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="9" rx="1"/><path d="M7 16v3M11 16v3M15 16v3M7 10h2v3H7zM11 10h2v3h-2zM15 10h2v3h-2z"/></symbol>
+<symbol id="i-disk" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24"><path d="M7.5 4v15M4 15.5L7.5 19l3.5-3.5M16.5 20V5M13 8.5L16.5 5 20 8.5"/></symbol>
+<symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 4.5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9.5v7"/></symbol>
+<symbol id="i-bat" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M21.5 10.5v3"/><rect x="5" y="9.5" width="9" height="5" rx=".6" class="fill"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-6 4-11.2 8.6"/></symbol>
+<symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3.5L10.5 6 13 8.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M19 6l1.5-1.5"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.7 4.7 2.3 6.3 7 7-4.7.7-6.3 2.3-7 7-.7-4.7-2.3-6.3-7-7 4.7-.7 6.3-2.3 7-7zM18.5 16.5c.3 1.7.8 2.2 2.5 2.5-1.7.3-2.2.8-2.5 2.5-.3-1.7-.8-2.2-2.5-2.5 1.7-.3 2.2-.8 2.5-2.5z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12L20 4l-6 16-3-6.5zM11 13.5L20 4"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" class="fill"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.1M10 10h.1M13.5 10h.1M17 10h.1M7.5 14h9"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 11A7.5 7.5 0 0 0 6 6.6L4.5 8M4.5 4v4h4M4.5 13A7.5 7.5 0 0 0 18 17.4l1.5-1.4M19.5 20v-4h-4"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M7 6.3a8 8 0 1 0 10 0"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-chevd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-drag" viewBox="0 0 24 24"><g class="fill"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a10 10 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0M12 19.5h.1"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5zM13.5 7l3.5 3.5"/></symbol>
+<symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6.5A5.5 5.5 0 0 1 17.5 12"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 4L8 20M16 4l-2 16"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h3l2.5-6 3.5 13 3-15 2.5 10 1.5-2h2"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9 4.5V3h6v3H9z"/><path d="M9 11h6M9 15h4"/></symbol>
+<symbol id="i-tmux" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M12 12h9"/></symbol>
+<symbol id="i-cat" viewBox="0 0 24 24"><path d="M5 10L4.5 4 9 7h6l4.5-3L19 10v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z"/><path d="M9.5 12.5v.5M14.5 12.5v.5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="i-headph" viewBox="0 0 24 24"><path d="M4 17v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/></symbol>
+<symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="2"/><circle cx="12" cy="14.5" r="3.5"/><circle cx="12" cy="7.5" r="1"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/></symbol>
+<symbol id="i-cmd" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.1M7 16.5h.1M11 7.5h6M11 16.5h6"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 19c0-3 1-5 3-6l3 3c-1 2-3 3-6 3z"/><path d="M9.5 13.5C11.5 7.5 15 4.5 20 4c-.5 5-3.5 8.5-9.5 10.5z"/><circle cx="15.5" cy="8.5" r="1.4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h10a2.8 2.8 0 1 0-2.8-2.8M3 13h15a2.8 2.8 0 1 1-2.8 2.8M3 17h6"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c3.8 4.6 6 7.8 6 10.7a6 6 0 0 1-12 0c0-2.9 2.2-6.1 6-10.7z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
+<symbol id="i-tail" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h13M4 18h7"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9M12 17v.1"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6M20 16v-9"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M12 3.5v2.5"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><path d="M12 13c3 0 5.5 3.2 5.5 5.2 0 1.5-1.4 1.8-2.6 1.6-1.1-.2-1.9-.8-2.9-.8s-1.8.6-2.9.8c-1.2.2-2.6-.1-2.6-1.6C6.5 16.2 9 13 12 13z"/><circle cx="6" cy="10" r="1.7"/><circle cx="9.5" cy="6" r="1.7"/><circle cx="14.5" cy="6" r="1.7"/><circle cx="18" cy="10" r="1.7"/></symbol>
+</defs>
+</svg>
+
+<div id="strip">
+  <div class="brand"><span class="led on"></span>CodeDeck <small>Style 03 · Instrument · Opus</small></div>
+  <label class="row" style="gap:8px">Screen
+    <select id="jump" aria-label="Jump to screen"></select>
+  </label>
+  <span class="hint">Swipe · ← → · tap dots</span>
+  <div class="themes" id="themes">
+    <span style="margin-right:4px">Palette</span>
+    <button class="tbtn" data-t="wallpaper"><i style="background:#f39fcf"></i>Wallpaper</button>
+    <button class="tbtn" data-t="mocha"><i style="background:#cba6f7"></i>Mocha</button>
+    <button class="tbtn" data-t="phosphor"><i style="background:#5fe3b2"></i>Phosphor</button>
+    <button class="tbtn" data-t="bench"><i style="background:#e4541c"></i>Bench (light)</button>
+  </div>
+</div>
+
+<div id="stage">
+<div id="device">
+  <header class="sbar">
+    <div class="logo"><svg class="i s"><use href="#i-grid"/></svg>Code<b>Deck</b></div>
+    <span class="model">CD-1 · devbox-x1</span>
+    <div class="pgname"><span class="n" id="pgnum">01</span><span id="pgtitle">Home</span></div>
+    <div class="right">
+      <span class="ind"><span class="led ok"></span>Link 9 ms</span>
+      <span class="ind"><span class="led warn blink" id="sb-appr"></span>2 waiting</span>
+      <span class="ind"><svg class="i s"><use href="#i-bat"/></svg>78%</span>
+      <span class="clk" id="sbclock">18:44</span>
+    </div>
+  </header>
+  <div class="viewport" id="vp"><div class="track" id="track">
+
+<!-- ================= 01 HOME ================= -->
+<style>
+#pg-home .grid { grid-template-columns: 500px 330px 1fr; grid-template-rows: 312px 1fr; }
+.h-clock { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 250px; gap: 22px; padding: 20px 24px; }
+.h-clock .greet { font: 500 22px var(--f-ui); color: var(--subtext1); }
+.h-clock .greet b { color: var(--text); font-weight: 600; }
+.h-clock .time { display: flex; align-items: flex-start; gap: 14px; margin: 18px 0 14px; }
+.h-clock .secs { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.h-clock .date { font: 900 28px var(--f-dot); letter-spacing: .06em; color: var(--text); text-transform: uppercase; }
+.h-clock .side { display: flex; flex-direction: column; gap: 10px; border-left: 1px solid var(--hair); padding-left: 22px; }
+.ro { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.ro .v { font: 600 18px var(--f-ui); }
+.ro .v small { font: 500 13px var(--f-ui); color: var(--subtext0); }
+.daybar { margin-top: 2px; }
+.h-wx .now { display: flex; align-items: center; gap: 16px; margin: 4px 0 14px; }
+.h-wx .hrs { display: grid; grid-template-columns: repeat(6, 1fr); padding: 12px 6px 10px; }
+.h-wx .hr { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.h-wx .hr .t { font: 500 12px var(--f-mono); color: var(--subtext0); }
+.h-wx .hr .tp { font: 600 16px var(--f-ui); }
+.h-wx .hr .rain { width: 6px; height: 26px; border-radius: 2px; background: var(--ghost); position: relative; overflow: hidden; }
+.h-wx .hr .rain b { position: absolute; inset: auto 0 0 0; background: var(--accent-2); box-shadow: 0 0 6px var(--accent-2); }
+.h-wx .hr.now-h .t { color: var(--accent); }
+.h-np .top { display: flex; gap: 18px; }
+.art { width: 150px; height: 150px; border-radius: 8px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px var(--hair), 0 10px 20px -8px var(--shade); }
+.art svg { width: 100%; height: 100%; display: block; }
+.h-np .meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.h-np .title { font: 600 24px/1.15 var(--f-ui); margin-top: 6px; }
+.h-np .times { display: flex; justify-content: space-between; margin-top: 8px; font: 500 12px var(--f-mono); color: var(--subtext0); }
+.h-np .ctl { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+.h-np .ctl .key { height: 64px; width: 72px; }
+.h-np .ctl .key.play { width: 92px; }
+.knobwrap { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.knob { width: 88px; height: 88px; touch-action: none; cursor: grab; position: relative; }
+.knob svg { width: 100%; height: 100%; overflow: visible; }
+.knob .kv { position: absolute; inset: auto 0 -2px 0; text-align: center; }
+.h-vit .meters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; height: calc(100% - 26px); }
+.vm { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.vm .ladder { flex: 1; width: 34px; padding: 6px 5px; }
+.vm .ladder i { height: auto; flex: 1; }
+.vm .v { font: 600 19px var(--f-ui); }
+.vm .v small { font-size: 12px; color: var(--subtext0); font-weight: 500; }
+.vm .k { display: flex; align-items: center; gap: 4px; font: 600 11px var(--f-lbl); letter-spacing: .16em; color: var(--subtext0); }
+.h-right { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; min-height: 0; }
+.h-use .rowv { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.h-ses { cursor: pointer; }
+.h-ses .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.h-ses .cell { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.h-ses .cell .k { display: flex; gap: 7px; align-items: center; font: 600 11px var(--f-lbl); letter-spacing: .16em; color: var(--subtext0); text-transform: uppercase; }
+.h-ses .last { margin-top: 10px; font: 500 13px var(--f-ui); color: var(--subtext0); display: flex; gap: 8px; align-items: center; }
+</style>
+<section class="page" id="pg-home" data-id="home" data-title="Home">
+  <div class="grid">
+    <div class="mod h-clock screws">
+      <div>
+        <div class="greet" id="greet">Good evening, <b>Rudresh</b></div>
+        <div class="time">
+          <span class="sg" id="clk-hm" data-h="150" data-v="18:44"></span>
+          <div class="secs"><span class="sg" id="clk-s" data-h="52" data-v="27" style="--sc:var(--accent-2)"></span><span class="lbl" style="font-size:11px">Sec</span></div>
+        </div>
+        <div class="row" style="gap:16px;align-items:flex-end">
+          <div class="date" id="clk-date">Mon 21 Dec</div>
+          <div class="sp"></div>
+          <div class="col" style="gap:6px;width:250px">
+            <div class="row tiny" style="justify-content:space-between"><span>DAY</span><span id="daypct">78%</span></div>
+            <div class="hbar daybar" id="daybar" data-n="36"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="lbl"><span class="n">01</span>Today<span class="rule"></span></div>
+        <div class="well ro"><span class="tiny">NEXT UP</span><span class="v">Standup <small>· tomorrow 10:00</small></span></div>
+        <div class="well ro"><span class="tiny">FOCUS LOGGED</span><span class="v">3 h 20 min <small>· 4 rounds</small></span></div>
+        <div class="well ro"><span class="tiny">SUNSET · WEEK</span><span class="v">17:58 <small>· week 52</small></span></div>
+      </div>
+    </div>
+
+    <div class="mod h-wx">
+      <div class="head"><div class="lbl"><span class="n">02</span>Weather<span class="rule"></span><span class="r">Pune</span></div></div>
+      <div class="now">
+        <svg class="i xl acc2" style="width:58px;height:58px"><use href="#i-pcloud"/></svg>
+        <span class="sg" data-h="74" data-v="24" style="--sc:var(--accent-2)"></span>
+        <span style="font:600 26px var(--f-ui);color:var(--accent-2);align-self:flex-start;margin-left:-8px">°</span>
+        <div class="col" style="gap:4px;margin-left:6px">
+          <span class="h3">Partly cloudy</span>
+          <span class="sub">H 29° · L 17°</span>
+          <span class="tiny">WIND 9 KM/H · HUM 46%</span>
+        </div>
+      </div>
+      <div class="well hrs" id="wx-hrs"></div>
+    </div>
+
+    <div class="mod h-np">
+      <div class="head"><div class="lbl"><span class="n">03</span>Now playing<span class="rule"></span><span class="r">Laptop</span></div></div>
+      <div class="top">
+        <div class="art" data-art="1"></div>
+        <div class="meta">
+          <span class="chip acc" style="align-self:flex-start"><span class="led on pulse"></span>Playing</span>
+          <div class="title trunc">Tidal Lines</div>
+          <div class="sub trunc">Mara Okafor — Low Orbit</div>
+          <div class="sp"></div>
+          <div class="prog"><b class="np-prog" style="width:42%"></b></div>
+          <div class="times"><span class="np-cur">1:38</span><span>3:54</span></div>
+        </div>
+      </div>
+      <div class="ctl">
+        <button class="key" aria-label="Previous"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="key accent play" aria-label="Pause"><svg class="i l"><use href="#i-pause"/></svg></button>
+        <button class="key" aria-label="Next"><svg class="i"><use href="#i-next"/></svg></button>
+        <div class="knobwrap">
+          <div class="col" style="align-items:flex-end;gap:4px"><span class="lbl" style="font-size:11px">Volume</span><span class="num" data-knobout="hv">64</span></div>
+          <div class="knob" data-v="64" data-out="hv"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mod h-vit">
+      <div class="head"><div class="lbl"><span class="n">04</span>Laptop<span class="rule"></span><span class="led ok"></span></div></div>
+      <div class="meters">
+        <div class="vm"><div class="ladder well" data-n="22" data-v="78" data-inv="1"></div><span class="v">78<small>%</small></span><span class="k"><svg class="i s acc"><use href="#i-bolt"/></svg>BAT</span></div>
+        <div class="vm"><div class="ladder well" data-n="22" data-v="23" id="vm-cpu"></div><span class="v" id="vm-cpu-v">23<small>%</small></span><span class="k">CPU</span></div>
+        <div class="vm"><div class="ladder well" data-n="22" data-v="61"></div><span class="v">61<small>%</small></span><span class="k">MEM</span></div>
+        <div class="vm"><div class="ladder well" data-n="22" data-v="58" id="vm-tmp"></div><span class="v" id="vm-tmp-v">58<small>°C</small></span><span class="k">TEMP</span></div>
+      </div>
+    </div>
+
+    <div class="h-right">
+      <div class="mod h-use" data-go="usage" style="cursor:pointer">
+        <div class="head"><div class="lbl"><span class="n">05</span>Claude · 5-hour window<span class="rule"></span><svg class="i s faint"><use href="#i-chev"/></svg></div></div>
+        <div class="rowv">
+          <div class="row" style="gap:4px;align-items:flex-start"><span class="sg" data-h="56" data-v="62"></span><span style="font:700 18px var(--f-mono);color:var(--accent)">%</span></div>
+          <div class="col" style="gap:4px">
+            <span class="h3">Resets in 1 h 45 min</span>
+            <span class="sub">at 20:30 · weekly 41%</span>
+          </div>
+        </div>
+        <div class="hbar" data-n="40" data-v="62" data-mark="55"></div>
+      </div>
+      <div class="mod h-ses" data-go="sessions">
+        <div class="head"><div class="lbl"><span class="n">06</span>Sessions<span class="rule"></span><svg class="i s faint"><use href="#i-chev"/></svg></div></div>
+        <div class="three">
+          <div class="well cell"><span class="sg" data-h="40" data-v="4" style="--sc:var(--ok)"></span><span class="k"><span class="led ok"></span>Running</span></div>
+          <div class="well cell"><span class="sg" data-h="40" data-v="2"></span><span class="k"><span class="led on pulse"></span>Working</span></div>
+          <div class="well cell"><span class="sg" data-h="40" data-v="2" style="--sc:var(--warn)"></span><span class="k"><span class="led warn blink"></span>Needs you</span></div>
+        </div>
+        <div class="last"><svg class="i s warnc"><use href="#i-shield"/></svg><span class="trunc">pocket-ledger wants to run <span class="mono" style="color:var(--text)">npm run build:exports</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 SESSIONS ================= -->
+<style>
+#pg-sessions .grid { grid-template-columns: 380px 1fr; }
+.s-list { display: flex; flex-direction: column; }
+.s-items { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.sitem { display: grid; grid-template-columns: 14px 1fr auto; gap: 4px 10px; padding: 11px 12px 11px 12px; border-radius: 8px; cursor: pointer; text-align: left;
+  box-shadow: inset 0 0 0 1px var(--hair); transition: background .2s, box-shadow .2s; }
+.sitem .led { margin-top: 6px; }
+.sitem .t { font: 600 16px/1.25 var(--f-ui); }
+.sitem .m { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; font: 500 12px var(--f-mono); color: var(--subtext0); }
+.sitem .m svg { width: 14px; height: 14px; }
+.sitem .st { font: 600 10px var(--f-lbl); letter-spacing: .14em; text-transform: uppercase; align-self: start; margin-top: 3px; }
+.sitem.on { background: var(--well); box-shadow: inset 0 2px 6px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.sitem.ended { opacity: .62; }
+.s-conv { display: flex; flex-direction: column; padding: 0; }
+.s-conv .chead { display: flex; align-items: center; gap: 12px; padding: 14px 18px 12px; border-bottom: 1px solid var(--hair); }
+.s-conv .chead .h2 { max-width: 420px; }
+.ctx { display: flex; flex-direction: column; gap: 5px; width: 120px; }
+.cbody { flex: 1; overflow-y: auto; padding: 16px 22px 8px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+.cbody::-webkit-scrollbar { display: none; }
+.msg { max-width: 82%; }
+.msg .who { font: 600 10px var(--f-lbl); letter-spacing: .18em; text-transform: uppercase; color: var(--overlay1); margin-bottom: 5px; display: flex; gap: 6px; align-items: center; }
+.msg.user { align-self: flex-end; }
+.msg.user .who { justify-content: flex-end; }
+.msg.user .b { background: color-mix(in oklab, var(--accent) 13%, var(--surface0)); padding: 10px 14px; border-radius: 10px 10px 3px 10px; font: 500 15px/1.45 var(--f-ui); box-shadow: inset 0 1px 0 var(--hl); }
+.msg.ai .who svg { color: var(--accent); width: 14px; height: 14px; }
+.msg.ai .b { font: 400 15px/1.5 var(--f-ui); color: var(--text); }
+.msg.ai .b p + p, .msg.ai .b p + ul, .msg.ai .b ul + p, .msg.ai .b pre { margin-top: 8px; }
+.msg.ai .b ul { padding-left: 18px; } .msg.ai .b li::marker { color: var(--accent); }
+.msg.ai .b strong { font-weight: 600; }
+code, .code { font: 500 13px var(--f-mono); background: var(--well); padding: 1px 5px; border-radius: 4px; color: var(--accent-soft); }
+pre { font: 400 13px/1.55 var(--f-mono); padding: 10px 14px; border-radius: 7px; background: var(--well); box-shadow: inset 0 1px 4px var(--shade); color: var(--subtext1); overflow: hidden; }
+pre .k { color: var(--accent); } pre .s { color: var(--accent-2); } pre .c { color: var(--overlay1); }
+.tool { align-self: stretch; max-width: 88%; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--hair); background: color-mix(in oklab, var(--panel) 50%, var(--well)); }
+.tool .tr { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; cursor: default; }
+.tool .tr .tag { font: 700 13px var(--f-mono); color: var(--accent); min-width: 42px; }
+.tool .tr .arg { font: 400 13px var(--f-mono); color: var(--subtext1); flex: 1; }
+.tool .tr .du { font: 500 12px var(--f-mono); color: var(--overlay1); }
+.tool.exp .tr { cursor: pointer; }
+.tool .diff { display: none; border-top: 1px solid var(--hair); padding: 8px 0; font: 400 12.5px/1.6 var(--f-mono); }
+.tool.open .diff { display: block; }
+.tool.open .chv { transform: rotate(90deg); }
+.chv { transition: transform .2s; }
+.diff div { padding: 0 14px; white-space: pre; color: var(--subtext0); }
+.diff .a { background: color-mix(in oklab, var(--ok) 10%, transparent); color: var(--text); }
+.diff .a::before { content: "+ "; color: var(--ok); }
+.diff .d { background: color-mix(in oklab, var(--danger) 10%, transparent); color: var(--subtext1); }
+.diff .d::before { content: "− "; color: var(--danger); }
+.diff .n::before { content: "  "; }
+.scan { display: inline-flex; gap: 3px; }
+.scan i { width: 6px; height: 6px; border-radius: 50%; background: var(--ghost); animation: scan 1.1s infinite; animation-delay: calc(var(--i) * .11s); }
+@keyframes scan { 0%, 60%, 100% { background: var(--ghost); box-shadow: none; } 15% { background: var(--accent); box-shadow: 0 0 6px var(--glow); } }
+.working { display: flex; align-items: center; gap: 10px; font: 500 13px var(--f-mono); color: var(--subtext0); padding: 4px 2px; }
+.appr-inline { align-self: stretch; border-radius: 9px; padding: 14px 16px; background: color-mix(in oklab, var(--warn) 7%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warn) 45%, transparent), 0 8px 24px -12px var(--shade); animation: arrive .6s cubic-bezier(.2,1.3,.3,1) both; }
+@keyframes arrive { from { transform: translateY(24px); opacity: 0; } }
+.appr-inline .keys { display: flex; gap: 10px; margin-top: 12px; }
+.appr-inline .keys .key { flex: 1; height: 50px; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 8px; text-align: left; box-shadow: inset 0 0 0 1px var(--line); margin-top: 8px; min-height: 48px; }
+.opt .ix { font: 700 12px var(--f-mono); color: var(--overlay1); width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; background: var(--surface0); }
+.opt.sel { box-shadow: inset 0 0 0 1.5px var(--accent); background: color-mix(in oklab, var(--accent) 8%, transparent); }
+.opt.sel .ix { background: var(--accent); color: var(--crust); }
+.opt .ot { font: 600 15px var(--f-ui); } .opt .od { font: 400 13px var(--f-ui); color: var(--subtext0); }
+.slash { display: flex; gap: 8px; padding: 8px 18px 0; align-items: center; }
+.slash .kc { height: 34px; padding: 0 10px; border-radius: 6px; font: 500 13px var(--f-mono); color: var(--subtext1); background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: inset 0 1px 0 var(--hl), 0 2px 0 var(--key-edge); }
+.slash .kc:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--hl), 0 0 0 var(--key-edge); }
+.composer { display: flex; align-items: center; gap: 10px; padding: 10px 18px 14px; position: relative; }
+.composer .field { flex: 1; height: 56px; display: flex; align-items: center; padding: 0 16px; }
+.composer input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font: 500 16px var(--f-ui); }
+.composer input::placeholder { color: var(--overlay1); }
+.composer .key { height: 56px; width: 60px; padding: 0; }
+.composer .mic { width: 64px; border-radius: 50%; height: 64px; margin-top: -4px; }
+.composer .mic.live { color: var(--crust); background: radial-gradient(circle, color-mix(in oklab, var(--accent) 80%, var(--text)), var(--accent)); box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 25%, transparent), 0 0 24px var(--glow); }
+.pop { position: absolute; left: 90px; bottom: 76px; width: 420px; padding: 6px; border-radius: 10px; display: none; z-index: 4;
+  background: var(--surface0); box-shadow: inset 0 1px 0 var(--hl), 0 0 0 1px var(--line), 0 18px 40px -10px var(--shade); }
+.pop.show { display: block; animation: arrive .25s var(--ease); }
+.pop button { display: flex; width: 100%; gap: 12px; align-items: center; height: 44px; padding: 0 12px; border-radius: 6px; text-align: left; }
+.pop button:first-child { background: color-mix(in oklab, var(--accent) 14%, transparent); }
+.pop button b { font: 600 14px var(--f-mono); color: var(--accent); min-width: 92px; }
+.pop button span { font: 400 14px var(--f-ui); color: var(--subtext1); }
+</style>
+<section class="page" id="pg-sessions" data-id="sessions" data-title="Sessions">
+  <div class="grid">
+    <div class="mod s-list">
+      <div class="head">
+        <div class="lbl"><span class="n">02</span>Sessions</div>
+        <div class="seg-sw well"><button class="on"><span class="led"></span>Live 4</button><button>All 9</button></div>
+      </div>
+      <div class="s-items" id="s-items"></div>
+      <button class="key" style="margin-top:10px;height:50px"><svg class="i"><use href="#i-plus"/></svg>New session on laptop</button>
+    </div>
+    <div class="mod s-conv">
+      <div class="chead">
+        <div class="col" style="gap:6px;min-width:0;flex:1">
+          <div class="h2 trunc" id="c-title">Fix flaky token refresh test</div>
+          <div class="row" style="gap:8px" id="c-meta"></div>
+        </div>
+        <div class="ctx"><div class="row tiny" style="justify-content:space-between"><span>CONTEXT</span><span id="c-ctx">48%</span></div><div class="hbar" id="c-ctxbar" data-n="16" data-v="48" style="height:10px"></div></div>
+        <button class="key sm" style="height:44px"><svg class="i s"><use href="#i-ext"/></svg>Laptop</button>
+      </div>
+      <div class="cbody" id="c-body"></div>
+      <div class="slash" id="slash"></div>
+      <div class="composer">
+        <div class="pop" id="pop"></div>
+        <button class="key mic" id="mic" aria-label="Hold to talk"><svg class="i l"><use href="#i-mic"/></svg></button>
+        <div class="well field"><input id="cin" placeholder="Message Claude · type / for commands" autocomplete="off"></div>
+        <button class="key danger" id="c-stop" aria-label="Stop"><svg class="i"><use href="#i-stop"/></svg></button>
+        <button class="key accent" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 APPROVAL ================= -->
+<style>
+#pg-approval { padding: 0; }
+#pg-approval .ghostbg { position: absolute; inset: 0; padding: 12px; filter: blur(3px) saturate(.7); opacity: .55; pointer-events: none; }
+#pg-approval .scrim { position: absolute; inset: 0; background: color-mix(in oklab, var(--crust) 55%, transparent); }
+.sheet { position: absolute; left: 50%; bottom: 0; width: 1200px; height: 640px; transform: translate(-50%, 0);
+  border-radius: 16px 16px 0 0; padding: 14px 22px 20px; display: grid; grid-template-columns: 1fr 420px; gap: 20px; grid-template-rows: auto 1fr;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel) 80px);
+  box-shadow: inset 0 1px 0 var(--hl), 0 0 0 1px var(--line), 0 -24px 60px -20px var(--shade); }
+#pg-approval.live .sheet { animation: sheetup .7s cubic-bezier(.2,1.15,.3,1) both; }
+@keyframes sheetup { from { transform: translate(-50%, 105%); } }
+.sheet .grip { grid-column: 1 / 3; justify-self: center; width: 56px; height: 5px; border-radius: 3px; background: var(--surface2); margin-bottom: 4px; }
+.ap-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ap-cmd { padding: 16px 18px; font: 500 18px/1.55 var(--f-mono); color: var(--text); word-break: break-word; }
+.ap-cmd .p { color: var(--accent); }
+.ap-cmd .o { color: var(--accent-2); }
+.ap-keys { display: grid; grid-template-columns: 180px 1fr 1.15fr; gap: 12px; }
+.ap-keys .key { height: 72px; font-size: 14px; flex-direction: column; gap: 3px; }
+.ap-keys .key small { font: 500 11px var(--f-mono); letter-spacing: 0; text-transform: none; opacity: .8; }
+.ap-q { border-left: 1px solid var(--hair); padding-left: 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ap-q .opt { margin-top: 6px; }
+.ap-flags { display: flex; gap: 8px; flex-wrap: wrap; }
+.ap-ctx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ap-ctx .well { padding: 10px 14px; display: flex; flex-direction: column; gap: 5px; }
+.ap-ctx .k { font: 600 10px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); }
+.ap-ctx .v { font: 600 17px var(--f-ui); } .ap-ctx .v small { font: 500 12px var(--f-mono); color: var(--subtext0); }
+</style>
+<section class="page" id="pg-approval" data-id="approval" data-title="Approval">
+  <div class="ghostbg" id="ap-ghost"></div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grip"></div>
+    <div class="ap-main">
+      <div class="row">
+        <span class="led warn lg blink"></span>
+        <span class="lbl" style="color:var(--warn)">Permission request</span>
+        <span class="chip">1 of 2</span>
+        <div class="sp"></div>
+        <span class="tiny">ARRIVED 18:41 · YOU WERE AWAY 6 MIN</span>
+      </div>
+      <div class="row" style="gap:14px">
+        <div class="well" style="width:56px;height:56px;display:grid;place-items:center;border-radius:10px"><svg class="i l acc"><use href="#i-term"/></svg></div>
+        <div class="col" style="gap:5px;min-width:0">
+          <div class="h2">Claude wants to run a <span class="acc">Bash</span> command</div>
+          <div class="row tiny" style="gap:8px"><svg class="i s"><use href="#i-spark"/></svg>Migrate ledger exports to streams · pocket-ledger · <svg class="i s"><use href="#i-cat"/></svg>kitty · opus</div>
+        </div>
+      </div>
+      <div class="well ap-cmd"><span class="p">$</span> npm run build:exports <span class="o">--</span> --target=staging \<br>&nbsp;&nbsp;&amp;&amp; rclone sync ./dist/exports \<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;staging:ledger-exports <span class="o">--checksum</span></div>
+      <div class="sub" style="font-size:15px;color:var(--subtext1)">“Rebuilds the exports with the new streaming writer, then uploads them to the staging bucket so tonight's QA run can read them.”</div>
+      <div class="ap-flags">
+        <span class="chip"><svg class="i s"><use href="#i-folder"/></svg>~/code/pocket-ledger</span>
+        <span class="chip warn"><svg class="i s"><use href="#i-wifi"/></svg>Network access</span>
+        <span class="chip warn"><svg class="i s"><use href="#i-alert"/></svg>Writes outside project</span>
+        <span class="chip"><svg class="i s"><use href="#i-timer"/></svg>~2 min</span>
+      </div>
+      <div class="ap-ctx">
+        <div class="well"><span class="k">Tests</span><span class="v okc">48 / 48 passing</span></div>
+        <div class="well"><span class="k">Files changed</span><span class="v">6 <small>+212 −87</small></span></div>
+        <div class="well"><span class="k">Session</span><span class="v">22 min <small>· ctx 71%</small></span></div>
+      </div>
+      <div class="row" style="gap:10px;margin-top:auto">
+        <div class="well" style="flex:1;height:52px;display:flex;align-items:center;padding:0 16px;gap:10px"><svg class="i s faint"><use href="#i-chat"/></svg><input style="flex:1;background:none;border:0;outline:0;color:var(--text);font:500 15px var(--f-ui)" placeholder="Or tell Claude what to do instead…"></div>
+        <button class="key sq" style="height:52px;width:56px" aria-label="Dictate"><svg class="i"><use href="#i-mic"/></svg></button>
+      </div>
+      <div class="ap-keys">
+        <button class="key danger" data-toast="Denied · Claude was told why"><span>Deny</span><small>tell Claude no</small></button>
+        <button class="key" data-toast="Always allowed in pocket-ledger"><span>Always allow</span><small>npm run build:exports *</small></button>
+        <button class="key accent" data-toast="Allowed · command running on laptop"><span>Allow once</span><small>run it now</small></button>
+      </div>
+    </div>
+    <div class="ap-q">
+      <div class="row"><span class="led on lg pulse"></span><span class="lbl" style="color:var(--accent)">Question</span><span class="chip">2 of 2</span></div>
+      <div class="row tiny" style="gap:8px;margin-top:6px"><svg class="i s"><use href="#i-code"/></svg>lumen-web · VS Code · 3 min ago</div>
+      <div class="h2" style="margin:6px 0 4px">Which date library should the invoice view use?</div>
+      <button class="opt sel" data-opt><span class="ix">1</span><span class="col"><span class="ot">dayjs</span><span class="od">Already in the bundle, 2 kB</span></span></button>
+      <button class="opt" data-opt><span class="ix">2</span><span class="col"><span class="ot">date-fns</span><span class="od">Tree-shakes well, more verbose</span></span></button>
+      <button class="opt" data-opt><span class="ix">3</span><span class="col"><span class="ot">Temporal polyfill</span><span class="od">Future-proof, 18 kB more</span></span></button>
+      <button class="opt" data-opt><span class="ix"><svg class="i s"><use href="#i-mic"/></svg></span><span class="col"><span class="ot">Something else…</span><span class="od">Speak or type an answer</span></span></button>
+      <div class="sp"></div>
+      <button class="key accent" style="height:60px" data-toast="Answer sent to lumen-web"><svg class="i"><use href="#i-send"/></svg>Send answer</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 USAGE ================= -->
+<style>
+#pg-usage .grid { grid-template-columns: 420px 420px 1fr; grid-template-rows: 252px 216px 1fr; }
+.u-win .body { display: flex; gap: 16px; align-items: center; }
+.gauge { width: 210px; height: 140px; flex: none; position: relative; }
+.gauge svg { width: 100%; height: 100%; overflow: visible; }
+.gauge .needle { transition: transform 1.2s var(--ease); transform-origin: 105px 118px; }
+.gauge .gv { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; align-items: flex-start; gap: 3px; }
+.u-win .facts { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.kv { display: flex; flex-direction: column; gap: 3px; }
+.kv .k { font: 600 10px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); }
+.kv .v { font: 600 17px var(--f-ui); }
+.kv .v small { font: 500 12px var(--f-ui); color: var(--subtext0); }
+.u-week .fc { margin-top: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warn) 40%, transparent), inset 0 2px 6px var(--shade); }
+.u-tok .q { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.u-tok .q .well { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.bars7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; height: calc(100% - 30px); }
+.bars7 .b { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; }
+.bars7 .ladder { flex: 1; width: 100%; padding: 5px; min-height: 0; }
+.bars7 .ladder i { height: auto; flex: 1; }
+.bars7 .b .d { font: 600 11px var(--f-lbl); letter-spacing: .14em; color: var(--subtext0); }
+.bars7 .b .val { font: 500 12px var(--f-mono); }
+.bars7 .b.today .d { color: var(--accent); }
+.bars7 .b:not(.today) .ladder i.on { background: color-mix(in oklab, var(--accent) 55%, var(--surface1)); box-shadow: none; }
+.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; height: calc(100% - 50px); padding: 8px; }
+.hours .ladder { gap: 2px; }
+.hours .ladder i { height: auto; flex: 1; border-radius: 1px; }
+.hours .ladder.fut i { background: color-mix(in oklab, var(--text) 3.5%, transparent); }
+.hours .ladder.cur i.on { background: var(--accent-2); box-shadow: 0 0 6px color-mix(in oklab, var(--accent-2) 60%, transparent); }
+.hlabels { display: grid; grid-template-columns: repeat(8, 1fr); padding: 6px 8px 0; font: 500 11px var(--f-mono); color: var(--overlay1); }
+.stack { display: flex; height: 22px; gap: 3px; margin: 4px 0 14px; }
+.stack i { border-radius: 3px; }
+.legend .lr { display: grid; grid-template-columns: 12px 1fr auto 52px; gap: 10px; align-items: center; height: 34px; border-bottom: 1px solid var(--hair); font: 500 15px var(--f-ui); }
+.legend .lr:last-child { border: 0; }
+.legend .sw { width: 10px; height: 10px; border-radius: 2px; }
+.prow { display: grid; grid-template-columns: 118px 1fr 58px; gap: 12px; align-items: center; height: 31px; }
+.prow .hbar { height: 10px; }
+.acct { display: grid; grid-template-columns: 10px 1fr 96px 96px; gap: 6px 12px; align-items: center; padding: 9px 10px; border-radius: 7px; }
+.acct + .acct { margin-top: 6px; }
+.acct.cur { background: var(--well); box-shadow: inset 0 1px 4px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent); }
+.acct .nm { font: 600 15px var(--f-ui); display: flex; gap: 8px; align-items: center; }
+.acct .mb { display: flex; flex-direction: column; gap: 4px; }
+.acct .mb .hbar { height: 8px; gap: 1.5px; }
+.acct .mb span { font: 500 11px var(--f-mono); color: var(--subtext0); display: flex; justify-content: space-between; }
+</style>
+<section class="page" id="pg-usage" data-id="usage" data-title="Usage">
+  <div class="grid">
+    <div class="mod u-win screws">
+      <div class="head"><div class="lbl"><span class="n">01</span>5-hour window<span class="rule"></span><span class="chip acc">main · Max</span></div></div>
+      <div class="body">
+        <div class="gauge" id="u-gauge" data-v="62" data-mark="55"></div>
+        <div class="facts">
+          <div class="kv"><span class="k">Resets</span><span class="v">20:30 <small>· in 1 h 45 min</small></span></div>
+          <div class="kv"><span class="k">Pace</span><span class="v warnc">+7% <small>ahead of even use</small></span></div>
+          <div class="kv"><span class="k">Window opened</span><span class="v">15:30 <small>· 3 h 15 min ago</small></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="mod u-week">
+      <div class="head"><div class="lbl"><span class="n">02</span>Weekly limit<span class="rule"></span><span class="r">All models</span></div></div>
+      <div class="row" style="align-items:flex-end;gap:14px;margin-bottom:12px">
+        <div class="row" style="gap:3px;align-items:flex-start"><span class="sg" data-h="58" data-v="41"></span><span style="font:700 18px var(--f-mono);color:var(--accent)">%</span></div>
+        <div class="kv" style="margin-bottom:2px"><span class="k">Resets Thu 09:00</span><span class="v">in 2 d 14 h</span></div>
+        <div class="sp"></div>
+        <div class="kv" style="margin-bottom:2px;text-align:right"><span class="k">Opus only</span><span class="v">58%</span></div>
+      </div>
+      <div class="hbar" data-n="40" data-v="41" data-mark="33" style="height:14px"></div>
+      <div class="row tiny" style="justify-content:space-between;margin-top:6px"><span>FRI</span><span>SAT</span><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span></div>
+      <div class="well u-week fc"><svg class="i warnc"><use href="#i-alert"/></svg><div class="col"><span class="h3">At this pace you run out in 1 d 5 h</span><span class="sub" style="font-size:13px">Sat 23:50 · 1 d 9 h before the reset</span></div></div>
+    </div>
+    <div class="mod u-tok">
+      <div class="head"><div class="lbl"><span class="n">03</span>Tokens<span class="rule"></span></div></div>
+      <div class="q">
+        <div class="well"><span class="kv"><span class="k">Today</span></span><div class="row" style="gap:5px;align-items:flex-end"><span class="sg" data-h="40" data-v="2.84"></span><span class="tiny" style="color:var(--accent)">M</span></div></div>
+        <div class="well"><span class="kv"><span class="k">This week</span></span><div class="row" style="gap:5px;align-items:flex-end"><span class="sg" data-h="40" data-v="14.6"></span><span class="tiny" style="color:var(--accent)">M</span></div></div>
+        <div class="well"><span class="kv"><span class="k">Cache hits</span></span><div class="row" style="gap:5px;align-items:flex-end"><span class="sg" data-h="40" data-v="87" style="--sc:var(--accent-2)"></span><span class="tiny" style="color:var(--accent-2)">%</span></div></div>
+        <div class="well"><span class="kv"><span class="k">Messages</span></span><div class="row" style="gap:5px;align-items:flex-end"><span class="sg" data-h="40" data-v="312" style="--sc:var(--accent-2)"></span><span class="tiny" style="color:var(--accent-2)">TODAY</span></div></div>
+      </div>
+    </div>
+
+    <div class="mod" style="grid-column:1 / 4;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div style="min-height:0">
+        <div class="head"><div class="lbl"><span class="n">04</span>Last 7 days<span class="rule"></span><span class="r">M tokens</span></div></div>
+        <div class="bars7" id="bars7"></div>
+      </div>
+      <div style="min-height:0;border-left:1px solid var(--hair);padding-left:24px">
+        <div class="head"><div class="lbl"><span class="n">05</span>Today by hour<span class="rule"></span><span class="r">Peak 15:00</span></div></div>
+        <div class="well hours" id="hours"></div>
+        <div class="hlabels"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div>
+      </div>
+    </div>
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">06</span>By model<span class="rule"></span><span class="r">This week</span></div></div>
+      <div class="stack"><i style="flex:64;background:var(--accent);box-shadow:0 0 8px var(--glow)"></i><i style="flex:29;background:var(--accent-2)"></i><i style="flex:7;background:var(--overlay1)"></i></div>
+      <div class="legend">
+        <div class="lr"><i class="sw" style="background:var(--accent)"></i>Opus<span class="tiny">9.3 M</span><b class="num" style="text-align:right">64%</b></div>
+        <div class="lr"><i class="sw" style="background:var(--accent-2)"></i>Sonnet<span class="tiny">4.2 M</span><b class="num" style="text-align:right">29%</b></div>
+        <div class="lr"><i class="sw" style="background:var(--overlay1)"></i>Haiku<span class="tiny">1.1 M</span><b class="num" style="text-align:right">7%</b></div>
+      </div>
+    </div>
+
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">07</span>By project<span class="rule"></span><span class="r">This week</span></div></div>
+      <div class="prow"><span class="mono trunc" style="font-size:14px">orbit-api</span><div class="hbar" data-n="24" data-v="92" data-plain></div><span class="num" style="text-align:right">5.1 M</span></div>
+      <div class="prow"><span class="mono trunc" style="font-size:14px">pocket-ledger</span><div class="hbar" data-n="24" data-v="61" data-plain></div><span class="num" style="text-align:right">3.4 M</span></div>
+      <div class="prow"><span class="mono trunc" style="font-size:14px">lumen-web</span><div class="hbar" data-n="24" data-v="47" data-plain></div><span class="num" style="text-align:right">2.6 M</span></div>
+      <div class="prow"><span class="mono trunc" style="font-size:14px">atlas-mobile</span><div class="hbar" data-n="24" data-v="38" data-plain></div><span class="num" style="text-align:right">2.1 M</span></div>
+      <div class="prow"><span class="mono trunc" style="font-size:14px">dotfiles</span><div class="hbar" data-n="24" data-v="12" data-plain></div><span class="num" style="text-align:right">0.7 M</span></div>
+    </div>
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">08</span>Accounts<span class="rule"></span><span class="r">5 h · week</span></div></div>
+      <div class="acct cur"><span class="led on"></span><span class="nm">main <span class="chip acc" style="height:20px;font-size:10px">In use</span></span>
+        <div class="mb"><span><b>5H</b>62%</span><div class="hbar" data-n="12" data-v="62"></div></div><div class="mb"><span><b>WK</b>41%</span><div class="hbar" data-n="12" data-v="41"></div></div></div>
+      <div class="acct"><span class="led ok"></span><span class="nm">side</span>
+        <div class="mb"><span><b>5H</b>8%</span><div class="hbar" data-n="12" data-v="8"></div></div><div class="mb"><span><b>WK</b>23%</span><div class="hbar" data-n="12" data-v="23"></div></div></div>
+      <div class="acct"><span class="led warn"></span><span class="nm">lab</span>
+        <div class="mb"><span><b>5H</b>94%</span><div class="hbar" data-n="12" data-v="94"></div></div><div class="mb"><span><b>WK</b>77%</span><div class="hbar" data-n="12" data-v="77"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 LAUNCH ================= -->
+<style>
+#pg-launch .grid { grid-template-columns: 1fr 352px; }
+.l-main { display: flex; flex-direction: column; }
+.l-tabs { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.kgrid { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 146px); gap: 14px 14px; }
+.lk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 12px;
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text) 16%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--crust) 30%, transparent), 0 5px 0 var(--key-edge), 0 8px 14px -4px var(--shade);
+  transition: transform .07s, box-shadow .07s; user-select: none; -webkit-tap-highlight-color: transparent; }
+.lk:active, .lk.pressed { transform: translateY(4px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text) 10%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--crust) 30%, transparent), 0 1px 0 var(--key-edge), 0 2px 4px -2px var(--shade); }
+.lk .ic { width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; background: var(--well); box-shadow: inset 0 2px 5px var(--shade), 0 1px 0 var(--hl); color: var(--text); }
+.lk .ic svg { width: 32px; height: 32px; stroke-width: 1.6; }
+.lk .nm { font: 600 12px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--subtext1); }
+.lk .open { position: absolute; top: 11px; right: 11px; }
+.lk .cnt { position: absolute; top: 8px; left: 10px; font: 600 11px var(--f-mono); color: var(--overlay1); }
+.lk .badge { position: absolute; top: 8px; left: 10px; min-width: 22px; height: 20px; border-radius: 10px; padding: 0 6px; background: var(--accent); color: var(--crust); font: 700 11px/20px var(--f-mono); text-align: center; }
+.lk.folder::before { content: ""; position: absolute; top: -7px; left: 16px; width: 46px; height: 12px; border-radius: 6px 6px 0 0; background: var(--key-top); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text) 16%, transparent); }
+.lk.folder .ic { color: var(--accent-2); }
+.lk.link .ic { color: var(--accent); }
+.lk.add { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.lk.add .ic { background: none; box-shadow: none; color: var(--overlay1); }
+.lk.flash .ic { box-shadow: inset 0 2px 5px var(--shade), 0 0 0 2px var(--accent), 0 0 22px var(--glow); }
+.lk .combo { display: flex; gap: 4px; }
+.kc2 { min-width: 30px; height: 30px; padding: 0 7px; border-radius: 5px; font: 600 12px/30px var(--f-mono); text-align: center; color: var(--text);
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: inset 0 1px 0 var(--hl), 0 2px 0 var(--key-edge), 0 0 0 1px color-mix(in oklab, var(--crust) 35%, transparent); }
+.macros { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--hair); }
+.mac { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 9px; align-items: flex-start; box-shadow: inset 0 0 0 1px var(--hair); min-height: 88px; }
+.mac:active { background: var(--well); }
+.mac .ml { font: 600 14px var(--f-ui); color: var(--subtext1); }
+.l-ctl .keys6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.l-ctl .keys6 .key { height: 92px; flex-direction: column; gap: 8px; font-size: 10px; padding: 0; }
+.l-ctl .keys6 .key svg { width: 28px; height: 28px; }
+.l-ctl .keys6 .key.on { color: var(--accent); }
+.volblock { display: flex; align-items: center; gap: 18px; margin-top: 18px; padding: 16px; }
+.volblock .knob { width: 128px; height: 128px; }
+</style>
+<section class="page" id="pg-launch" data-id="launch" data-title="Launch">
+  <div class="grid">
+    <div class="mod l-main">
+      <div class="l-tabs">
+        <div class="lbl"><span class="n">05</span>Keys</div>
+        <div class="seg-sw well" id="l-tabs">
+          <button class="on" data-kp="apps"><svg class="i s"><use href="#i-grid"/></svg>Apps</button>
+          <button data-kp="dev"><svg class="i s"><use href="#i-code"/></svg>Dev</button>
+          <button data-kp="stream"><svg class="i s"><use href="#i-rec"/></svg>Stream</button>
+          <button data-kp="links"><svg class="i s"><use href="#i-link"/></svg>Links</button>
+        </div>
+        <div class="sp"></div>
+        <span class="tiny" id="l-focus">FOCUSED · VS CODE — orbit-api</span>
+        <span class="led ok"></span>
+      </div>
+      <div class="kgrid" id="kgrid"></div>
+      <div class="macros">
+        <button class="mac" data-toast="Sent Super+D"><div class="combo"><span class="kc2">Super</span><span class="kc2">D</span></div><span class="ml">Show desktop</span></button>
+        <button class="mac" data-toast="Sent Ctrl+Shift+T"><div class="combo"><span class="kc2">Ctrl</span><span class="kc2">⇧</span><span class="kc2">T</span></div><span class="ml">Reopen tab</span></button>
+        <button class="mac" data-toast="Sent Ctrl+Shift+P"><div class="combo"><span class="kc2">Ctrl</span><span class="kc2">⇧</span><span class="kc2">P</span></div><span class="ml">Command palette</span></button>
+        <button class="mac" data-toast="Sent Ctrl+`"><div class="combo"><span class="kc2">Ctrl</span><span class="kc2">`</span></div><span class="ml">Toggle terminal</span></button>
+        <button class="mac" data-toast="Typed your signature"><div class="combo"><span class="kc2" style="color:var(--accent)">TXT</span></div><span class="ml">Type signature</span></button>
+      </div>
+    </div>
+    <div class="mod l-ctl screws">
+      <div class="head"><div class="lbl"><span class="n">06</span>Controls<span class="rule"></span></div></div>
+      <div class="keys6">
+        <button class="key" data-toast="Screenshot saved to ~/Pictures"><svg class="i"><use href="#i-shot"/></svg>Capture</button>
+        <button class="key" data-toast="Laptop locked"><svg class="i"><use href="#i-lock"/></svg>Lock</button>
+        <button class="key" data-tg><span class="led kled"></span><svg class="i"><use href="#i-mute"/></svg>Mute</button>
+        <button class="key on" data-tg><span class="led ok kled"></span><svg class="i"><use href="#i-mic"/></svg>Mic live</button>
+        <button class="key on" data-tg><span class="led on kled"></span><svg class="i"><use href="#i-moon"/></svg>DND</button>
+        <button class="key" data-toast="Display asleep"><svg class="i"><use href="#i-monitor"/></svg>Screen off</button>
+      </div>
+      <div class="well volblock">
+        <div class="knob" data-v="64" data-out="lv"></div>
+        <div class="col" style="gap:8px">
+          <span class="lbl" style="font-size:11px">Laptop volume</span>
+          <span class="sg" data-h="48" data-v="64" data-knobseg="lv"></span>
+          <span class="tiny">SPEAKERS · DRAG KNOB</span>
+        </div>
+      </div>
+      <div class="col" style="gap:8px;margin-top:16px">
+        <div class="lbl" style="font-size:11px">Brightness<span class="rule"></span><span class="r">70%</span></div>
+        <div class="hbar" data-n="24" data-v="70" data-plain style="height:16px"></div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="set"><div class="st"><b>Night light</b><span>Warm screen after 21:00</span></div><span class="tog" data-tog></span></div>
+        <div class="set"><div class="st"><b>Keep awake</b><span>While servers are running</span></div><span class="tog on" data-tog></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 SYSTEM ================= -->
+<style>
+#pg-system .grid { grid-template-columns: 1fr 420px; }
+.sys-left { display: grid; grid-template-rows: 262px 206px 1fr; gap: 10px; min-height: 0; }
+.sys-r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 0; }
+.sys-r3 { display: grid; grid-template-columns: 1.25fr .8fr 1fr; gap: 10px; min-height: 0; }
+.chart { width: 100%; height: 100%; display: block; overflow: visible; }
+.chart .gl { stroke: var(--hair); stroke-width: 1; }
+.chart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cw { position: relative; padding: 8px; min-height: 0; }
+.cw > .chart { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
+.cpu-top { display: grid; grid-template-columns: 170px 1fr; gap: 16px; height: 134px; }
+.cpu-top .readouts { gap: 6px; }
+.cores { display: grid; grid-template-columns: repeat(16, 1fr); gap: 6px; margin-top: 10px; }
+.cores .core { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.cores .ladder { width: 100%; height: 30px; gap: 2px; padding: 3px; }
+.cores .ladder i { height: auto; flex: 1; }
+.cores span { font: 500 10px var(--f-mono); color: var(--overlay1); }
+.readouts { display: flex; flex-direction: column; gap: 8px; }
+.mini { display: flex; justify-content: space-between; font: 500 13px var(--f-mono); color: var(--subtext0); }
+.mini b { color: var(--text); font-weight: 500; }
+.memstack { display: flex; height: 26px; gap: 2px; padding: 3px; border-radius: 6px; }
+.memstack i { border-radius: 3px; }
+.disk { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; align-items: center; }
+.disk + .disk { margin-top: 10px; }
+.disk .hbar { grid-column: 1 / 3; height: 9px; }
+.ptable { width: 100%; border-collapse: collapse; }
+.ptable th { font: 600 10px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); text-align: left; padding: 0 0 8px; }
+.ptable td { height: 52px; border-top: 1px solid var(--hair); font: 500 14px var(--f-mono); padding: 0; }
+.ptable td.nm { font: 600 15px var(--f-ui); }
+.ptable td.nm small { display: block; font: 500 11px var(--f-mono); color: var(--overlay1); }
+.ptable .cbar { width: 46px; height: 6px; border-radius: 3px; background: var(--ghost); overflow: hidden; margin-top: 4px; }
+.ptable .cbar b { display: block; height: 100%; background: var(--accent); }
+.hold { position: relative; overflow: hidden; }
+.hold::before { content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: color-mix(in oklab, var(--danger) 30%, transparent); }
+.hold.holding::before { transform: scaleX(1); transition: transform .9s linear; }
+tr.gone { opacity: 0; transition: opacity .4s; }
+</style>
+<section class="page" id="pg-system" data-id="system" data-title="System">
+  <div class="grid">
+    <div class="sys-left">
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">01</span><svg class="i s"><use href="#i-cpu"/></svg>CPU<span class="rule"></span><span class="r">16 threads · 60 s</span></div></div>
+        <div class="cpu-top">
+          <div class="readouts">
+            <div class="row" style="gap:3px;align-items:flex-start"><span class="sg" id="cpu-seg" data-h="50" data-v="23"></span><span style="font:700 16px var(--f-mono);color:var(--accent)">%</span></div>
+            <div class="mini"><span>FREQ</span><b>3.82 GHz</b></div>
+            <div class="mini"><span>TEMP</span><b id="cpu-t">58 °C</b></div>
+            <div class="mini"><span>LOAD</span><b>2.4 1.9 1.6</b></div>
+          </div>
+          <div class="well cw"><svg class="chart" id="ch-cpu" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="cores" id="cores"></div>
+      </div>
+      <div class="sys-r2">
+        <div class="mod">
+          <div class="head"><div class="lbl"><span class="n">02</span><svg class="i s"><use href="#i-gpu"/></svg>GPU<span class="rule"></span><span class="r">Integrated</span></div></div>
+          <div class="row" style="gap:16px;align-items:stretch;height:132px">
+            <div class="readouts" style="width:130px">
+              <div class="row" style="gap:3px;align-items:flex-start"><span class="sg" id="gpu-seg" data-h="46" data-v="31" style="--sc:var(--accent-2)"></span><span style="font:700 14px var(--f-mono);color:var(--accent-2)">%</span></div>
+              <div class="mini"><span>VRAM</span><b>1.2 G</b></div>
+              <div class="mini"><span>TEMP</span><b>52 °C</b></div>
+            </div>
+            <div class="well cw" style="flex:1"><svg class="chart" id="ch-gpu" preserveAspectRatio="none"></svg></div>
+          </div>
+        </div>
+        <div class="mod">
+          <div class="head"><div class="lbl"><span class="n">03</span><svg class="i s"><use href="#i-mem"/></svg>Memory<span class="rule"></span><span class="r">32 GB</span></div></div>
+          <div class="row" style="gap:6px;align-items:flex-end;margin-bottom:12px"><span class="sg" data-h="46" data-v="19.4"></span><span class="tiny" style="color:var(--accent);margin-bottom:2px">GB USED</span><div class="sp"></div><span class="num dim">61%</span></div>
+          <div class="memstack well"><i style="flex:19.4;background:var(--accent);box-shadow:0 0 8px var(--glow)"></i><i style="flex:6.1;background:var(--accent-2)"></i><i style="flex:6.5;background:transparent"></i></div>
+          <div class="row tiny" style="gap:16px;margin-top:9px"><span><span class="led on" style="width:6px;height:6px"></span> APPS 19.4</span><span><span class="led a2" style="width:6px;height:6px"></span> CACHE 6.1</span><span>FREE 6.5</span><div class="sp"></div><span>SWAP 0.3 / 8</span></div>
+        </div>
+      </div>
+      <div class="sys-r3">
+        <div class="mod">
+          <div class="head"><div class="lbl"><span class="n">04</span><svg class="i s"><use href="#i-net"/></svg>Network<span class="rule"></span><span class="r">wlan0</span></div></div>
+          <div class="row" style="gap:14px;height:calc(100% - 26px)">
+            <div class="readouts" style="width:104px">
+              <div class="kv"><span class="k" style="color:var(--accent)">↓ Down</span><span class="v" id="net-d">12.4 <small>MB/s</small></span></div>
+              <div class="kv"><span class="k" style="color:var(--accent-2)">↑ Up</span><span class="v" id="net-u">1.1 <small>MB/s</small></span></div>
+            </div>
+            <div class="well cw" style="flex:1;height:100%"><svg class="chart" id="ch-net" preserveAspectRatio="none"></svg></div>
+          </div>
+        </div>
+        <div class="mod">
+          <div class="head"><div class="lbl"><span class="n">05</span>Ping<span class="rule"></span></div></div>
+          <div class="row" style="gap:4px;align-items:flex-end"><span class="sg" id="ping-seg" data-h="40" data-v="18" style="--sc:var(--ok)"></span><span class="tiny" style="color:var(--ok)">MS</span><div class="sp"></div><span class="tiny">LOSS 0%</span></div>
+          <div class="well cw" style="height:88px;margin-top:12px"><svg class="chart" id="ch-ping" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="mod">
+          <div class="head"><div class="lbl"><span class="n">06</span><svg class="i s"><use href="#i-disk"/></svg>Disks<span class="rule"></span></div></div>
+          <div class="disk"><span class="mono" style="font-size:13px">/ <span class="faint">nvme0</span></span><span class="tiny">312 / 512 G</span><div class="hbar" data-n="24" data-v="61"></div></div>
+          <div class="disk"><span class="mono" style="font-size:13px">/home</span><span class="tiny">0.9 / 2 T</span><div class="hbar" data-n="24" data-v="45"></div></div>
+          <div class="disk"><span class="mono" style="font-size:13px">backup <span class="faint">usb</span></span><span class="tiny">1.7 / 2 T</span><div class="hbar" data-n="24" data-v="86"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">07</span>Heaviest processes<span class="rule"></span></div><div class="seg-sw well"><button class="on">CPU</button><button>MEM</button></div></div>
+      <table class="ptable">
+        <thead><tr><th>Process</th><th>CPU</th><th>Mem</th><th style="text-align:right">Hold to end</th></tr></thead>
+        <tbody id="procs"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 DEV ================= -->
+<style>
+#pg-dev .grid { grid-template-columns: 1fr 500px; }
+.dev-l, .dev-r { display: grid; gap: 10px; min-height: 0; }
+.dev-l { grid-template-rows: auto 1fr; } .dev-r { grid-template-rows: auto 1fr; }
+.srv { display: grid; grid-template-columns: 12px 1fr 92px 150px auto; gap: 14px; align-items: center; height: 62px; padding: 0 10px; border-radius: 8px; cursor: pointer; }
+.srv + .srv { margin-top: 4px; }
+.srv.sel { background: var(--well); box-shadow: inset 0 2px 5px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent); }
+.srv .nm { font: 600 16px var(--f-ui); }
+.srv .cmd { font: 500 12px var(--f-mono); color: var(--overlay1); }
+.port { font: 900 20px var(--f-dot); color: var(--accent); text-align: center; padding: 5px 0; border-radius: 6px; }
+.port.off { color: var(--overlay0); }
+.srv .keys { display: flex; gap: 8px; }
+.srv .keys .key { width: 46px; height: 42px; padding: 0; min-height: 42px; }
+.log { padding: 12px 14px; font: 400 13px/1.62 var(--f-mono); color: var(--subtext1); height: calc(100% - 36px); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.log .t { color: var(--overlay1); } .log .i { color: var(--accent); } .log .w { color: var(--warn); } .log .e { color: var(--danger); } .log .g { color: var(--ok); }
+.log .new { animation: logIn .4s var(--ease); }
+@keyframes logIn { from { opacity: 0; transform: translateY(8px); } }
+.cursor { display: inline-block; width: 8px; height: 15px; background: var(--accent); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+.git { display: grid; grid-template-columns: 118px 1fr 92px 62px; gap: 10px; align-items: center; height: 46px; border-top: 1px solid var(--hair); }
+.git:first-of-type { border-top: 0; }
+.git .p { font: 600 15px var(--f-ui); }
+.git .br { font: 500 12px var(--f-mono); color: var(--subtext0); display: flex; gap: 5px; align-items: center; }
+.git .ch { font: 500 13px var(--f-mono); }
+.git .ab { font: 500 13px var(--f-mono); text-align: right; }
+.pr { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 11px 0; border-top: 1px solid var(--hair); }
+.pr:first-of-type { border-top: 0; }
+.pr .tt { font: 600 15px var(--f-ui); }
+.pr .mt { font: 500 12px var(--f-mono); color: var(--overlay1); display: flex; gap: 10px; align-items: center; }
+.pr .checks { display: flex; gap: 5px; align-items: center; }
+</style>
+<section class="page" id="pg-dev" data-id="dev" data-title="Dev">
+  <div class="grid">
+    <div class="dev-l">
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">01</span><svg class="i s"><use href="#i-server"/></svg>Dev servers<span class="rule"></span><span class="r">3 up · 1 crashed</span></div></div>
+        <div id="servers"></div>
+      </div>
+      <div class="mod" style="padding-bottom:12px">
+        <div class="head"><div class="lbl"><span class="n">02</span><svg class="i s"><use href="#i-tail"/></svg>Log · <span id="log-name" style="color:var(--text)">orbit-api</span><span class="rule"></span></div><span class="chip acc"><span class="led on pulse"></span>Follow</span><span class="chip">All levels</span></div>
+        <div class="well log" id="log"></div>
+      </div>
+    </div>
+    <div class="dev-r">
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">03</span><svg class="i s"><use href="#i-branch"/></svg>Git<span class="rule"></span><span class="r">ahead / behind</span></div></div>
+        <div class="git"><span class="p">orbit-api</span><span class="br trunc"><svg class="i s"><use href="#i-branch"/></svg>fix/token-refresh</span><span class="ch"><span class="okc">+3</span> <span class="warnc">~5</span> <span class="dangerc">−1</span></span><span class="ab">↑2 <span class="faint">↓0</span></span></div>
+        <div class="git"><span class="p">lumen-web</span><span class="br trunc"><svg class="i s"><use href="#i-branch"/></svg>feat/invoices</span><span class="ch"><span class="warnc">~12</span></span><span class="ab">↑0 <span class="warnc">↓3</span></span></div>
+        <div class="git"><span class="p">pocket-ledger</span><span class="br trunc"><svg class="i s"><use href="#i-branch"/></svg>stream-exports</span><span class="ch"><span class="okc">+8</span> <span class="warnc">~2</span></span><span class="ab">↑5 <span class="faint">↓0</span></span></div>
+        <div class="git"><span class="p">atlas-mobile</span><span class="br trunc"><svg class="i s"><use href="#i-branch"/></svg>main</span><span class="ch faint">clean</span><span class="ab faint">↑0 ↓0</span></div>
+        <div class="git"><span class="p">dotfiles</span><span class="br trunc"><svg class="i s"><use href="#i-branch"/></svg>main</span><span class="ch"><span class="warnc">~1</span></span><span class="ab faint">↑0 ↓0</span></div>
+      </div>
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">04</span><svg class="i s"><use href="#i-pr"/></svg>Pull requests · CI<span class="rule"></span></div></div>
+        <div class="pr"><span class="tt trunc">Retry token refresh with jitter</span><span class="chip danger">2 failing</span>
+          <span class="mt">orbit-api #412 · you</span><span class="checks"><span class="led ok"></span><span class="led ok"></span><span class="led danger"></span><span class="led danger"></span><span class="led ok"></span></span></div>
+        <div class="pr"><span class="tt trunc">Invoice view with date ranges</span><span class="chip acc"><span class="scan"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>Running</span>
+          <span class="mt">lumen-web #88 · you</span><span class="checks"><span class="led ok"></span><span class="led ok"></span><span class="led on pulse"></span><span class="led off"></span></span></div>
+        <div class="pr"><span class="tt trunc">Stream CSV exports in chunks</span><span class="chip ok">Ready</span>
+          <span class="mt">pocket-ledger #27 · approved by Lena V.</span><span class="checks"><span class="led ok"></span><span class="led ok"></span><span class="led ok"></span></span></div>
+        <div class="pr"><span class="tt trunc">Offline queue for check-ins</span><span class="chip warn">Review you</span>
+          <span class="mt">atlas-mobile #203 · Tomas R.</span><span class="checks"><span class="led ok"></span><span class="led ok"></span><span class="led ok"></span><span class="led ok"></span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 08 FOCUS ================= -->
+<style>
+#pg-focus .grid { grid-template-columns: 340px 1fr 340px; }
+.fcol { display: grid; gap: 10px; min-height: 0; }
+.pomo { display: flex; flex-direction: column; align-items: center; }
+.ring { width: 440px; height: 440px; position: relative; margin: 6px 0 10px; }
+.ring svg { width: 100%; height: 100%; }
+.ring .tk { stroke: var(--ghost); stroke-width: 5; stroke-linecap: round; transition: stroke .3s; }
+.ring .tk.on { stroke: var(--accent); filter: drop-shadow(0 0 3px var(--glow)); }
+.ring .tk.hd { stroke: var(--accent-2); }
+.ring .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.pips { display: flex; gap: 8px; }
+.pips i { width: 26px; height: 8px; border-radius: 2px; background: var(--ghost); }
+.pips i.on { background: var(--accent); box-shadow: 0 0 6px var(--glow); }
+.pips i.cur { background: color-mix(in oklab, var(--accent) 45%, var(--ghost)); animation: pulse 1.6s infinite; }
+.pomo .keys { display: flex; gap: 14px; }
+.pomo .keys .key { height: 64px; width: 96px; }
+.pomo .keys .key.accent { width: 170px; }
+.nx { display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hair); }
+.nx:first-of-type { border-top: 0; }
+.nx .tm { font: 600 14px var(--f-mono); color: var(--subtext0); }
+.nx .tt { font: 600 15px var(--f-ui); } .nx .dd { font: 500 12px var(--f-mono); color: var(--overlay1); }
+.rounds { margin-top: 14px; display: flex; flex-direction: column; }
+.rounds div { display: grid; grid-template-columns: 10px 46px 1fr auto; gap: 10px; align-items: center; height: 38px; border-top: 1px solid var(--hair); font: 500 14px var(--f-ui); }
+.rounds b { font: 500 13px var(--f-mono); color: var(--subtext0); } .rounds span:not(.led) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rounds i { font: 500 12px var(--f-mono); font-style: normal; color: var(--overlay1); }
+.minis { display: flex; flex-direction: column; gap: 8px; }
+.minis .well { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
+.dnd { display: flex; flex-direction: column; gap: 14px; }
+.bigtog { display: flex; align-items: center; gap: 16px; }
+.bigtog .tog { width: 84px; height: 44px; border-radius: 22px; }
+.bigtog .tog::after { width: 36px; height: 36px; top: 4px; left: 4px; }
+.bigtog .tog.on::after { transform: translateX(40px); }
+.bigtog .tog::before { left: 18px; top: 18px; width: 8px; height: 8px; }
+.note { position: relative; padding: 16px 18px; font: 500 18px/27px var(--f-ui); color: var(--text); height: calc(100% - 36px);
+  background: repeating-linear-gradient(180deg, transparent 0 26px, var(--hair) 26px 27px), var(--well); background-position: 0 17px; }
+.note .tape { position: absolute; top: -6px; left: 50%; width: 60px; height: 14px; transform: translateX(-50%) rotate(-2deg); background: color-mix(in oklab, var(--accent-2) 45%, transparent); border-radius: 2px; }
+</style>
+<section class="page" id="pg-focus" data-id="focus" data-title="Focus">
+  <div class="grid">
+    <div class="fcol" style="grid-template-rows:auto auto 1fr">
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">01</span>Up next<span class="rule"></span></div></div>
+        <div class="nx"><span class="tm acc">19:30</span><span class="col"><span class="tt">Review PR #412 fixes</span><span class="dd">after this round</span></span></div>
+        <div class="nx"><span class="tm">20:30</span><span class="col"><span class="tt">5-hour window resets</span><span class="dd">main account</span></span></div>
+        <div class="nx"><span class="tm">10:00</span><span class="col"><span class="tt">Standup</span><span class="dd">tomorrow · 15 min</span></span></div>
+      </div>
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">02</span>Sessions<span class="rule"></span><span class="r">quietly</span></div></div>
+        <div class="minis">
+          <div class="well"><span class="scan"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span><span class="col" style="min-width:0"><span class="h3 trunc">Fix flaky token refresh test</span><span class="tiny">orbit-api · running tests</span></span></div>
+          <div class="well"><span class="led warn blink"></span><span class="col" style="min-width:0"><span class="h3 trunc">Migrate ledger exports</span><span class="tiny">pocket-ledger · needs you</span></span></div>
+        </div>
+      </div>
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">03</span>Today<span class="rule"></span></div></div>
+        <div class="row" style="gap:6px;align-items:flex-end"><span class="sg" data-h="44" data-v="3:20" style="--sc:var(--accent-2)"></span><span class="tiny" style="color:var(--accent-2)">H : MIN DEEP WORK</span></div>
+        <div class="hbar" data-n="16" data-v="66" data-plain style="margin-top:14px;height:14px"></div>
+        <div class="row tiny" style="justify-content:space-between;margin-top:6px"><span>GOAL 5 H</span><span>66%</span></div>
+        <div class="rounds">
+          <div><span class="led on"></span><b>11:05</b><span>pocket-ledger · streams</span><i>75 m</i></div>
+          <div><span class="led on"></span><b>15:20</b><span>lumen-web · invoices</span><i>50 m</i></div>
+          <div><span class="led on pulse"></span><b>18:20</b><span>orbit-api · review</span><i>now</i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mod pomo screws">
+      <div class="seg-sw well"><button class="on"><span class="led"></span>Focus 25</button><button>Short 5</button><button>Long 15</button><button>Deep 90</button></div>
+      <div class="ring" id="ring">
+        <div class="mid">
+          <span class="lbl" style="color:var(--accent)">Focus · round 3 of 4</span>
+          <span class="sg" id="pomo-seg" data-h="112" data-v="18:42"></span>
+          <div class="pips"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i></div>
+        </div>
+      </div>
+      <div class="keys">
+        <button class="key" aria-label="Reset"><svg class="i"><use href="#i-refresh"/></svg></button>
+        <button class="key accent" id="pomo-btn"><svg class="i"><use href="#i-pause"/></svg>Pause</button>
+        <button class="key" aria-label="Skip"><svg class="i"><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+
+    <div class="fcol" style="grid-template-rows:auto 1fr">
+      <div class="mod dnd">
+        <div class="lbl"><span class="n">04</span>Do not disturb<span class="rule"></span></div>
+        <div class="bigtog"><span class="tog on" data-tog></span><div class="col"><span class="h2">On until 19:30</span><span class="sub">ends with this round</span></div></div>
+        <div class="well" style="padding:10px 12px;display:flex;gap:10px;align-items:center"><svg class="i s faint"><use href="#i-bell"/></svg><span class="sub" style="flex:1">Held notifications</span><b class="num">7</b></div>
+        <div class="tiny" style="line-height:1.5">LETS THROUGH · APPROVALS · CI FAILURES · CALLS FROM FAVOURITES</div>
+      </div>
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">05</span>Note<span class="rule"></span><svg class="i s faint"><use href="#i-edit"/></svg></div></div>
+        <div class="note well"><span class="tape"></span>Ask Priya about the retry budget before merging #412.<br><br>Try the jitter at 250 ms, not 1 s.<br>Coffee after round 4.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 09 PLANNER ================= -->
+<style>
+#pg-planner .grid { grid-template-columns: 420px 1fr 380px; }
+.tl { position: relative; height: calc(100% - 64px); margin: 24px 0 0 50px; }
+.tl .hr { position: absolute; left: -50px; right: 0; height: 1px; background: var(--hair); }
+.tl .hr span { position: absolute; left: 0; top: -8px; font: 500 12px var(--f-mono); color: var(--overlay1); }
+.tl .hr::after { content: ""; position: absolute; left: 50px; right: 0; top: 0; height: 1px; background: var(--hair); }
+.ev { position: absolute; left: 4px; right: 0; border-radius: 6px; padding: 0 10px 0 12px; overflow: hidden; display: flex; align-items: center; gap: 10px;
+  background: color-mix(in oklab, var(--accent) 14%, var(--surface0)); box-shadow: inset 3px 0 0 var(--accent); }
+.ev.done { background: var(--surface0); box-shadow: inset 3px 0 0 var(--overlay0); opacity: .7; }
+.ev.a2 { background: color-mix(in oklab, var(--accent-2) 14%, var(--surface0)); box-shadow: inset 3px 0 0 var(--accent-2); }
+.ev.next { box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1.5px var(--accent), 0 0 18px -4px var(--glow); }
+.ev b { font: 600 14px var(--f-ui); flex: 1; min-width: 0; } .ev span { font: 500 11px var(--f-mono); color: var(--subtext0); white-space: nowrap; }
+.nowline { position: absolute; left: -8px; right: 0; height: 2px; background: var(--danger); box-shadow: 0 0 8px var(--danger); z-index: 2; }
+.nowline::before { content: ""; position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
+.pl-mid { display: grid; grid-template-rows: 262px 1fr; gap: 10px; min-height: 0; }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.month .dh { font: 600 10px var(--f-lbl); letter-spacing: .16em; color: var(--overlay1); text-align: center; padding-bottom: 4px; }
+.month .d { height: 50px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 15px var(--f-mono); box-shadow: inset 0 0 0 1px var(--hair); }
+.month .d.o { color: var(--overlay0); box-shadow: none; }
+.month .d.we { color: var(--subtext0); }
+.month .d.today { background: var(--accent); color: var(--crust); box-shadow: 0 0 16px -2px var(--glow); font-weight: 700; }
+.month .d .dots { display: flex; gap: 3px; height: 4px; }
+.month .d .dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent-2); }
+.month .d.today .dots i { background: var(--crust); }
+.ck { display: flex; align-items: center; gap: 14px; min-height: 54px; border-top: 1px solid var(--hair); cursor: pointer; }
+.ck:first-of-type { border-top: 0; }
+.ck .box { width: 40px; height: 40px; border-radius: 7px; flex: none; display: grid; place-items: center; background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: inset 0 1px 0 var(--hl), 0 3px 0 var(--key-edge); margin-bottom: 3px; transition: transform .07s, box-shadow .07s; }
+.ck .box svg { opacity: 0; color: var(--accent); }
+.ck.done .box { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--hl), 0 1px 0 var(--key-edge); }
+.ck.done .box svg { opacity: 1; filter: drop-shadow(0 0 4px var(--glow)); }
+.ck .tx { font: 500 16px var(--f-ui); flex: 1; }
+.ck.done .tx { color: var(--overlay1); text-decoration: line-through; text-decoration-color: var(--overlay0); }
+.ck .tg { font: 500 11px var(--f-mono); color: var(--overlay1); }
+</style>
+<section class="page" id="pg-planner" data-id="planner" data-title="Planner">
+  <div class="grid">
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">01</span>Today · Mon 21<span class="rule"></span><span class="r">6 events</span></div></div>
+      <div class="tl" id="tl"></div>
+    </div>
+    <div class="pl-mid">
+      <div class="mod screws">
+        <div class="head"><div class="lbl"><span class="n">02</span>Next meeting<span class="rule"></span><span class="chip acc"><svg class="i s"><use href="#i-video"/></svg>Video</span></div></div>
+        <div class="row" style="gap:12px">
+          <div class="col" style="min-width:0;flex:1"><div class="h2">Atlas release sync</div><div class="sub" style="margin-top:3px">19:15 – 19:45 · 3 people · video</div></div>
+          <button class="key" style="height:52px" data-toast="Reminder in 5 min"><svg class="i"><use href="#i-timer"/></svg>Snooze</button>
+          <button class="key accent" style="height:52px" data-toast="Opening the call on laptop"><svg class="i"><use href="#i-ext"/></svg>Join</button>
+        </div>
+        <div class="row" style="margin-top:14px;gap:16px;align-items:flex-end">
+          <div class="col" style="gap:8px"><span class="tiny">STARTS IN · H : M : S</span><span class="sg" id="meet-seg" data-h="66" data-v="00:30:33"></span></div>
+        </div>
+      </div>
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">03</span>December 2026<span class="rule"></span></div><button class="key sq sm" style="height:36px;width:40px"><svg class="i s" style="transform:rotate(180deg)"><use href="#i-chev"/></svg></button><button class="key sq sm" style="height:36px;width:40px"><svg class="i s"><use href="#i-chev"/></svg></button></div>
+        <div class="month" id="month"></div>
+      </div>
+    </div>
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">04</span>Checklist<span class="rule"></span><span class="r" id="ck-count">3 / 8</span></div></div>
+      <div id="checks"></div>
+      <button class="key ghost" style="width:100%;margin-top:10px;height:50px"><svg class="i s"><use href="#i-mic"/></svg>Add by voice</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 MUSIC ================= -->
+<style>
+#pg-music .grid { grid-template-columns: 420px 1fr; }
+.mu-r { display: grid; grid-template-rows: 404px 1fr; gap: 10px; min-height: 0; }
+.mu-b { display: grid; grid-template-columns: 1fr 340px; gap: 10px; min-height: 0; }
+.mu-np .art { width: 100%; height: 250px; border-radius: 10px; }
+.mu-np .title { font: 600 28px/1.15 var(--f-ui); margin-top: 16px; }
+.mu-np .ctl { display: flex; gap: 10px; justify-content: space-between; margin-top: 18px; }
+.mu-np .ctl .key { height: 66px; flex: 1; padding: 0; }
+.mu-np .ctl .key.play { flex: 1.5; }
+.mixer { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; height: calc(100% - 36px); }
+.strip { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 6px 10px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; }
+.strip.master { background: var(--well); box-shadow: inset 0 2px 6px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent); }
+.strip .sn { display: flex; flex-direction: column; align-items: center; gap: 5px; font: 600 11px var(--f-lbl); letter-spacing: .14em; text-transform: uppercase; color: var(--subtext1); }
+.strip .body { flex: 1; display: flex; gap: 10px; min-height: 0; width: 100%; justify-content: center; }
+.vu { display: flex; gap: 3px; }
+.vu .ladder { width: 7px; gap: 2px; height: 100%; }
+.vu .ladder i { height: auto; flex: 1; border-radius: 1px; }
+.fader { position: relative; width: 44px; touch-action: none; cursor: grab; }
+.fader .trk { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 8px; transform: translateX(-50%); border-radius: 4px; background: var(--crust); box-shadow: inset 0 1px 3px var(--shade), 0 1px 0 var(--hl); }
+.fader .sc { position: absolute; left: 0; right: 0; top: 6px; bottom: 6px; background: repeating-linear-gradient(180deg, var(--line) 0 1px, transparent 1px 10%); clip-path: polygon(0 0, 22% 0, 22% 100%, 0 100%, 0 0, 78% 0, 100% 0, 100% 100%, 78% 100%, 78% 0); }
+.fader .cap { position: absolute; left: 0; right: 0; height: 26px; border-radius: 5px; transform: translateY(-50%);
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--text) 18%, transparent), 0 3px 0 var(--key-edge), 0 6px 10px -3px var(--shade); }
+.fader .cap::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; margin-top: -1px; background: var(--accent); border-radius: 1px; box-shadow: 0 0 6px var(--glow); }
+.strip .fv { font: 500 13px var(--f-mono); }
+.strip .key { height: 40px; min-height: 40px; width: 100%; font-size: 11px; }
+.strip .key.on { color: var(--danger); }
+.strip .key.mic.on { color: var(--ok); }
+.spectrum { display: grid; grid-template-columns: repeat(32, 1fr); gap: 3px; height: 74px; padding: 8px; margin-top: 16px; }
+.spectrum .ladder { gap: 2px; } .spectrum .ladder i { height: auto; flex: 1; border-radius: 1px; }
+.qrow { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; height: 52px; border-top: 1px solid var(--hair); }
+.qrow:first-of-type { border-top: 0; }
+.qrow .art { width: 44px; height: 44px; border-radius: 5px; }
+.qrow .tt { font: 600 15px var(--f-ui); } .qrow .aa { font: 500 13px var(--f-ui); color: var(--subtext0); }
+.outdev { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; padding: 0 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hair); margin-bottom: 8px; text-align: left; font: 600 15px var(--f-ui); }
+.outdev.on { background: var(--well); box-shadow: inset 0 2px 5px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.outdev .sp + .led { margin-right: 2px; }
+</style>
+<section class="page" id="pg-music" data-id="music" data-title="Music">
+  <div class="grid">
+    <div class="mod mu-np screws">
+      <div class="head"><div class="lbl"><span class="n">01</span>Now playing<span class="rule"></span><span class="r">Laptop</span></div></div>
+      <div class="art" data-art="1"></div>
+      <div class="title">Tidal Lines</div>
+      <div class="sub" style="font-size:16px;margin-top:4px">Mara Okafor — Low Orbit · 2026</div>
+      <div class="prog" style="margin-top:16px"><b class="np-prog" style="width:42%"></b></div>
+      <div class="row tiny" style="justify-content:space-between;margin-top:8px"><span class="np-cur">1:38</span><span>3:54</span></div>
+      <div class="ctl">
+        <button class="key" aria-label="Shuffle"><svg class="i"><use href="#i-swap"/></svg></button>
+        <button class="key" aria-label="Previous"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="key accent play" aria-label="Pause"><svg class="i l"><use href="#i-pause"/></svg></button>
+        <button class="key" aria-label="Next"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="key" aria-label="Repeat"><svg class="i"><use href="#i-refresh"/></svg></button>
+      </div>
+      <div class="well spectrum" id="spectrum"></div>
+    </div>
+    <div class="mu-r">
+      <div class="mod">
+        <div class="head"><div class="lbl"><span class="n">02</span><svg class="i s"><use href="#i-sliders"/></svg>Mixer<span class="rule"></span><span class="r">Per app · drag faders</span></div></div>
+        <div class="mixer" id="mixer"></div>
+      </div>
+      <div class="mu-b">
+        <div class="mod">
+          <div class="head"><div class="lbl"><span class="n">03</span>Up next<span class="rule"></span><span class="r">4 in queue</span></div></div>
+          <div class="qrow"><div class="art" data-art="2"></div><div class="col" style="min-width:0"><span class="tt trunc">Static Bloom</span><span class="aa trunc">Kaito Ren</span></div><span class="tiny">4:12</span></div>
+          <div class="qrow"><div class="art" data-art="3"></div><div class="col" style="min-width:0"><span class="tt trunc">Paper Satellites</span><span class="aa trunc">The Quiet Hours</span></div><span class="tiny">3:27</span></div>
+          <div class="qrow"><div class="art" data-art="4"></div><div class="col" style="min-width:0"><span class="tt trunc">Night Shift Ferry</span><span class="aa trunc">Mara Okafor</span></div><span class="tiny">5:01</span></div>
+          <div class="qrow"><div class="art" data-art="2"></div><div class="col" style="min-width:0"><span class="tt trunc">Lantern Code</span><span class="aa trunc">Ines Duarte</span></div><span class="tiny">3:48</span></div>
+        </div>
+        <div class="mod">
+          <div class="head"><div class="lbl"><span class="n">04</span>Output<span class="rule"></span></div></div>
+          <button class="outdev on" data-radio="out"><svg class="i"><use href="#i-speaker"/></svg>Speakers<span class="sp"></span><span class="led on"></span></button>
+          <button class="outdev" data-radio="out"><svg class="i"><use href="#i-headph"/></svg>Arc headphones<span class="sp"></span><span class="led off"></span></button>
+          <button class="outdev" data-radio="out"><svg class="i"><use href="#i-monitor"/></svg>Studio display<span class="sp"></span><span class="led off"></span></button>
+          <div class="set" style="border-top:1px solid var(--hair);min-height:54px;margin-top:4px"><svg class="i"><use href="#i-mic"/></svg><div class="st"><b>Mic · USB studio</b><span>Muted in all apps when off</span></div><span class="tog on" data-tog></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 11 FEEDS ================= -->
+<style>
+#pg-feeds .grid { grid-template-columns: 1fr 620px; }
+.nt { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 12px 4px; border-top: 1px solid var(--hair); transition: opacity .3s, transform .3s; }
+.nt:first-of-type { border-top: 0; }
+.nt.gone { opacity: 0; transform: translateX(60px); }
+.nt .ai { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; }
+.nt .an { font: 600 11px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); display: flex; gap: 8px; }
+.nt .tt { font: 600 16px var(--f-ui); margin-top: 3px; }
+.nt .bd { font: 400 14px var(--f-ui); color: var(--subtext0); margin-top: 2px; }
+.nt .acts { display: flex; gap: 8px; }
+.nt .acts .key { height: 44px; }
+.hooks { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 10px; height: calc(100% - 36px); }
+.hk { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; position: relative; min-height: 0; }
+.hk .src { font: 600 10px var(--f-lbl); letter-spacing: .16em; text-transform: uppercase; color: var(--overlay1); display: flex; align-items: center; gap: 8px; }
+.hk .src .led { margin-left: auto; }
+.hk .vv { font: 600 24px var(--f-ui); margin-top: 4px; }
+.hk .ds { margin-top: auto; }
+.hk .ds { font: 500 12px var(--f-mono); color: var(--subtext0); }
+.hk.bad { box-shadow: inset 0 2px 6px var(--shade), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 55%, transparent); }
+.hk.bad .vv { color: var(--danger); }
+.hk .spark { position: absolute; right: 12px; bottom: 10px; width: 120px; height: 36px; }
+</style>
+<section class="page" id="pg-feeds" data-id="feeds" data-title="Feeds">
+  <div class="grid">
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">01</span><svg class="i s"><use href="#i-bell"/></svg>Laptop notifications<span class="rule"></span><span class="r" id="nt-count">6</span></div><button class="key sm ghost" id="nt-clear">Clear all</button></div>
+      <div id="notifs"></div>
+      <div class="well" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:8px"><svg class="i s faint"><use href="#i-moon"/></svg><span class="sub" style="flex:1">7 more held during focus · Discord, Mail, Slack</span><button class="key sm" data-go="focus">Show</button></div>
+    </div>
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">02</span><svg class="i s"><use href="#i-wave"/></svg>Webhooks · values<span class="rule"></span><span class="r">updated live</span></div></div>
+      <div class="hooks">
+        <div class="well hk"><span class="src"><svg class="i s"><use href="#i-rocket"/></svg>Deploy · lumen-web<span class="led ok"></span></span><span class="vv okc">Finished</span><span class="ds">production · v2.14.0 · 4 min ago</span></div>
+        <div class="well hk bad"><span class="src"><svg class="i s"><use href="#i-x"/></svg>CI · orbit-api / main<span class="led danger"></span></span><span class="vv">Failed · 2 tests</span><span class="ds">auth.refresh.spec · 11 min ago</span></div>
+        <div class="well hk bad"><span class="src"><svg class="i s"><use href="#i-server"/></svg>Health · atlas-api<span class="led danger blink"></span></span><span class="vv">Down · 3 min</span><span class="ds">503 from eu-1 · paged on-call</span></div>
+        <div class="well hk"><span class="src"><svg class="i s"><use href="#i-shield"/></svg>Uptime · 30 days<span class="led ok"></span></span><div class="row" style="gap:3px;align-items:flex-end"><span class="sg" data-h="34" data-v="99.94" style="--sc:var(--ok)"></span><span class="tiny okc">%</span></div></div>
+        <div class="well hk"><span class="src">Queue depth · orbit-worker<span class="led warn"></span></span><span class="vv warnc">128 jobs</span><span class="ds">rising · 5 min</span><svg class="spark chart" data-spark="20,22,21,30,34,45,60,72,90,128" data-c="var(--warn)" preserveAspectRatio="none"></svg></div>
+        <div class="well hk"><span class="src">Error rate · api<span class="led ok"></span></span><span class="vv">0.4%</span><span class="ds">p95 212 ms</span><svg class="spark chart" data-spark="0.9,0.7,0.8,0.6,0.5,0.5,0.4,0.45,0.4,0.4" data-c="var(--accent)" preserveAspectRatio="none"></svg></div>
+        <div class="well hk"><span class="src">Signups · today<span class="led on"></span></span><div class="row" style="gap:6px;align-items:flex-end"><span class="sg" data-h="34" data-v="42" style="--sc:var(--accent-2)"></span><span class="tiny acc2">+8 VS YDAY</span></div></div>
+        <div class="well hk"><span class="src">Backup · nightly<span class="led ok"></span></span><span class="vv">OK · 03:00</span><span class="ds">41 GB · next in 8 h 15 m</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 12 AMBIENT ================= -->
+<style>
+#pg-ambient { padding: 0; background: var(--crust); }
+#pg-ambient .drift { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); display: flex; flex-direction: column; align-items: center; gap: 18px; animation: drift 90s ease-in-out infinite alternate; }
+@keyframes drift { 0% { transform: translate(-52%, -56%); } 25% { transform: translate(-47%, -50%); } 50% { transform: translate(-50%, -46%); } 75% { transform: translate(-53%, -51%); } 100% { transform: translate(-48%, -55%); } }
+#pg-ambient .sg { --sc: color-mix(in oklab, var(--accent) 50%, var(--crust)); }
+#pg-ambient .seg .off { fill: color-mix(in oklab, var(--text) 3.5%, transparent); }
+#pg-ambient .seg .on { filter: drop-shadow(0 0 10px color-mix(in oklab, var(--accent) 22%, transparent)); }
+.amb-date { font: 900 30px var(--f-dot); letter-spacing: .14em; color: color-mix(in oklab, var(--subtext0) 60%, var(--crust)); text-transform: uppercase; }
+.amb-row { display: flex; gap: 34px; font: 500 15px var(--f-mono); color: color-mix(in oklab, var(--subtext0) 55%, var(--crust)); align-items: center; }
+.amb-row span { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+#device.amb .sbar, #device.amb .selector { opacity: .14; transition: opacity .6s; }
+.sbar, .selector { transition: opacity .6s; }
+.amb-wake { position: absolute; left: 50%; bottom: 34px; transform: translate(-50%, 160%); width: 640px; transition: transform .8s cubic-bezier(.2,1.2,.3,1);
+  display: flex; align-items: center; gap: 16px; padding: 14px 14px 14px 20px; border-radius: 12px; background: var(--mantle);
+  box-shadow: inset 0 1px 0 var(--hl), 0 0 0 1px color-mix(in oklab, var(--warn) 45%, transparent), 0 0 60px -10px color-mix(in oklab, var(--warn) 30%, transparent); }
+#pg-ambient.live .amb-wake { transform: translate(-50%, 0); transition-delay: 2.5s; }
+.amb-hint { position: absolute; top: 20px; right: 24px; font: 600 11px var(--f-lbl); letter-spacing: .2em; color: color-mix(in oklab, var(--overlay0) 60%, var(--crust)); text-transform: uppercase; }
+</style>
+<section class="page" id="pg-ambient" data-id="ambient" data-title="Ambient">
+  <span class="amb-hint">Night · dim 12% · pixels shift every minute</span>
+  <div class="drift">
+    <span class="sg" id="amb-seg" data-h="230" data-v="18:44"></span>
+    <div class="amb-date" id="amb-date">Monday 21 December</div>
+    <div class="amb-row">
+      <span><svg class="i s"><use href="#i-moon"/></svg>Waxing · 78%</span>
+      <span><svg class="i s"><use href="#i-pcloud"/></svg>21° · clear later</span>
+      <span><svg class="i s"><use href="#i-cal"/></svg>Standup 10:00</span>
+      <span><svg class="i s"><use href="#i-bolt"/></svg>78% · charging to 80</span>
+    </div>
+  </div>
+  <div class="amb-wake">
+    <span class="led warn lg blink"></span>
+    <div class="col" style="flex:1;min-width:0"><span class="h3">pocket-ledger needs approval</span><span class="tiny trunc">BASH · npm run build:exports -- --target=staging</span></div>
+    <button class="key accent" data-go="approval" style="height:52px">Review</button>
+  </div>
+</section>
+
+<!-- ================= 13 OVERVIEW & SETTINGS ================= -->
+<style>
+#pg-overview .grid { grid-template-columns: 1fr 450px; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.tile { height: 136px; border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; position: relative;
+  background: var(--well); box-shadow: inset 0 2px 5px var(--shade), inset 0 0 0 1px var(--hair); }
+.tile .tn { font: 500 11px var(--f-mono); color: var(--overlay1); display: flex; justify-content: space-between; align-items: center; }
+.tile .tt { font: 600 15px var(--f-ui); display: flex; align-items: center; gap: 8px; }
+.mm { position: relative; height: 54px; margin: 6px 0; }
+.mm i { position: absolute; border-radius: 2px; background: var(--surface1); }
+.tile.cur .mm i { background: color-mix(in oklab, var(--accent) 45%, var(--surface1)); }
+.tile .tt svg { color: var(--subtext1); }
+.tile.cur { box-shadow: inset 0 2px 5px var(--shade), inset 0 0 0 1.5px var(--accent), 0 0 18px -6px var(--glow); }
+.tile.cur .tt svg { color: var(--accent); }
+.tile.idea { height: 96px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); border: 0; }
+.tile.idea .tt { color: var(--subtext0); }
+.tile.idea .tn { color: var(--accent-2); }
+.set { display: flex; align-items: center; gap: 14px; min-height: 58px; border-top: 1px solid var(--hair); }
+.set:first-of-type { border-top: 0; }
+.set .st { flex: 1; min-width: 0; }
+.set .st b { font: 600 16px var(--f-ui); display: block; }
+.set .st span { font: 400 13px var(--f-ui); color: var(--subtext0); }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 10px; }
+.swatch { height: 64px; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; box-shadow: inset 0 0 0 1px var(--hair); }
+.swatch .bars { display: flex; gap: 3px; } .swatch .bars i { width: 12px; height: 12px; border-radius: 3px; }
+.swatch span { font: 600 10px var(--f-lbl); letter-spacing: .12em; text-transform: uppercase; }
+.swatch.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.swatches.locked { opacity: .55; }
+</style>
+<section class="page" id="pg-overview" data-id="overview" data-title="Overview">
+  <div class="grid">
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">01</span>Pages<span class="rule"></span><span class="r">Tap to open · hold to reorder</span></div></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="lbl" style="margin:18px 0 10px"><span class="n">02</span>Add a page<span class="rule"></span></div>
+      <div class="tiles" id="ideas"></div>
+    </div>
+    <div class="mod">
+      <div class="head"><div class="lbl"><span class="n">03</span>Settings<span class="rule"></span></div></div>
+      <div class="set"><div class="st"><b>Follow laptop theme</b><span>Recolours with the wallpaper · now <span class="acc" id="set-theme">Wallpaper</span></span></div><span class="tog on" id="follow" data-tog></span></div>
+      <div class="swatches locked" id="swatches"></div>
+      <div class="set"><div class="st"><b>Night mode</b><span>22:00 – 07:00 · dim to ambient clock</span></div><span class="tog on" data-tog></span></div>
+      <div class="set"><div class="st"><b>Jump to approvals</b><span>Switch pages when Claude needs you</span></div><span class="tog on" data-tog></span></div>
+      <div class="set"><div class="st"><b>Key click sounds</b><span>Soft · 40%</span></div><span class="tog" data-tog></span></div>
+      <div class="set"><div class="st"><b>Page order</b><span>Home · Sessions · Usage · Launch · +9 more</span></div><button class="key sm">Edit</button></div>
+      <div class="set"><div class="st"><b>Screen brightness</b><div class="hbar" data-n="20" data-v="60" data-plain style="height:10px;margin-top:8px;width:240px"></div></div><span class="num dim">60%</span></div>
+      <div class="set"><div class="st"><b>Paired laptop</b><span class="mono" style="font-size:12px">devbox-x1 · 192.168.1.24 · 9 ms</span></div><span class="led ok lg"></span><button class="key sm">Re-pair</button></div>
+    </div>
+  </div>
+</section>
+
+  </div></div>
+  <nav class="selector" id="selector">
+    <span class="lbl-l">Page</span>
+    <span class="lbl-r"><span class="led ok"></span>Synced</span>
+  </nav>
+  <div id="banner"><div class="mod">
+    <span class="led warn lg blink"></span>
+    <div class="col" style="flex:1;min-width:0;gap:3px"><span class="h3">pocket-ledger needs approval</span><span class="tiny trunc">BASH · npm run build:exports -- --target=staging · from kitty</span></div>
+    <button class="key sm" id="banner-later" style="height:46px">Later</button>
+    <button class="key accent" data-go="approval" style="height:46px">Review</button>
+  </div></div>
+  <div id="toast"><svg class="i s acc"><use href="#i-check"/></svg><span id="toast-t">Done</span></div>
+</div>
+</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ic = (id, cls = '') => `<svg class="i ${cls}"><use href="#${id}"/></svg>`;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let uid = 0;
+
+/* ---------- theme ---------- */
+const params = new URLSearchParams(location.search);
+const THEMES = { wallpaper: 'Wallpaper', mocha: 'Mocha', phosphor: 'Phosphor', bench: 'Bench' };
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $$('#themes .tbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  $$('.swatch').forEach(s => s.classList.toggle('on', s.dataset.t === t));
+  const st = $('#set-theme'); if (st) st.textContent = THEMES[t];
+}
+$$('#themes .tbtn').forEach(b => b.onclick = () => setTheme(b.dataset.t));
+
+/* ---------- seven segment ---------- */
+const MAP = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '' };
+function segSVG(str, h, blink) {
+  const T = 11, G = 1.7, DW = 56, SP = 12;
+  let x = 14, on = '', off = '', col = '';
+  const H = (x1, x2, y) => `${x1+G},${y} ${x1+G+T/2},${y-T/2} ${x2-G-T/2},${y-T/2} ${x2-G},${y} ${x2-G-T/2},${y+T/2} ${x1+G+T/2},${y+T/2}`;
+  const V = (xc, y1, y2) => `${xc},${y1+G} ${xc+T/2},${y1+G+T/2} ${xc+T/2},${y2-G-T/2} ${xc},${y2-G} ${xc-T/2},${y2-G-T/2} ${xc-T/2},${y1+G+T/2}`;
+  for (const ch of String(str)) {
+    if (ch in MAP) {
+      const L = x + T/2, R = x + DW - T/2, tp = T/2, M = 50, B = 100 - T/2;
+      const s = { a: H(L, R, tp), b: V(R, tp, M), c: V(R, M, B), d: H(L, R, B), e: V(L, M, B), f: V(L, tp, M), g: H(L, R, M) };
+      for (const k in s) { const p = `<polygon points="${s[k]}"/>`; if (MAP[ch].includes(k)) on += p; else off += p; }
+      x += DW + SP;
+    } else if (ch === ':') {
+      col += `<rect x="${x}" y="27" width="11" height="11" rx="1.5"/><rect x="${x}" y="63" width="11" height="11" rx="1.5"/>`;
+      x += 11 + SP;
+    } else if (ch === '.') {
+      on += `<rect x="${x-5}" y="${100-T}" width="${T}" height="${T}" rx="1.5"/>`;
+      x += T + SP - 6;
+    }
+  }
+  const w = x - SP + 2;
+  return `<svg class="seg" viewBox="0 -1 ${w} 102" height="${h}" width="${(h * w / 102).toFixed(1)}"><g transform="skewX(-7)"><g class="off">${off}</g><g class="on">${on}</g><g class="on${blink ? ' cl' : ''}">${col}</g></g></svg>`;
+}
+function setSeg(el, v) { if (!el) return; if (el.dataset.cur === String(v)) return; el.dataset.cur = v; el.innerHTML = segSVG(v, +el.dataset.h, el.dataset.blink); }
+const style = document.createElement('style');
+style.textContent = '.seg .cl{animation:blink 1s steps(1) infinite}';
+document.head.appendChild(style);
+
+/* ---------- meters ---------- */
+function meter(el, v) {
+  const n = +el.dataset.n, lit = Math.round(n * v / 100), plain = 'plain' in el.dataset || 'inv' in el.dataset;
+  const mark = el.dataset.mark ? Math.round(n * el.dataset.mark / 100) - 1 : -1;
+  if (el.children.length !== n) el.innerHTML = '<i></i>'.repeat(n);
+  [...el.children].forEach((c, i) => {
+    const p = (i + 1) / n;
+    c.className = i < lit ? 'on' + (!plain && p > .9 ? ' d' : !plain && p > .75 ? ' w' : '') : '';
+    if (i === mark) c.className = 'mark';
+  });
+}
+function initMeters(root = document) { $$('.ladder[data-n], .hbar[data-n]', root).forEach(el => meter(el, +el.dataset.v)); }
+
+/* ---------- knob ---------- */
+function knobSVG(v) {
+  const id = 'kg' + (++uid), th = a => (-135 + 270 * a / 100) * Math.PI / 180;
+  const P = (r, a) => [50 + r * Math.sin(a), 50 - r * Math.cos(a)];
+  let ticks = '';
+  for (let i = 0; i <= 20; i++) {
+    const a = th(i * 5), [x1, y1] = P(i % 5 ? 44 : 42, a), [x2, y2] = P(49, a);
+    const on = i * 5 <= v;
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${on ? 'var(--accent)' : 'var(--line)'};stroke-width:${i % 5 ? 2 : 2.6};stroke-linecap:round${on ? ';filter:drop-shadow(0 0 2px var(--glow))' : ''}"/>`;
+  }
+  const [ix1, iy1] = P(13, th(v)), [ix2, iy2] = P(29, th(v));
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--key-top)"/><stop offset="1" style="stop-color:var(--key-bot)"/></linearGradient></defs>${ticks}
+    <circle cx="50" cy="52" r="35" style="fill:var(--key-edge)"/>
+    <circle cx="50" cy="50" r="35" fill="url(#${id})" style="stroke:color-mix(in oklab,var(--crust) 35%,transparent);stroke-width:1"/>
+    <circle cx="50" cy="50" r="27" style="fill:none;stroke:var(--hl);stroke-width:1"/>
+    <line x1="${ix1}" y1="${iy1}" x2="${ix2}" y2="${iy2}" style="stroke:var(--accent);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--glow))"/></svg>`;
+}
+function initKnob(el) {
+  let v = +el.dataset.v;
+  const draw = () => {
+    el.innerHTML = knobSVG(v);
+    $$(`[data-knobout="${el.dataset.out}"]`).forEach(o => o.textContent = Math.round(v));
+    $$(`[data-knobseg="${el.dataset.out}"]`).forEach(o => setSeg(o, Math.round(v)));
+  };
+  draw();
+  el.addEventListener('pointerdown', e => {
+    e.stopPropagation(); el.setPointerCapture(e.pointerId);
+    let y0 = e.clientY, v0 = v;
+    const mv = ev => { v = Math.max(0, Math.min(100, v0 + (y0 - ev.clientY) * .5)); draw(); };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+  });
+}
+
+/* ---------- arc gauge ---------- */
+function gauge(el) {
+  const v = +el.dataset.v, mark = +el.dataset.mark, cx = 105, cy = 118, r = 90, N = 30;
+  const pt = (a, rr) => [cx + rr * Math.cos(a * Math.PI / 180), cy + rr * Math.sin(a * Math.PI / 180)];
+  let s = '';
+  for (let i = 0; i < N; i++) {
+    const a0 = 180 + i * 6 + .9, a1 = 180 + (i + 1) * 6 - .9, [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+    const p = (i + 1) / N, on = p <= v / 100 + .001;
+    const c = !on ? 'var(--ghost)' : p > .9 ? 'var(--danger)' : p > .75 ? 'var(--warn)' : 'var(--accent)';
+    s += `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" style="fill:none;stroke:${c};stroke-width:16${on ? ';filter:drop-shadow(0 0 4px color-mix(in oklab,' + c + ' 60%,transparent))' : ''}"/>`;
+  }
+  for (let i = 0; i <= 10; i++) {
+    const a = 180 + i * 18, [x0, y0] = pt(a, r + 12), [x1, y1] = pt(a, r + (i % 5 ? 16 : 20));
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" style="stroke:var(--overlay0);stroke-width:1.5"/>`;
+  }
+  const am = 180 + mark * 1.8, [mx, my] = pt(am, r - 13), [m1x, m1y] = pt(am - 2.4, r - 22), [m2x, m2y] = pt(am + 2.4, r - 22);
+  s += `<path d="M${mx} ${my} L${m1x} ${m1y} L${m2x} ${m2y}Z" style="fill:var(--text)"/>`;
+  s += `<text x="${cx - r}" y="${cy + 18}" text-anchor="middle" style="font:500 10px var(--f-mono);fill:var(--overlay1)">0</text><text x="${cx + r}" y="${cy + 18}" text-anchor="middle" style="font:500 10px var(--f-mono);fill:var(--overlay1)">100</text><text x="${pt(am, r - 30)[0]}" y="${pt(am, r - 30)[1] + 3}" text-anchor="middle" style="font:600 9px var(--f-lbl);letter-spacing:.1em;fill:var(--subtext0)">PACE</text>`;
+  el.innerHTML = `<svg viewBox="0 0 210 140">${s}</svg><div class="gv"><span class="sg" data-h="50" data-v="${v}"></span><span style="font:700 16px var(--f-mono);color:var(--accent)">%</span></div>`;
+}
+
+/* ---------- album art ---------- */
+function art(n) {
+  const id = 'ag' + (++uid);
+  const bg = `<rect width="100" height="100" style="fill:var(--crust)"/>`;
+  if (n == 1) {
+    let stripes = '';
+    for (let i = 0; i < 6; i++) stripes += `<rect x="0" y="${52 + i * 5.2}" width="100" height="${0.8 + i * .55}" style="fill:var(--crust)"/>`;
+    let grid = '';
+    for (let i = 0; i < 7; i++) grid += `<line x1="${50 + (i - 3) * 6}" y1="70" x2="${50 + (i - 3) * 34}" y2="100" style="stroke:color-mix(in oklab,var(--accent) 35%,transparent);stroke-width:.5"/>`;
+    for (let i = 0; i < 5; i++) grid += `<line x1="0" y1="${71 + i * i * 1.6}" x2="100" y2="${71 + i * i * 1.6}" style="stroke:color-mix(in oklab,var(--accent) 30%,transparent);stroke-width:.5"/>`;
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent-soft)"/><stop offset=".55" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--crust)"/><stop offset="1" style="stop-color:var(--surface0)"/></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#${id}b)"/><circle cx="50" cy="52" r="27" fill="url(#${id})"/>${stripes}<rect y="70" width="100" height="30" style="fill:var(--crust)"/>${grid}
+      <text x="8" y="14" style="font:700 6px var(--f-mono);letter-spacing:1.4px;fill:var(--subtext0)">LOW ORBIT</text></svg>`;
+  }
+  if (n == 2) { let c = ''; for (let i = 1; i < 9; i++) c += `<circle cx="70" cy="70" r="${i * 9}" style="fill:none;stroke:${i % 3 ? 'var(--surface1)' : 'var(--accent-2)'};stroke-width:2.5"/>`; return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${bg}${c}</svg>`; }
+  if (n == 3) { let c = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) c += `<circle cx="${8 + x * 12}" cy="${8 + y * 12}" r="${(x + y) % 5 ? 2 : 4}" style="fill:${(x * y) % 7 === 3 ? 'var(--accent)' : 'var(--surface1)'}"/>`; return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${bg}${c}</svg>`; }
+  let c = ''; for (let i = 0; i < 9; i++) { let d = `M0 ${20 + i * 8}`; for (let x = 0; x <= 100; x += 5) d += ` L${x} ${20 + i * 8 + Math.sin(x / 9 + i) * 4}`; c += `<path d="${d}" style="fill:none;stroke:${i === 4 ? 'var(--accent)' : 'var(--surface2)'};stroke-width:1.6"/>`; }
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${bg}${c}</svg>`;
+}
+
+/* ---------- line charts ---------- */
+function chart(svg, series, max) {
+  const W = 200, H = 60;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let s = '';
+  for (let i = 1; i < 4; i++) s += `<line class="gl" x1="0" x2="${W}" y1="${H * i / 4}" y2="${H * i / 4}" vector-effect="non-scaling-stroke"/>`;
+  series.forEach(({ d, c, fill = true }) => {
+    const step = W / (d.length - 1);
+    const pts = d.map((v, i) => `${(i * step).toFixed(1)},${(H - Math.min(v / max, 1) * (H - 2)).toFixed(1)}`).join(' L');
+    if (fill) s += `<path d="M0,${H} L${pts} L${W},${H}Z" style="fill:color-mix(in oklab,${c} 16%,transparent)"/>`;
+    s += `<path class="ln" d="M${pts}" style="stroke:${c}"/>`;
+  });
+  svg.innerHTML = s;
+}
+
+/* ---------- pages ---------- */
+const pages = $$('.page');
+const track = $('#track'), sel = $('#selector');
+let cur = 0;
+pages.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span><span class="d"></span>`;
+  b.setAttribute('aria-label', p.dataset.title);
+  b.onclick = () => go(i);
+  sel.insertBefore(b, $('.lbl-r', sel));
+  const o = document.createElement('option'); o.value = i; o.textContent = `${String(i + 1).padStart(2, '0')} · ${p.dataset.title}`; $('#jump').appendChild(o);
+});
+$('#jump').onchange = e => go(+e.target.value);
+function go(i, anim = true) {
+  cur = Math.max(0, Math.min(pages.length - 1, i));
+  track.classList.toggle('anim', anim && !reduced);
+  track.style.transform = `translateX(${-cur * 1280}px)`;
+  $$('button', sel).forEach((b, j) => b.classList.toggle('on', j === cur));
+  $('#pgnum').textContent = String(cur + 1).padStart(2, '0');
+  $('#pgtitle').textContent = pages[cur].dataset.title;
+  $('#jump').value = cur;
+  pages.forEach(p => p.classList.remove('live'));
+  void pages[cur].offsetWidth; pages[cur].classList.add('live');
+  history.replaceState(null, '', location.search + '#' + pages[cur].dataset.id);
+  $$('.tile[data-i]').forEach(t => t.classList.toggle('cur', +t.dataset.i === cur));
+  $('#device').classList.toggle('amb', pages[cur].dataset.id === 'ambient');
+  if (pages[cur].dataset.id === 'home') armBanner();
+  if (pages[cur].dataset.id !== 'home') $('#banner').classList.remove('show');
+}
+const byId = id => pages.findIndex(p => p.dataset.id === id);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1);
+});
+window.addEventListener('hashchange', () => { const i = byId(location.hash.slice(1)); if (i >= 0 && i !== cur) go(i); });
+
+/* swipe */
+const vp = $('#vp');
+let sx = null, sy = 0, dx = 0, dragging = false;
+vp.addEventListener('pointerdown', e => {
+  if (e.target.closest('input,.knob,.fader,.hold')) return;
+  sx = e.clientX; sy = e.clientY; dx = 0; dragging = false;
+});
+window.addEventListener('pointermove', e => {
+  if (sx === null) return;
+  const scale = $('#device').getBoundingClientRect().width / 1280;
+  dx = (e.clientX - sx) / scale;
+  if (!dragging && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(e.clientY - sy)) { dragging = true; track.classList.remove('anim'); }
+  if (dragging) track.style.transform = `translateX(${-cur * 1280 + dx * .9}px)`;
+});
+window.addEventListener('pointerup', () => {
+  if (sx === null) return;
+  if (dragging) { go(dx < -90 ? cur + 1 : dx > 90 ? cur - 1 : cur); vp.addEventListener('click', ev => ev.stopPropagation(), { capture: true, once: true }); }
+  sx = null; dragging = false;
+});
+
+/* fit */
+function fit() {
+  const s = Math.min(1, (innerWidth - 30) / 1298, (innerHeight - 52 - 24) / 818);
+  $('#device').style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* toast */
+let tt;
+function toast(t) { $('#toast-t').textContent = t; $('#toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('show'), 2000); }
+
+/* generic interactions */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { go(byId(g.dataset.go)); return; }
+  const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
+  const k = e.target.closest('[data-tg]'); if (k) { k.classList.toggle('on'); const l = $('.led', k); if (l) l.classList.toggle('off', !k.classList.contains('on')); }
+  const tg = e.target.closest('[data-tog]'); if (tg) tg.classList.toggle('on');
+  const r = e.target.closest('[data-radio]'); if (r) $$(`[data-radio="${r.dataset.radio}"]`).forEach(x => { x.classList.toggle('on', x === r); const l = $('.led', x); l.className = 'led ' + (x === r ? 'on' : 'off'); });
+  const o = e.target.closest('[data-opt]'); if (o) $$('[data-opt]', o.parentElement).forEach(x => x.classList.toggle('sel', x === o));
+});
+$$('.key[data-tg]').forEach(k => { const l = $('.led', k); if (l && !k.classList.contains('on')) l.classList.add('off'); });
+
+/* ---------- HOME ---------- */
+const WX = [['19:00', 'i-pcloud', 23, 10], ['20:00', 'i-cloud', 22, 20], ['21:00', 'i-cloud', 21, 35], ['22:00', 'i-rain', 20, 60], ['23:00', 'i-rain', 19, 55], ['00:00', 'i-cloud', 18, 20]];
+$('#wx-hrs').innerHTML = WX.map(([t, i, tp, r], j) => `<div class="hr${j === 0 ? ' now-h' : ''}"><span class="t">${t}</span>${ic(i, 'acc2')}<span class="tp">${tp}°</span><span class="rain"><b style="height:${r}%"></b></span></div>`).join('');
+$$('[data-art]').forEach(a => a.innerHTML = art(a.dataset.art));
+
+/* ---------- SESSIONS ---------- */
+const ST = {
+  working: ['led on pulse', 'Working', 'acc'],
+  approval: ['led warn blink', 'Approval', 'warnc'],
+  waiting: ['led a2', 'Your turn', 'acc2'],
+  ended: ['led', 'Ended', 'faint'],
+};
+const SESS = [
+  { id: 'a', t: 'Fix flaky token refresh test', p: 'orbit-api', w: 'tmux', i: 'i-tmux', s: 'working', ago: 'now', ctx: 48 },
+  { id: 'b', t: 'Migrate ledger exports to streams', p: 'pocket-ledger', w: 'kitty', i: 'i-cat', s: 'approval', ago: '2 min', ctx: 71 },
+  { id: 'c', t: 'Invoice view with date ranges', p: 'lumen-web', w: 'VS Code', i: 'i-code', s: 'waiting', ago: '3 min', ctx: 34 },
+  { id: 'd', t: 'Offline queue for check-ins', p: 'atlas-mobile', w: 'tmux', i: 'i-tmux', s: 'working', ago: 'now', ctx: 22 },
+  { id: 'e', t: 'Tidy zsh startup time', p: 'dotfiles', w: 'kitty', i: 'i-cat', s: 'ended', ago: '1 h', ctx: 0 },
+  { id: 'f', t: 'Draft release notes 2.14', p: 'lumen-web', w: 'VS Code', i: 'i-code', s: 'ended', ago: '3 h', ctx: 0 },
+];
+const tool = (tag, arg, st, du, diff, open) => ({ k: 'tool', tag, arg, st, du, diff, open });
+const CONV = {
+  a: [
+    { k: 'user', x: 'The token refresh test fails about one run in five on CI. Find out why and fix it without slowing the suite down.', at: '18:31' },
+    { k: 'ai', x: '<p>I\'ll reproduce it first by running the spec in a loop.</p>' },
+    tool('Bash', 'npx vitest run auth/refresh.spec.ts --repeat 20', 'ok', '14.2 s'),
+    { k: 'ai', x: '<p>It fails <strong>4 of 20</strong> runs. The test advances fake timers by exactly the refresh interval, but the refresh adds jitter, so it sometimes fires a millisecond late.</p><ul><li>The jitter comes from <code>withJitter()</code> in <code>src/auth/refresh.ts</code></li><li>The test should wait for the scheduled time instead of guessing it</li></ul>' },
+    tool('Edit', 'src/auth/refresh.ts', 'ok', '+3 −2', [
+      ['n', 'export function scheduleRefresh(session, clock = realClock) {'],
+      ['d', '  const delay = withJitter(session.expiresIn * 0.8);'],
+      ['d', '  return setTimeout(() => refresh(session), delay);'],
+      ['a', '  const delay = withJitter(session.expiresIn * 0.8, clock.random);'],
+      ['a', '  const timer = clock.setTimeout(() => refresh(session), delay);'],
+      ['a', '  return { timer, firesAt: clock.now() + delay };'],
+      ['n', '}']], true),
+    tool('Edit', 'test/auth/refresh.spec.ts', 'ok', '+9 −4', [['d', '  vi.advanceTimersByTime(REFRESH_MS);'], ['a', '  const { firesAt } = scheduleRefresh(session, fakeClock);'], ['a', '  await fakeClock.runUntil(firesAt);']]),
+    tool('Bash', 'npx vitest run auth/refresh.spec.ts --repeat 50', 'run', '0:41'),
+    { k: 'work', x: 'Running the spec 50 times · 31 passed · 0 failed' },
+  ],
+  b: [
+    { k: 'user', x: 'Switch the ledger CSV export to streams so big accounts stop running out of memory. Upload the result to staging when it\'s done.', at: '18:22' },
+    { k: 'ai', x: '<p>The writer now streams in 5 000-row chunks. Peak memory on the 2 GB fixture dropped from <strong>1.9 GB to 140 MB</strong>.</p><pre><span class="k">const</span> out = createExportStream(account, { chunk: <span class="s">5000</span> });\n<span class="k">await</span> pipeline(out, gzip(), fs.createWriteStream(file));</pre>' },
+    tool('Bash', 'npm test -- exports', 'ok', '22.8 s'),
+    { k: 'ai', x: '<p>All 48 export tests pass. Next I\'ll build the exports and sync them to staging.</p>' },
+    { k: 'appr' },
+  ],
+  c: [
+    { k: 'user', x: 'Build the invoice view with a date range filter. Keep it consistent with the reports page.', at: '18:12' },
+    tool('Read', 'src/pages/reports/RangePicker.tsx', 'ok', '0.1 s'),
+    tool('Write', 'src/pages/invoices/InvoiceView.tsx', 'ok', '+142'),
+    { k: 'ai', x: '<p>The page and the filter are in place and reuse <code>RangePicker</code>. One decision before I wire up the date maths:</p>' },
+    { k: 'q' },
+  ],
+  d: [
+    { k: 'user', x: 'Queue check-ins while offline and send them when the connection comes back.', at: '18:35' },
+    tool('Grep', '"postCheckIn" in src/', 'ok', '6 hits'),
+    tool('Write', 'src/sync/offlineQueue.ts', 'ok', '+88'),
+    tool('Bash', 'npx jest sync --watch=false', 'run', '0:12'),
+    { k: 'work', x: 'Running 3 test files' },
+  ],
+  e: [
+    { k: 'user', x: 'Why does a new shell take 900 ms to start?', at: '17:40' },
+    tool('Bash', 'zsh -i -c exit --profile', 'ok', '1.1 s'),
+    { k: 'ai', x: '<p>nvm was loading eagerly. I made it lazy; startup is now <strong>140 ms</strong>.</p>' },
+    { k: 'end', x: 'Session ended · 3 files changed · 12 min' },
+  ],
+};
+CONV.f = [{ k: 'user', x: 'Draft release notes for 2.14 from the merged PRs.', at: '15:52' }, tool('Bash', 'gh pr list --state merged --limit 30', 'ok', '1.4 s'), { k: 'ai', x: '<p>Draft saved to <code>docs/releases/2.14.md</code> with 11 changes in three groups.</p>' }, { k: 'end', x: 'Session ended · 1 file changed · 6 min' }];
+
+function renderList(selId) {
+  $('#s-items').innerHTML = SESS.map((s, i) => {
+    const [led, lab, c] = ST[s.s];
+    return (s.s === 'ended' && SESS[i - 1].s !== 'ended' ? '<div class="lbl" style="margin:8px 0 2px;font-size:11px">Earlier today<span class="rule"></span></div>' : '') + `<button class="sitem ${s.id === selId ? 'on' : ''} ${s.s === 'ended' ? 'ended' : ''}" data-s="${s.id}"><span class="${led}"></span><span class="t trunc">${s.t}</span><span class="st ${c}">${lab}</span>
+      <span class="m">${s.p} · ${ic(s.i, 's')}${s.w} · ${s.ago}</span></button>`;
+  }).join('');
+  $$('.sitem').forEach(b => b.onclick = () => openSession(b.dataset.s));
+}
+function renderMsg(m) {
+  if (m.k === 'user') return `<div class="msg user"><div class="who">You · ${m.at}</div><div class="b">${m.x}</div></div>`;
+  if (m.k === 'ai') return `<div class="msg ai"><div class="who">${ic('i-spark')}Claude</div><div class="b">${m.x}</div></div>`;
+  if (m.k === 'work') return `<div class="working"><span class="scan">${[0,1,2,3,4].map(i => `<i style="--i:${i}"></i>`).join('')}</span>${m.x} · <span class="faint">esc to stop</span></div>`;
+  if (m.k === 'end') return `<div class="working faint" style="justify-content:center">— ${m.x} —</div>`;
+  if (m.k === 'tool') {
+    const st = m.st === 'ok' ? ic('i-check', 's okc') : `<span class="scan">${[0,1,2].map(i => `<i style="--i:${i}"></i>`).join('')}</span>`;
+    const ico = { Bash: 'i-term', Edit: 'i-edit', Read: 'i-file', Write: 'i-file', Grep: 'i-hash' }[m.tag];
+    return `<div class="tool ${m.diff ? 'exp' : ''} ${m.open ? 'open' : ''}"><div class="tr">${ic(ico, 's faint')}<span class="tag">${m.tag}</span><span class="arg trunc">${m.arg}</span><span class="du">${m.du}</span>${st}${m.diff ? ic('i-chev', 's faint chv') : ''}</div>${m.diff ? `<div class="diff">${m.diff.map(([c, l]) => `<div class="${c}">${l.replace(/</g, '&lt;')}</div>`).join('')}</div>` : ''}</div>`;
+  }
+  if (m.k === 'appr') return `<div class="appr-inline"><div class="row"><span class="led warn lg blink"></span><span class="lbl" style="color:var(--warn)">Needs approval · Bash</span><div class="sp"></div><span class="tiny">2 MIN AGO</span></div>
+    <pre style="margin-top:10px;font-size:14px;color:var(--text)"><span class="k">$</span> npm run build:exports -- --target=staging \\\n    &amp;&amp; rclone sync ./dist/exports staging:ledger-exports --checksum</pre>
+    <div class="keys"><button class="key danger" data-toast="Denied">Deny</button><button class="key" data-toast="Always allowed in pocket-ledger">Always allow</button><button class="key accent" data-toast="Allowed · running on laptop">Allow</button></div></div>`;
+  if (m.k === 'q') return `<div class="appr-inline" style="background:color-mix(in oklab,var(--accent-2) 6%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--accent-2) 45%,transparent)"><div class="row"><span class="led a2 lg"></span><span class="lbl" style="color:var(--accent-2)">Claude asks</span></div>
+    <div class="h3" style="margin-top:8px">Which date library should the invoice view use?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="opt sel" data-opt><span class="ix">1</span><span class="ot">dayjs</span></button><button class="opt" data-opt><span class="ix">2</span><span class="ot">date-fns</span></button><button class="opt" data-opt><span class="ix">3</span><span class="ot">Temporal</span></button></div></div>`;
+}
+function openSession(id) {
+  const s = SESS.find(x => x.id === id);
+  renderList(id);
+  $('#c-title').textContent = s.t;
+  const [led, lab, c] = ST[s.s];
+  $('#c-meta').innerHTML = `<span class="chip"><span class="${led}"></span><span class="${c}">${lab}</span></span><span class="chip">${s.p}</span><span class="chip">${ic(s.i, 's')}${s.w}</span><span class="chip">opus</span>`;
+  $('#c-ctx').textContent = s.ctx + '%';
+  meter($('#c-ctxbar'), s.ctx);
+  $('#c-body').innerHTML = CONV[id].map(renderMsg).join('');
+  $('#c-stop').style.visibility = s.s === 'working' ? 'visible' : 'hidden';
+  $$('#c-body .tool.exp .tr').forEach(r => r.onclick = () => r.parentElement.classList.toggle('open'));
+  const b = $('#c-body'); b.scrollTop = b.scrollHeight;
+}
+openSession(SESS.some(x => x.id === params.get('s')) ? params.get('s') : 'a');
+document.fonts && document.fonts.ready.then(() => { const b = $('#c-body'); b.scrollTop = b.scrollHeight; });
+const SLASH = [['/review', 'Review the current changes'], ['/compact', 'Summarise and free up context'], ['/clear', 'Start a fresh conversation'], ['/model', 'Switch model'], ['/cost', 'Show usage for this session'], ['/resume', 'Resume an earlier session'], ['/init', 'Write a CLAUDE.md for this repo']];
+$('#slash').innerHTML = `<span class="tiny" style="margin-right:2px">QUICK</span>` + SLASH.slice(0, 6).map(([c]) => `<button class="kc" data-cmd="${c}">${c}</button>`).join('') + `<span class="sp"></span><span class="tiny">ESC</span><button class="kc">⎋ Interrupt</button>`;
+$$('#slash [data-cmd]').forEach(b => b.onclick = () => { $('#cin').value = b.dataset.cmd + ' '; $('#cin').focus(); pop(); });
+function pop() {
+  const v = $('#cin').value, p = $('#pop');
+  if (!v.startsWith('/')) { p.classList.remove('show'); return; }
+  const m = SLASH.filter(([c]) => c.startsWith(v.trim().split(' ')[0]));
+  if (!m.length || v.includes(' ')) { p.classList.remove('show'); return; }
+  p.innerHTML = m.map(([c, d]) => `<button><b>${c}</b><span>${d}</span></button>`).join('');
+  $$('button', p).forEach((b, i) => b.onclick = () => { $('#cin').value = m[i][0] + ' '; p.classList.remove('show'); $('#cin').focus(); });
+  p.classList.add('show');
+}
+$('#cin').addEventListener('input', pop);
+const mic = $('#mic');
+mic.addEventListener('pointerdown', () => { mic.classList.add('live'); $('#cin').placeholder = 'Listening… release to send to the field'; });
+['pointerup', 'pointerleave'].forEach(ev => mic.addEventListener(ev, () => { if (!mic.classList.contains('live')) return; mic.classList.remove('live'); $('#cin').placeholder = 'Message Claude · type / for commands'; $('#cin').value = 'Once it passes 50 times, run the e2e auth suite too'; }));
+
+/* ---------- APPROVAL ghost ---------- */
+/* filled after all renders below */
+
+/* ---------- USAGE ---------- */
+gauge($('#u-gauge'));
+const D7 = [['TUE', 1.6], ['WED', 2.3], ['THU', 1.2], ['FRI', 2.9], ['SAT', 0.4], ['SUN', 0.7], ['MON', 2.84]];
+$('#bars7').innerHTML = D7.map(([d, v], i) => `<div class="b ${i === 6 ? 'today' : ''}"><span class="val">${v}</span><div class="ladder well" data-n="16" data-v="${v / 3.2 * 100}" data-plain></div><span class="d">${d}</span></div>`).join('');
+const HRS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 48, 61, 30, 18, 74, 96, 82, 55, 70, 0, 0, 0, 0, 0];
+$('#hours').innerHTML = HRS.map((v, i) => `<div class="ladder ${i > 18 ? 'fut' : ''} ${i === 18 ? 'cur' : ''}" data-n="14" data-v="${i > 18 ? 0 : v}" data-plain></div>`).join('');
+
+/* ---------- LAUNCH ---------- */
+const KP = {
+  apps: [
+    { n: 'Chrome', i: 'i-globe', open: 1, cnt: 3 }, { n: 'VS Code', i: 'i-code', open: 1, cnt: 2 }, { n: 'kitty', i: 'i-cat', open: 1 },
+    { n: 'Files', i: 'i-folder' }, { n: 'WhatsApp', i: 'i-chat', open: 1, badge: 3 }, { n: 'Discord', i: 'i-headset', open: 1 },
+    { n: 'OBS', i: 'i-rec' }, { n: 'VLC', i: 'i-cone' }, { n: 'Figma', i: 'i-pen' },
+    { n: 'Music', i: 'i-music', open: 1 }, { n: 'Slack', i: 'i-hash' }, { n: 'Mail', i: 'i-mail', badge: 12 },
+    { n: 'Projects', i: 'i-folder', folder: 'projects' }, { n: 'Notes', i: 'i-note' }, { n: 'localhost:3000', i: 'i-link', link: 1 },
+    { n: 'Pull requests', i: 'i-pr', link: 1 }, { n: 'Calendar', i: 'i-cal' }, { n: 'Add key', i: 'i-plus', add: 1 }],
+  dev: [
+    { n: 'Run tests', i: 'i-check' }, { n: 'Pull all repos', i: 'i-down' }, { n: 'Start servers', i: 'i-power' },
+    { n: 'tmux attach', i: 'i-tmux' }, { n: 'New Claude', i: 'i-spark' }, { n: 'Restart api', i: 'i-refresh' },
+    { n: 'Deploy staging', i: 'i-rocket' }, { n: 'Open logs', i: 'i-tail' }, { n: 'Clear caches', i: 'i-trash' },
+    { n: 'Format all', i: 'i-edit' }, { n: 'Port 4000', i: 'i-link', link: 1 }, { n: 'DB console', i: 'i-disk' },
+    { n: 'Projects', i: 'i-folder', folder: 'projects' }, { n: 'Add key', i: 'i-plus', add: 1 }],
+  stream: [
+    { n: 'Scene · code', i: 'i-monitor', open: 1 }, { n: 'Scene · cam', i: 'i-video' }, { n: 'Scene · BRB', i: 'i-coffee' },
+    { n: 'Record', i: 'i-rec' }, { n: 'Go live', i: 'i-wave' }, { n: 'Marker', i: 'i-plus' },
+    { n: 'Desktop audio', i: 'i-vol', open: 1 }, { n: 'Mic', i: 'i-mic', open: 1 }, { n: 'Clip 30 s', i: 'i-shot' },
+    { n: 'Add key', i: 'i-plus', add: 1 }],
+  links: [
+    { n: 'orbit-api repo', i: 'i-branch', link: 1 }, { n: 'Staging', i: 'i-server', link: 1 }, { n: 'Metrics', i: 'i-chart', link: 1 },
+    { n: 'Docs', i: 'i-file', link: 1 }, { n: 'Design board', i: 'i-pen', link: 1 }, { n: 'Tracker', i: 'i-grid', link: 1 },
+    { n: 'CI runs', i: 'i-check', link: 1 }, { n: 'Add key', i: 'i-plus', add: 1 }],
+  projects: [
+    { n: 'Back', i: 'i-chev', back: 1 }, { n: 'orbit-api', i: 'i-folder' }, { n: 'lumen-web', i: 'i-folder' }, { n: 'atlas-mobile', i: 'i-folder' },
+    { n: 'pocket-ledger', i: 'i-folder' }, { n: 'dotfiles', i: 'i-folder' }],
+};
+let kpCur = 'apps';
+function renderKeys(name) {
+  const list = KP[name];
+  $('#kgrid').innerHTML = list.map((k, j) => `<button class="lk ${k.folder ? 'folder' : ''} ${k.link ? 'link' : ''} ${k.add ? 'add' : ''}" data-k="${j}">
+    ${k.open ? '<span class="led ok open"></span>' : ''}${k.badge ? `<span class="badge">${k.badge}</span>` : k.cnt ? `<span class="cnt">×${k.cnt}</span>` : ''}
+    <span class="ic">${ic(k.i)}${''}</span><span class="nm">${k.n}${k.link ? ' ↗' : ''}</span></button>`).join('');
+  $$('#kgrid .lk').forEach(b => b.onclick = () => {
+    const k = list[+b.dataset.k];
+    if (k.back) return renderKeys(kpCur);
+    if (k.folder) return renderKeys(k.folder);
+    b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 500);
+    if (k.add) return toast('Add a key from the laptop app');
+    toast(k.link ? `Opening ${k.n} in Chrome` : name === 'projects' ? `Opening ${k.n} workspace · VS Code, kitty, server` : k.open ? `Focusing ${k.n} on laptop` : `Launching ${k.n} on laptop`);
+    if (!k.link && !k.add && name !== 'projects') { k.open = 1; const l = b.querySelector('.open'); if (!l) b.insertAdjacentHTML('afterbegin', '<span class="led ok open"></span>'); $('#l-focus').textContent = 'FOCUSED · ' + k.n.toUpperCase(); }
+  });
+}
+renderKeys('apps');
+$$('#l-tabs button').forEach(b => b.onclick = () => { $$('#l-tabs button').forEach(x => x.classList.toggle('on', x === b)); kpCur = b.dataset.kp; renderKeys(kpCur); });
+
+/* ---------- SYSTEM ---------- */
+const rnd = (a, b) => a + Math.random() * (b - a);
+const S = { cpu: Array.from({ length: 60 }, (_, i) => 26 + 10 * Math.sin(i / 6) + rnd(-4, 4)), gpu: Array.from({ length: 40 }, () => rnd(20, 40)),
+  nd: Array.from({ length: 40 }, (_, i) => 6 + 6 * Math.abs(Math.sin(i / 5)) + rnd(0, 3)), nu: Array.from({ length: 40 }, () => rnd(.4, 2)), ping: Array.from({ length: 40 }, () => rnd(14, 24)),
+  cores: Array.from({ length: 16 }, () => rnd(5, 60)) };
+$('#cores').innerHTML = S.cores.map((_, i) => `<div class="core"><div class="ladder well" data-n="8" data-v="0"></div><span>${i}</span></div>`).join('');
+const PROCS = [['node', 'orbit-api · vitest', 48211, 38.2, '812 M'], ['chrome', '14 tabs', 3120, 21.4, '3.9 G'], ['code', 'VS Code · 2 windows', 2211, 12.8, '2.1 G'], ['claude', '4 sessions', 5512, 6.1, '640 M'],
+  ['next-server', 'lumen-web :3000', 6120, 5.3, '720 M'], ['expo', 'atlas-mobile :8081', 7344, 3.9, '510 M'], ['discord', 'voice idle', 2890, 2.2, '480 M'], ['pipewire', 'audio', 1022, 1.4, '38 M'], ['kitty', '3 windows', 1876, .9, '190 M'], ['obs', 'not recording', 9310, .6, '260 M']];
+$('#procs').innerHTML = PROCS.map(([n, d, pid, c, m]) => `<tr><td class="nm">${n}<small>${d} · ${pid}</small></td><td>${c.toFixed(1)}%<div class="cbar"><b style="width:${Math.min(100, c * 2.4)}%"></b></div></td><td>${m}</td><td style="text-align:right"><button class="key sm danger hold" data-p="${n}" style="display:inline-flex;height:44px">End</button></td></tr>`).join('');
+$$('.hold').forEach(b => {
+  let to;
+  b.addEventListener('pointerdown', () => { b.classList.add('holding'); to = setTimeout(() => { const tr = b.closest('tr'); tr.classList.add('gone'); setTimeout(() => tr.remove(), 400); toast(`Ended ${b.dataset.p}`); }, 900); });
+  ['pointerup', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => { b.classList.remove('holding'); clearTimeout(to); }));
+});
+function sysTick() {
+  const push = (a, v) => { a.push(v); a.shift(); };
+  const last = S.cpu[S.cpu.length - 1];
+  push(S.cpu, Math.max(14, Math.min(88, last + rnd(-7, 7))));
+  push(S.gpu, Math.max(5, Math.min(80, S.gpu[S.gpu.length - 1] + rnd(-6, 6))));
+  push(S.nd, Math.max(.5, S.nd[S.nd.length - 1] + rnd(-3, 3))); push(S.nu, Math.max(.1, S.nu[S.nu.length - 1] + rnd(-.5, .5)));
+  push(S.ping, Math.max(9, Math.min(60, 17 + rnd(-5, 5) + (Math.random() < .06 ? 25 : 0))));
+  S.cores = S.cores.map(v => Math.max(2, Math.min(98, v + rnd(-14, 14))));
+  const c = Math.round(S.cpu[S.cpu.length - 1]);
+  chart($('#ch-cpu'), [{ d: S.cpu, c: 'var(--accent)' }], 100);
+  chart($('#ch-gpu'), [{ d: S.gpu, c: 'var(--accent-2)' }], 100);
+  chart($('#ch-net'), [{ d: S.nd, c: 'var(--accent)' }, { d: S.nu, c: 'var(--accent-2)' }], 20);
+  chart($('#ch-ping'), [{ d: S.ping, c: 'var(--ok)' }], 60);
+  setSeg($('#cpu-seg'), c); setSeg($('#gpu-seg'), Math.round(S.gpu[S.gpu.length - 1])); setSeg($('#ping-seg'), Math.round(S.ping[S.ping.length - 1]));
+  $$('#cores .ladder').forEach((l, i) => meter(l, S.cores[i]));
+  $('#net-d').innerHTML = S.nd[S.nd.length - 1].toFixed(1) + ' <small>MB/s</small>'; $('#net-u').innerHTML = S.nu[S.nu.length - 1].toFixed(1) + ' <small>MB/s</small>';
+  meter($('#vm-cpu'), c); $('#vm-cpu-v').innerHTML = c + '<small>%</small>';
+}
+
+/* ---------- DEV ---------- */
+const SRV = [
+  { n: 'orbit-api', c: 'npm run dev', port: '4000', s: 'ok', up: '2 h 13 m · 212 MB' },
+  { n: 'lumen-web', c: 'next dev', port: '3000', s: 'ok', up: '47 m · 720 MB' },
+  { n: 'atlas-mobile', c: 'expo start', port: '8081', s: 'warn', up: '1 warning' },
+  { n: 'orbit-worker', c: 'node queue.js', port: '----', s: 'danger', up: 'exit 1 · 3 m ago' },
+  { n: 'pocket-ledger', c: 'vite', port: '5173', s: 'off', up: 'stopped' }];
+$('#servers').innerHTML = SRV.map((s, i) => {
+  const run = s.s === 'ok' || s.s === 'warn';
+  return `<div class="srv ${i === 0 ? 'sel' : ''}" data-i="${i}"><span class="led ${s.s === 'off' ? '' : s.s}${s.s === 'danger' ? ' blink' : ''}"></span>
+    <div class="col" style="min-width:0"><span class="nm">${s.n}</span><span class="cmd trunc">${s.c}</span></div>
+    <span class="well port ${run ? '' : 'off'}">:${s.port}</span>
+    <span class="tiny ${s.s === 'danger' ? 'dangerc' : s.s === 'warn' ? 'warnc' : ''}">${s.up}</span>
+    <div class="keys">${run ? `<button class="key" aria-label="Restart" data-toast="Restarting ${s.n}">${ic('i-refresh')}</button><button class="key danger" aria-label="Stop" data-toast="Stopped ${s.n}">${ic('i-stop')}</button><button class="key" aria-label="Open" data-toast="Opening localhost:${s.port} on laptop">${ic('i-ext')}</button>`
+      : `<button class="key" aria-label="Start" data-toast="Starting ${s.n}" style="color:var(--ok)">${ic('i-play')}</button><button class="key" aria-label="Logs">${ic('i-tail')}</button><button class="key" aria-label="Open" style="opacity:.35">${ic('i-ext')}</button>`}</div></div>`;
+}).join('');
+$$('.srv').forEach(r => r.addEventListener('click', e => { if (e.target.closest('.key')) return; $$('.srv').forEach(x => x.classList.toggle('sel', x === r)); $('#log-name').textContent = SRV[r.dataset.i].n; }));
+const LOGS = [['i', 'GET /v1/session 200 · 12 ms'], ['i', 'POST /v1/auth/refresh 200 · 41 ms'], ['g', 'test: refresh.spec ✓ 31/50'], ['i', 'GET /v1/accounts/7781 200 · 18 ms'], ['w', 'slow query accounts.byOwner 412 ms'], ['i', 'POST /v1/events 202 · 6 ms'], ['i', 'GET /healthz 200 · 1 ms'], ['g', 'test: refresh.spec ✓ 32/50'], ['e', 'refresh: upstream timeout, retrying in 250 ms'], ['i', 'POST /v1/auth/refresh 200 · 263 ms']];
+let li = 0, logT = 18 * 3600 + 44 * 60 + 10;
+function logLine(anim) {
+  const [lv, t] = LOGS[li++ % LOGS.length]; logT += Math.floor(rnd(1, 4));
+  const ts = new Date(logT * 1000).toISOString().substr(11, 8);
+  const d = document.createElement('div'); if (anim) d.className = 'new';
+  d.innerHTML = `<span class="t">${ts}</span> <span class="${lv}">${{ i: 'INFO', w: 'WARN', e: 'ERR ', g: 'TEST' }[lv]}</span> ${t}`;
+  const log = $('#log'), cu = $('.cursor', log)?.parentElement;
+  if (cu) log.insertBefore(d, cu); else log.appendChild(d);
+  while (log.children.length > 13) log.removeChild(log.firstChild);
+}
+for (let i = 0; i < 15; i++) logLine(false);
+$('#log').insertAdjacentHTML('beforeend', '<div><span class="cursor"></span></div>');
+
+/* ---------- FOCUS ---------- */
+let ticks = '';
+for (let i = 0; i < 60; i++) {
+  const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 196 : 188, r2 = 212;
+  ticks += `<line class="tk" data-i="${i}" x1="${220 + r1 * Math.sin(a)}" y1="${220 - r1 * Math.cos(a)}" x2="${220 + r2 * Math.sin(a)}" y2="${220 - r2 * Math.cos(a)}"/>`;
+}
+$('#ring').insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 440 440"><circle cx="220" cy="220" r="176" style="fill:none;stroke:var(--hair);stroke-width:1"/>${ticks}</svg>`);
+let pomo = 18 * 60 + 42, pomoRun = true;
+function pomoDraw() {
+  setSeg($('#pomo-seg'), `${String(Math.floor(pomo / 60)).padStart(2, '0')}:${String(pomo % 60).padStart(2, '0')}`);
+  const lit = Math.ceil(60 * pomo / 1500);
+  $$('#ring .tk').forEach(t => { const i = +t.dataset.i; t.classList.toggle('on', i < lit); t.classList.toggle('hd', i === lit - 1); });
+}
+$('#pomo-btn').onclick = () => { pomoRun = !pomoRun; $('#pomo-btn').innerHTML = pomoRun ? ic('i-pause') + 'Pause' : ic('i-play') + 'Resume'; };
+
+/* ---------- PLANNER ---------- */
+const T0 = 9, T1 = 21, tlH = () => $('#tl').clientHeight;
+const EVS = [[10, 10.25, 'Standup', 'done'], [11.5, 12.5, 'Pairing · Lena V.', 'done'], [13, 13.75, 'Lunch', 'done a2'], [14, 15, 'Sprint planning', 'done'], [16.5, 17.25, 'Design review · invoices', 'done'], [19.25, 19.75, 'Atlas release sync', 'next'], [20.25, 21, 'Gym', 'a2']];
+function renderTL() {
+  const H = tlH(), y = h => (h - T0) / (T1 - T0) * H;
+  let s = '';
+  for (let h = T0; h <= T1; h++) s += `<div class="hr" style="top:${y(h)}px"><span>${String(h).padStart(2, '0')}:00</span></div>`;
+  const fm = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+  s += EVS.map(([a, b, t, c]) => `<div class="ev ${c}" style="top:${y(a) + 1}px;height:${Math.max(24, y(b) - y(a) - 2)}px"><b class="trunc">${t}</b><span>${fm(a)} – ${fm(b)}</span></div>`).join('');
+  s += `<div class="nowline" id="nowline" style="top:${y(18 + 44 / 60)}px"></div>`;
+  $('#tl').innerHTML = s;
+}
+const evDays = { 1: 1, 3: 2, 4: 1, 8: 3, 9: 1, 11: 2, 14: 1, 15: 2, 16: 1, 17: 3, 18: 1, 21: 3, 22: 2, 23: 1, 24: 1, 29: 1, 30: 2 };
+let mh = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(d => `<div class="dh">${d}</div>`).join('');
+mh += `<div class="d o">30</div>`;
+for (let d = 1; d <= 31; d++) { const wd = (d + 1) % 7; mh += `<div class="d ${d === 21 ? 'today' : ''} ${wd === 6 || wd === 0 ? 'we' : ''}">${d}<span class="dots">${'<i></i>'.repeat(evDays[d] || 0)}</span></div>`; }
+for (let d = 1; d <= 3; d++) mh += `<div class="d o">${d}</div>`;
+$('#month').innerHTML = mh;
+const CKS = [['Reply to Lena about export limits', 1, 'pocket-ledger'], ['Rotate staging API keys', 1, 'ops'], ['Order a longer USB-C cable', 1, 'desk'], ['Merge #412 once CI is green', 0, 'orbit-api'], ['Review atlas-mobile #203', 0, 'review'], ['Write release notes 2.14', 0, 'lumen-web'], ['Sync tmux config to laptop', 0, 'dotfiles'], ['Renew docs domain before Jan 4', 0, 'admin'], ['Pay the electricity bill', 0, 'home'], ['Back up phone photos', 0, 'home']];
+$('#checks').innerHTML = CKS.map(([t, d, g]) => `<div class="ck ${d ? 'done' : ''}"><span class="box">${ic('i-check')}</span><span class="tx">${t}</span><span class="tg">${g}</span></div>`).join('');
+const ckCount = () => $('#ck-count').textContent = `${$$('.ck.done').length} / ${CKS.length}`;
+$$('.ck').forEach(c => c.onclick = () => { c.classList.toggle('done'); ckCount(); });
+ckCount();
+
+/* ---------- MUSIC ---------- */
+const MIX = [['Master', 'i-vol', 72, 1], ['Music', 'i-music', 64], ['Chrome', 'i-globe', 38], ['Discord', 'i-headset', 80], ['System', 'i-bell', 30], ['Mic', 'i-mic', 70, 0, 1]];
+$('#mixer').innerHTML = MIX.map(([n, i, v, m, mic]) => `<div class="strip ${m ? 'master' : ''}"><span class="sn">${ic(i, 's')}${n}</span>
+  <div class="body"><div class="vu" data-lvl="${v}"><div class="ladder" data-n="18" data-v="0"></div><div class="ladder" data-n="18" data-v="0"></div></div>
+  <div class="fader" data-v="${v}"><span class="sc"></span><span class="trk"></span><span class="cap"></span></div></div>
+  <span class="fv">${v}</span><button class="key ${mic ? 'mic' : ''}" data-tg>${mic ? '<span class="led ok kled" style="top:15px;right:8px"></span>' : ''}${mic ? 'Mic on' : 'Mute'}</button></div>`).join('');
+$$('#mixer .strip').forEach((st, j) => {
+  const k = $('.key', st);
+  if (MIX[j][4]) { k.classList.add('on'); k.onclick = () => setTimeout(() => { const on = k.classList.contains('on'); k.lastChild.textContent = on ? 'Mic on' : 'Muted'; k.style.color = on ? '' : 'var(--danger)'; }); }
+});
+function placeFader(f) { const v = +f.dataset.v, h = f.clientHeight - 12; $('.cap', f).style.top = (6 + h * (1 - v / 100)) + 'px'; f.parentElement.parentElement.querySelector('.fv').textContent = Math.round(v); $('.vu', f.parentElement).dataset.lvl = v; }
+$$('.fader').forEach(f => {
+  f.addEventListener('pointerdown', e => {
+    e.stopPropagation(); f.setPointerCapture(e.pointerId);
+    const set = ev => { const r = f.getBoundingClientRect(); f.dataset.v = Math.max(0, Math.min(100, (1 - (ev.clientY - r.top - 6) / (r.height - 12)) * 100)); placeFader(f); };
+    set(e); const up = () => { f.removeEventListener('pointermove', set); f.removeEventListener('pointerup', up); };
+    f.addEventListener('pointermove', set); f.addEventListener('pointerup', up);
+  });
+});
+$('#spectrum').innerHTML = '<div class="ladder" data-n="10" data-v="0" data-plain></div>'.repeat(32);
+function vuTick() {
+  $$('#spectrum .ladder').forEach((l, i) => meter(l, Math.max(4, (90 - i * 2.2) * (0.35 + Math.random() * 0.65))));
+  $$('#mixer .strip').forEach(st => {
+    const vu = $('.vu', st), lvl = +vu.dataset.lvl, muted = $('.key', st).classList.contains('on') && !st.querySelector('.kled');
+    const b = muted ? 0 : lvl * (0.55 + Math.random() * 0.4);
+    $$('.ladder', vu).forEach(l => meter(l, Math.max(0, b + rnd(-8, 8))));
+  });
+}
+
+/* ---------- FEEDS ---------- */
+const NT = [['i-headset', 'Discord · #orbit-dev', 'Tomas R.', 'Staging is back up, can you re-run the e2e suite?', '2 min'], ['i-chat', 'WhatsApp · Home', 'Dinner plans', 'Dinner at 8:30 tonight? I\'ll order if you\'re still working.', '5 min'],
+  ['i-mail', 'Mail', 'Priya S. · retry budget numbers', 'Here are the p99s from last week for the #412 discussion.', '12 min'], ['i-cal', 'Calendar', 'Atlas release sync in 30 min', '19:15 · video call · 3 people', '14 min'],
+  ['i-bolt', 'System', 'Charged to 80%', 'Charge limit is on to protect the battery.', '22 min'], ['i-globe', 'Chrome', 'Download finished', 'invoice-sample-dec.pdf · 1.2 MB', '31 min']];
+$('#notifs').innerHTML = NT.map(([i, a, t, b, ago]) => `<div class="nt"><span class="well ai">${ic(i, 'l acc')}</span><div class="col" style="min-width:0"><span class="an">${a}<span>· ${ago}</span></span><span class="tt trunc">${t}</span><span class="bd trunc">${b}</span></div>
+  <div class="acts"><button class="key sm" data-toast="Opened on laptop">${ic('i-ext', 's')}Open</button><button class="key sm sq" aria-label="Dismiss" data-dismiss>${ic('i-x', 's')}</button></div></div>`).join('');
+const ntCount = () => $('#nt-count').textContent = $$('.nt:not(.gone)').length;
+$$('[data-dismiss]').forEach(b => b.onclick = () => { const n = b.closest('.nt'); n.classList.add('gone'); ntCount(); setTimeout(() => n.remove(), 300); });
+$('#nt-clear').onclick = () => { $$('.nt').forEach((n, i) => setTimeout(() => n.classList.add('gone'), i * 60)); setTimeout(() => { $$('.nt').forEach(n => n.remove()); ntCount(); }, 700); };
+$$('[data-spark]').forEach(s => { const d = s.dataset.spark.split(',').map(Number); chart(s, [{ d, c: s.dataset.c }], Math.max(...d) * 1.1); });
+
+/* ---------- OVERVIEW ---------- */
+const PIC = { home: 'i-home', sessions: 'i-spark', approval: 'i-shield', usage: 'i-chart', launch: 'i-grid', system: 'i-cpu', dev: 'i-server', focus: 'i-timer', planner: 'i-cal', music: 'i-music', feeds: 'i-bell', ambient: 'i-moon', overview: 'i-sliders' };
+const MM = { home: [[0,0,8,4],[8,0,4,4],[0,4,5,4],[5,4,3,4],[8,4,4,2],[8,6,4,2]], sessions: [[0,0,4,8],[4,0,8,8]], approval: [[1,2,10,6]], usage: [[0,0,4,3],[4,0,4,3],[8,0,4,3],[0,3,12,2.5],[0,5.5,4,2.5],[4,5.5,4,2.5],[8,5.5,4,2.5]],
+  launch: [[0,0,9,8],[9,0,3,8]], system: [[0,0,8,3],[0,3,4,2.5],[4,3,4,2.5],[0,5.5,3,2.5],[3,5.5,2,2.5],[5,5.5,3,2.5],[8,0,4,8]], dev: [[0,0,7,4.5],[0,4.5,7,3.5],[7,0,5,4],[7,4,5,4]], focus: [[0,0,3,3],[0,3,3,2.5],[0,5.5,3,2.5],[3,0,6,8],[9,0,3,3],[9,3,3,5]],
+  planner: [[0,0,4,8],[4,0,4,3],[4,3,4,5],[8,0,4,8]], music: [[0,0,4,8],[4,0,8,4.5],[4,4.5,5,3.5],[9,4.5,3,3.5]], feeds: [[0,0,6.5,8],[6.5,0,5.5,8]], ambient: [[3,3,6,2]], overview: [[0,0,8,8],[8,0,4,8]] };
+const mm = id => `<span class="mm">${MM[id].map(([x, y, w, h]) => `<i style="left:calc(${x / 12 * 100}% + 1px);top:calc(${y / 8 * 100}% + 1px);width:calc(${w / 12 * 100}% - 2px);height:calc(${h / 8 * 100}% - 2px)"></i>`).join('')}</span>`;
+$('#tiles').innerHTML = pages.map((p, i) => `<button class="tile" data-i="${i}"><span class="tn"><span>${String(i + 1).padStart(2, '0')}</span>${ic('i-drag', 's')}</span>${mm(p.dataset.id)}<span class="tt">${ic(PIC[p.dataset.id], 's')}${p.dataset.title}</span></button>`).join('');
+$$('.tile[data-i]').forEach(t => t.onclick = () => go(+t.dataset.i));
+const IDEAS = [['i-clip', 'Clipboard bridge'], ['i-folder', 'Project switcher'], ['i-wifi', 'Network & VPN'], ['i-globe', 'World clocks'], ['i-chart', 'HN & markets']];
+$('#ideas').innerHTML = IDEAS.map(([i, t]) => `<button class="tile idea" data-toast="${t} added after Overview"><span class="tn"><span>NEW</span>${ic('i-plus', 's')}</span><span class="tt">${ic(i)}${t}</span></button>`).join('');
+const SW = { wallpaper: ['#281c22', '#f39fcf', '#e1a263'], mocha: ['#1e1e2e', '#cba6f7', '#89b4fa'], phosphor: ['#13211e', '#5fe3b2', '#f2b45a'], bench: ['#e1ddd4', '#e4541c', '#2f6bd0'] };
+$('#swatches').innerHTML = Object.entries(SW).map(([k, c]) => `<button class="swatch" data-t="${k}" style="background:${c[0]}"><span class="bars">${c.map(x => `<i style="background:${x};box-shadow:0 0 0 1px #0002"></i>`).join('')}</span><span style="color:${k === 'bench' ? '#26241f' : '#e8e4f0'}">${THEMES[k]}</span></button>`).join('');
+$$('.swatch').forEach(s => s.onclick = () => { if ($('#follow').classList.contains('on')) { toast('Turn off “Follow laptop theme” to pick one'); return; } setTheme(s.dataset.t); });
+$('#follow').addEventListener('click', () => setTimeout(() => $('#swatches').classList.toggle('locked', $('#follow').classList.contains('on'))));
+
+/* ---------- banner ---------- */
+let bannerDone = false, bannerT;
+function armBanner() { if (bannerDone) return; clearTimeout(bannerT); bannerT = setTimeout(() => { if (pages[cur].dataset.id === 'home') { $('#banner').classList.add('show'); bannerDone = true; } }, 6000); }
+$('#banner-later').onclick = () => $('#banner').classList.remove('show');
+$('#banner [data-go]').addEventListener('click', () => $('#banner').classList.remove('show'));
+
+/* ---------- clock & live loop ---------- */
+const BASE = 18 * 3600 + 44 * 60 + 27, start = Date.now();
+const DAYS = ['Monday'], fmt2 = n => String(n).padStart(2, '0');
+function now() { return BASE + Math.floor((Date.now() - start) / 1000); }
+function tick() {
+  const t = now(), h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, s = t % 60;
+  setSeg($('#clk-hm'), `${fmt2(h)}:${fmt2(m)}`); setSeg($('#clk-s'), fmt2(s));
+  setSeg($('#amb-seg'), `${fmt2(h)}:${fmt2(m)}`);
+  $('#sbclock').textContent = `${fmt2(h)}:${fmt2(m)}`;
+  const day = Math.round(t / 864); $('#daypct').textContent = day + '%'; meter($('#daybar'), day);
+  const left = Math.max(0, 19 * 3600 + 15 * 60 - t);
+  setSeg($('#meet-seg'), `${fmt2(Math.floor(left / 3600))}:${fmt2(Math.floor(left / 60) % 60)}:${fmt2(left % 60)}`);
+  if (pomoRun && pomo > 0) { pomo--; pomoDraw(); }
+  const np = 98 + (t - BASE); const pos = np % 234;
+  $$('.np-prog').forEach(p => p.style.width = (pos / 234 * 100) + '%');
+  $$('.np-cur').forEach(p => p.textContent = `${Math.floor(pos / 60)}:${fmt2(pos % 60)}`);
+  sysTick();
+  if (t % 2 === 0) logLine(true);
+}
+
+/* ---------- init ---------- */
+$$('.sg').forEach(el => setSeg(el, el.dataset.v));
+$('#clk-hm').dataset.blink = 1; $('#amb-seg').dataset.blink = 1;
+$('#clk-hm').dataset.cur = ''; $('#amb-seg').dataset.cur = '';
+$$('[data-plain-auto]').forEach(() => {});
+['#daybar'].forEach(s => $(s).dataset.plain = '');
+initMeters();
+$$('.knob').forEach(initKnob);
+setTheme(params.get('theme') in THEMES ? params.get('theme') : 'wallpaper');
+const i0 = byId(location.hash.slice(1));
+go(i0 >= 0 ? i0 : 0, false);
+renderTL(); pomoDraw(); tick();
+$$('.fader').forEach(placeFader); vuTick();
+$('#ap-ghost').innerHTML = $('#pg-home').innerHTML;
+$$('#ap-ghost [id]').forEach(e => e.removeAttribute('id'));
+setInterval(tick, 1000);
+setInterval(vuTick, reduced ? 1000 : 140);
+})();
+</script>
+</body>
+</html>

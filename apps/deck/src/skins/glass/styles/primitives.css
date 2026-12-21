@@ -1,0 +1,127 @@
+/* Shared building blocks: cards, buttons, pills, bars, rings, toggles, sliders, tiles */
+/* ---------- primitives ---------- */
+.card{position:relative;border-radius:28px;padding:20px 22px;min-width:0;min-height:0;
+  background:linear-gradient(160deg,color-mix(in oklab,var(--surface1) 42%,transparent),var(--glass));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--sheen);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.card.flat{background:var(--wash);backdrop-filter:none;box-shadow:none}
+.ch{display:flex;align-items:center;gap:10px;min-height:26px;margin-bottom:14px}
+.lbl{font-size:13.5px;font-weight:600;color:var(--subtext0);display:flex;align-items:center;gap:8px;letter-spacing:.005em;white-space:nowrap}
+.lbl .ico{width:17px;height:17px;color:var(--subtext1)}
+.ch .meta{margin-left:auto;font-size:13px;color:var(--overlay1);font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.light{font-weight:220;letter-spacing:-.035em}
+.sub{color:var(--subtext0)}
+.dim{color:var(--overlay1)}
+.btn{height:44px;min-width:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);
+  font:600 14.5px var(--font);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .15s var(--ease),background .2s,box-shadow .2s;box-shadow:inset 0 1px 0 var(--sheen)}
+.btn:active{transform:scale(.95)}
+.btn.icon{padding:0;width:44px}
+.btn.sm{height:38px;min-width:38px;padding:0 14px;font-size:13.5px}
+.btn.sm.icon{width:38px;padding:0}
+.btn.acc{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 88%,var(--text)),var(--accent));color:var(--on-accent);border-color:transparent;box-shadow:0 10px 30px -12px var(--accent)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.bad{color:var(--danger)}
+.pill{height:26px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:var(--wash);color:var(--subtext1);border:1px solid var(--line);white-space:nowrap}
+.pill .ico{width:14px;height:14px}
+.pill.ok{color:var(--ok);background:color-mix(in oklab,var(--ok) 13%,transparent);border-color:color-mix(in oklab,var(--ok) 28%,transparent)}
+.pill.warn{color:var(--warn);background:color-mix(in oklab,var(--warn) 13%,transparent);border-color:color-mix(in oklab,var(--warn) 28%,transparent)}
+.pill.bad{color:var(--danger);background:color-mix(in oklab,var(--danger) 13%,transparent);border-color:color-mix(in oklab,var(--danger) 28%,transparent)}
+.pill.acc{color:var(--accent);background:var(--a-tint);border-color:var(--a-line)}
+.pill.a2{color:var(--accent-2);background:var(--a2-tint);border-color:var(--a2-line)}
+.chip{height:38px;padding:0 15px 0 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:var(--blur);font-size:14px;color:var(--subtext1);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.chip .ico{width:17px;height:17px;color:var(--accent)}
+.bar{height:6px;border-radius:99px;background:var(--wash-2);overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent-soft),var(--accent));transition:width .8s var(--ease)}
+.bar.a2>i{background:linear-gradient(90deg,color-mix(in oklab,var(--accent-2) 70%,var(--text)),var(--accent-2))}
+.bar.ok>i{background:var(--ok)}.bar.warn>i{background:var(--warn)}.bar.bad>i{background:var(--danger)}
+.ring{transform:rotate(-90deg);overflow:visible}
+.ring .t{fill:none;stroke:var(--wash-2)}
+.ring .v{fill:none;stroke:url(#gA);stroke-linecap:round;transition:stroke-dasharray 1s var(--ease)}
+.ring .v.b{stroke:url(#gB)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in oklab,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pdot{width:9px;height:9px;border-radius:50%;background:var(--accent-2);flex:none;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent-2) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.tg{width:52px;height:32px;border-radius:99px;background:var(--wash-2);position:relative;flex:none;border:1px solid var(--line);transition:background .25s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--subtext1);transition:transform .3s var(--ease),background .25s}
+.tg.on{background:var(--accent);border-color:transparent}
+.tg.on::after{transform:translateX(20px);background:var(--knob);box-shadow:0 2px 6px -2px color-mix(in oklab,var(--crust) 60%,transparent)}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--wash);border:1px solid var(--line);gap:2px}
+.seg button{height:34px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--subtext0);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .25s,color .25s}
+.seg button.on{background:var(--glass-hi);color:var(--text);box-shadow:inset 0 1px 0 var(--sheen)}
+.sl{height:44px;display:flex;align-items:center;gap:12px;flex:1;min-width:0;touch-action:none}
+.sl .tr{flex:1;height:8px;border-radius:99px;background:var(--wash-2);position:relative}
+.sl .fl{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent-soft),var(--accent))}
+.sl .kn{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--text);box-shadow:0 0 0 5px color-mix(in oklab,var(--accent) 25%,transparent)}
+.sl .v{font-size:14px;font-weight:600;width:34px;text-align:right;color:var(--subtext1)}
+.tile{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--wash);color:var(--subtext1);border:1px solid var(--line)}
+.tile .ico{width:20px;height:20px}
+.tile.acc{background:var(--a-tint);color:var(--accent);border-color:var(--a-line)}
+.tile.a2{background:var(--a2-tint);color:var(--accent-2);border-color:var(--a2-line)}
+.tile.ok{background:color-mix(in oklab,var(--ok) 14%,transparent);color:var(--ok);border-color:color-mix(in oklab,var(--ok) 30%,transparent)}
+.tile.bad{background:color-mix(in oklab,var(--danger) 14%,transparent);color:var(--danger);border-color:color-mix(in oklab,var(--danger) 30%,transparent)}
+.tile.warn{background:color-mix(in oklab,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in oklab,var(--warn) 30%,transparent)}
+.rows{display:flex;flex-direction:column}
+.bar,.hr,.stack,.ch{flex:none}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.kv{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;gap:10px}
+.kv b{font-weight:600}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.scroll{overflow:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.eq i{width:3px;border-radius:2px;background:var(--accent);animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.rise{opacity:0;transform:translateY(14px)}
+.page.active .rise{animation:rise .7s var(--ease) forwards}
+.page.active .rise.d1{animation-delay:.06s}.page.active .rise.d2{animation-delay:.12s}.page.active .rise.d3{animation-delay:.18s}.page.active .rise.d4{animation-delay:.24s}.page.active .rise.d5{animation-delay:.3s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+.ringbox{position:relative;flex:none}
+.ringc{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.placeholder{display:grid;place-items:center}
+.placeholder-card{width:420px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px;text-align:center;color:var(--accent)}
+.placeholder-card h2{font-size:22px;font-weight:600;color:var(--text)}
+
+/* message composer: mic, growing text field, send/stop (Sessions, Approval) */
+.comp{display:flex;gap:10px;align-items:flex-end}
+.mic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--a-tint);color:var(--accent);border:1px solid var(--a-line);position:relative;flex:none}
+.mic .ico{width:22px;height:22px}
+.mic.live{background:var(--accent);color:var(--on-accent);animation:pulse 1.6s infinite}
+.field{flex:1;min-height:52px;max-height:150px;border-radius:26px;background:var(--well);border:1px solid var(--line);padding:14px 20px;font:inherit;font-size:15.5px;line-height:1.45;color:var(--text);resize:none;outline:none;display:block}
+.field::placeholder{color:var(--overlay1)}
+.field:focus{border-color:var(--a-line)}
+.field:disabled{opacity:.6}
+.comp .btn{height:52px;flex:none}
+.comp-error{font-size:13px;color:var(--danger);margin:0 0 8px 6px}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* status orb for a session (ap: needs approval, wt: question, wk: working) */
+.orb{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--wash);color:var(--subtext0)}
+.orb .ico{width:18px;height:18px}
+.orb.ap{background:var(--a2-tint);color:var(--accent-2);box-shadow:inset 0 0 0 1px var(--a2-line)}
+.orb.wt{background:color-mix(in oklab,var(--warn) 14%,transparent);color:var(--warn)}
+.orb.wk{background:var(--a-tint)}
+
+/* charts, stacked shares and their legends (Usage, System) */
+.chart{width:100%;display:block;overflow:visible}
+.chart text{font:500 11.5px var(--font);fill:var(--overlay1)}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:3px;margin:4px 0 14px}
+.stack i{display:block;height:100%;border-radius:3px}
+.lg{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 0}
+.lg .d{width:10px;height:10px;border-radius:3px;flex:none}
+.lg .p{margin-left:auto;font-weight:600}
+.lg .q{width:56px;text-align:right;color:var(--subtext0);font-size:13px}
+
+/* album art and the round play button (Home, Music) */
+.art{border-radius:22px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 15%,color-mix(in oklab,var(--accent-soft) 85%,var(--text)),transparent 55%),
+  radial-gradient(90% 90% at 90% 90%,var(--accent-2),transparent 70%),linear-gradient(160deg,var(--accent),color-mix(in oklab,var(--accent) 40%,var(--crust)));
+  box-shadow:0 18px 40px -22px var(--accent)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art svg circle{fill:none;stroke:color-mix(in oklab,var(--crust) 35%,transparent);stroke-width:1.2}
+.play{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:var(--base);margin:0 4px;box-shadow:0 10px 30px -14px var(--text)}
+.play .ico{width:24px;height:24px}
+.art{padding:0;border:0;display:grid;place-items:center;color:var(--on-accent)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play:disabled{opacity:.4}
+.art>.ico{position:static;width:44px;height:44px}
